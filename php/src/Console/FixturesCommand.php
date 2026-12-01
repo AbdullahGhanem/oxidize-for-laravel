@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
 use Oxidize\Fixtures\OrderStatus;
+use Oxidize\Jobs\HandleRustMessage;
 use Oxidize\Fixtures\ProcessOrder;
 use ReflectionClass;
 use RuntimeException;
@@ -94,6 +95,7 @@ class FixturesCommand extends Command
 
             $this->sessionFixtures($user, $sessionFiles);
             $this->queueFixtures($user);
+            $this->rustMessageFixtures();
             $this->redisKeyFixtures();
         } finally {
             $connection->rollBack();
@@ -631,6 +633,99 @@ class FixturesCommand extends Command
             'notify_list' => $raw['notify'],
             'raw' => $raw['list'][0],
             'payload' => json_decode($raw['list'][0], true, flags: JSON_THROW_ON_ERROR),
+        ];
+    }
+
+    /**
+     * HandleRustMessage queued by PHP itself, which the Rust side's to_php() must reproduce byte
+     * for byte: plain, and with a queue, tries, backoff and a delay.
+     */
+    private function rustMessageFixtures(): void
+    {
+        $message = [
+            'v' => 1,
+            'id' => '0199f3c2-5b8d-7f3e-9a16-2d4b8e0c7f53',
+            'name' => 'orders.confirmation',
+            'payload' => [
+                'order_id' => 1001,
+                'email' => 'ada@example.com',
+                'total' => 52.48,
+                'items' => [['sku' => 'TSHIRT-RED-M', 'qty' => 2]],
+                'note' => null,
+                'gift' => false,
+                'url' => 'https://shop.test/orders/1001',
+                'greeting' => 'Zażółć gęślą jaźń 🦀',
+            ],
+            'attempts' => 0,
+            'created_at' => 1796150828,
+        ];
+
+        $cases = [
+            'plain' => ['queue' => self::QUEUE.'-rust', 'tries' => null, 'backoff' => null, 'delay' => null],
+            'options' => ['queue' => self::QUEUE.'-rust-options', 'tries' => 3, 'backoff' => [1, 5], 'delay' => 30],
+        ];
+
+        foreach (['database', 'redis'] as $connection) {
+            $captured = [];
+
+            foreach ($cases as $case => $options) {
+                $job = (new HandleRustMessage($message))->onConnection($connection)->onQueue($options['queue']);
+                $job->tries = $options['tries'];
+                $job->backoff = $options['backoff'];
+                if ($options['delay'] !== null) {
+                    $job->delay($options['delay']);
+                }
+
+                Bus::dispatch($job);
+
+                $captured[] = ['case' => $case, 'options' => $options] + ($connection === 'database'
+                    ? $this->databaseJob($options['queue'])
+                    : $this->redisJob($options['queue'], $options['delay'] !== null));
+            }
+
+            $this->fixtures["queue/rust-message-{$connection}.json"] = [
+                'sources' => [
+                    'Illuminate/Queue/Queue.php (createPayload, createObjectPayload, getJobTries, getJobBackoff)',
+                    'Illuminate/Queue/SerializesModels.php (__serialize: properties left at their default are skipped)',
+                    'Illuminate/Support/Traits/ReadsClassAttributes.php (getAttributeValue)',
+                    $connection === 'database'
+                        ? 'Illuminate/Queue/DatabaseQueue.php (pushToDatabase, later)'
+                        : 'Illuminate/Queue/RedisQueue.php (pushRaw, laterRaw), Illuminate/Queue/LuaScripts.php (push, later)',
+                ],
+                'connection' => $connection,
+                'message' => $message,
+                'cases' => $captured,
+            ];
+        }
+    }
+
+    private function databaseJob(string $queue): array
+    {
+        $row = (array) DB::table(config('queue.connections.database.table'))->where('queue', $queue)->orderByDesc('id')->first();
+
+        return ['row' => $row, 'raw' => $row['payload'], 'payload' => json_decode($row['payload'], true, flags: JSON_THROW_ON_ERROR)];
+    }
+
+    private function redisJob(string $queue, bool $delayed): array
+    {
+        $client = Redis::connection(config('queue.connections.redis.connection'))->client();
+        $key = (string) $client->getOption(\Redis::OPT_PREFIX).'queues:'.$queue;
+        foreach (['', ':notify', ':delayed'] as $suffix) {
+            $this->redisKeys[] = [$client, $key.$suffix];
+        }
+
+        $raw = $this->withoutRedisPrefix($client, fn () => $delayed
+            ? ['key' => $key.':delayed', 'entries' => $client->zRange($key.':delayed', 0, -1, ['withscores' => true])]
+            : ['key' => $key, 'entries' => $client->lRange($key, 0, -1), 'notify' => $client->lRange($key.':notify', 0, -1)]);
+
+        $payload = $delayed ? array_key_first($raw['entries']) : $raw['entries'][0];
+
+        return [
+            'key' => $raw['key'],
+            'score' => $delayed ? (int) $raw['entries'][$payload] : null,
+            'notify' => $raw['notify'] ?? null,
+            'raw' => $payload,
+            'payload' => json_decode($payload, true, flags: JSON_THROW_ON_ERROR),
         ];
     }
 
