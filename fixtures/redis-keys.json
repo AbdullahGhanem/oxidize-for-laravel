@@ -1,0 +1,72 @@
+{
+    "meta": {
+        "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
+        "laravel_version": "13.45.0",
+        "php_version": "8.4.28",
+        "generated_at": "2026-12-01T18:48:05+00:00",
+        "generated_at_unix": 1796150885,
+        "app_name": "Laravel",
+        "keys": {
+            "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
+            "app_previous_keys": [
+                "base64:GJ2ItykqNqIXOE3RDUGjg3Wb5qs2gBn7Ilh8oaNCuHE="
+            ],
+            "ciphers": [
+                "AES-256-CBC",
+                "AES-256-GCM"
+            ],
+            "note": "Test-only keys, published on purpose. Sessions, auth and queue fixtures use AES-256-CBC."
+        }
+    },
+    "sources": [
+        "config/database.php (redis.options.prefix)",
+        "config/cache.php (prefix)",
+        "Illuminate/Redis/Connectors/PhpRedisConnector.php (OPT_PREFIX)",
+        "Illuminate/Session/SessionManager.php (createRedisDriver)",
+        "Illuminate/Cache/RedisStore.php (put)",
+        "Illuminate/Queue/RedisQueue.php (getQueueRedisKey)"
+    ],
+    "prefixes": {
+        "connection_prefix": {
+            "expression": "env('REDIS_PREFIX', Str::slug((string) env('APP_NAME', 'laravel')).'-database-')",
+            "value": "laravel-database-"
+        },
+        "cache_prefix": {
+            "expression": "env('CACHE_PREFIX', Str::slug((string) env('APP_NAME', 'laravel')).'-cache-')",
+            "value": "laravel-cache-"
+        }
+    },
+    "session_key_format": "{connection_prefix}{cache_prefix}{session_id}",
+    "sessions": {
+        "php": {
+            "session_connection_config": null,
+            "connection": "default",
+            "database": 0,
+            "connection_prefix": "laravel-database-",
+            "cache_prefix": "laravel-cache-",
+            "key": "laravel-database-laravel-cache-dBQBfUAmrJI5ddkoBcmgcPQ5JO1yJmxmQGfHuTn1",
+            "keys_found": [
+                "laravel-database-laravel-cache-dBQBfUAmrJI5ddkoBcmgcPQ5JO1yJmxmQGfHuTn1"
+            ]
+        },
+        "json": {
+            "session_connection_config": null,
+            "connection": "default",
+            "database": 0,
+            "connection_prefix": "laravel-database-",
+            "cache_prefix": "laravel-cache-",
+            "key": "laravel-database-laravel-cache-SvFJJhJfwxclWUYkAmg8DFXGJlfSs7sMvytxpYwf",
+            "keys_found": [
+                "laravel-database-laravel-cache-SvFJJhJfwxclWUYkAmg8DFXGJlfSs7sMvytxpYwf"
+            ]
+        }
+    },
+    "queue_key_format": "{connection_prefix}queues:{queue}, plus {connection_prefix}queues:{queue}:notify",
+    "queue": {
+        "key": "laravel-database-queues:oxidize-fixtures",
+        "keys_found": [
+            "laravel-database-queues:oxidize-fixtures",
+            "laravel-database-queues:oxidize-fixtures:notify"
+        ]
+    }
+}

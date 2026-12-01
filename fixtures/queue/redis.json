@@ -1,0 +1,59 @@
+{
+    "meta": {
+        "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
+        "laravel_version": "13.45.0",
+        "php_version": "8.4.28",
+        "generated_at": "2026-12-01T18:48:05+00:00",
+        "generated_at_unix": 1796150885,
+        "app_name": "Laravel",
+        "keys": {
+            "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
+            "app_previous_keys": [
+                "base64:GJ2ItykqNqIXOE3RDUGjg3Wb5qs2gBn7Ilh8oaNCuHE="
+            ],
+            "ciphers": [
+                "AES-256-CBC",
+                "AES-256-GCM"
+            ],
+            "note": "Test-only keys, published on purpose. Sessions, auth and queue fixtures use AES-256-CBC."
+        }
+    },
+    "sources": [
+        "Illuminate/Queue/Queue.php (createPayload, createObjectPayload)",
+        "Illuminate/Queue/RedisQueue.php (pushRaw, createPayloadArray, getQueueRedisKey)",
+        "Illuminate/Queue/LuaScripts.php (push)"
+    ],
+    "connection": "redis",
+    "redis_connection": "default",
+    "key": "laravel-database-queues:oxidize-fixtures",
+    "keys_found": [
+        "laravel-database-queues:oxidize-fixtures",
+        "laravel-database-queues:oxidize-fixtures:notify"
+    ],
+    "notify_list": [
+        "1"
+    ],
+    "raw": "{\"uuid\":\"e9c091b1-e499-48ae-a15a-5d3f014577ac\",\"displayName\":\"Oxidize\\\\Fixtures\\\\ProcessOrder\",\"job\":\"Illuminate\\\\Queue\\\\CallQueuedHandler@call\",\"maxTries\":3,\"maxExceptions\":null,\"failOnTimeout\":false,\"countCrashesAsExceptions\":false,\"backoff\":null,\"timeout\":null,\"retryUntil\":null,\"deleteWhenMissingModels\":false,\"data\":{\"commandName\":\"Oxidize\\\\Fixtures\\\\ProcessOrder\",\"command\":\"O:29:\\\"Oxidize\\\\Fixtures\\\\ProcessOrder\\\":7:{s:4:\\\"user\\\";O:45:\\\"Illuminate\\\\Contracts\\\\Database\\\\ModelIdentifier\\\":5:{s:5:\\\"class\\\";s:15:\\\"App\\\\Models\\\\User\\\";s:2:\\\"id\\\";i:1;s:9:\\\"relations\\\";a:0:{}s:10:\\\"connection\\\";s:6:\\\"sqlite\\\";s:15:\\\"collectionClass\\\";N;}s:7:\\\"orderId\\\";i:1001;s:5:\\\"items\\\";a:2:{i:0;a:2:{s:3:\\\"sku\\\";s:12:\\\"TSHIRT-RED-M\\\";s:3:\\\"qty\\\";i:2;}i:1;a:2:{s:3:\\\"sku\\\";s:8:\\\"MUG-CRAB\\\";s:3:\\\"qty\\\";i:1;}}s:5:\\\"total\\\";d:52.48;s:4:\\\"note\\\";N;s:10:\\\"connection\\\";s:5:\\\"redis\\\";s:5:\\\"queue\\\";s:16:\\\"oxidize-fixtures\\\";}\",\"batchId\":null},\"createdAt\":1796150885,\"id\":\"EKppKPrDSuBhcIOUVWHkSgnaVrS9wvls\",\"attempts\":0,\"delay\":null}",
+    "payload": {
+        "uuid": "e9c091b1-e499-48ae-a15a-5d3f014577ac",
+        "displayName": "Oxidize\\Fixtures\\ProcessOrder",
+        "job": "Illuminate\\Queue\\CallQueuedHandler@call",
+        "maxTries": 3,
+        "maxExceptions": null,
+        "failOnTimeout": false,
+        "countCrashesAsExceptions": false,
+        "backoff": null,
+        "timeout": null,
+        "retryUntil": null,
+        "deleteWhenMissingModels": false,
+        "data": {
+            "commandName": "Oxidize\\Fixtures\\ProcessOrder",
+            "command": "O:29:\"Oxidize\\Fixtures\\ProcessOrder\":7:{s:4:\"user\";O:45:\"Illuminate\\Contracts\\Database\\ModelIdentifier\":5:{s:5:\"class\";s:15:\"App\\Models\\User\";s:2:\"id\";i:1;s:9:\"relations\";a:0:{}s:10:\"connection\";s:6:\"sqlite\";s:15:\"collectionClass\";N;}s:7:\"orderId\";i:1001;s:5:\"items\";a:2:{i:0;a:2:{s:3:\"sku\";s:12:\"TSHIRT-RED-M\";s:3:\"qty\";i:2;}i:1;a:2:{s:3:\"sku\";s:8:\"MUG-CRAB\";s:3:\"qty\";i:1;}}s:5:\"total\";d:52.48;s:4:\"note\";N;s:10:\"connection\";s:5:\"redis\";s:5:\"queue\";s:16:\"oxidize-fixtures\";}",
+            "batchId": null
+        },
+        "createdAt": 1796150885,
+        "id": "EKppKPrDSuBhcIOUVWHkSgnaVrS9wvls",
+        "attempts": 0,
+        "delay": null
+    }
+}

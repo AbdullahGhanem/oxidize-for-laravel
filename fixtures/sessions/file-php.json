@@ -1,0 +1,108 @@
+{
+    "meta": {
+        "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
+        "laravel_version": "13.45.0",
+        "php_version": "8.4.28",
+        "generated_at": "2026-12-01T18:48:05+00:00",
+        "generated_at_unix": 1796150885,
+        "app_name": "Laravel",
+        "keys": {
+            "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
+            "app_previous_keys": [
+                "base64:GJ2ItykqNqIXOE3RDUGjg3Wb5qs2gBn7Ilh8oaNCuHE="
+            ],
+            "ciphers": [
+                "AES-256-CBC",
+                "AES-256-GCM"
+            ],
+            "note": "Test-only keys, published on purpose. Sessions, auth and queue fixtures use AES-256-CBC."
+        }
+    },
+    "sources": [
+        "Illuminate/Session/Store.php (save, prepareErrorBagForSerialization, ageFlashData, readFromHandler)",
+        "Illuminate/Session/SessionManager.php (createFileDriver, buildSession)",
+        "Illuminate/Session/FileSessionHandler.php (write)",
+        "Illuminate/Session/Middleware/StartSession.php",
+        "Illuminate/Session/Middleware/AuthenticateSession.php",
+        "Illuminate/Auth/SessionGuard.php (login, updateSession)",
+        "Illuminate/Http/RedirectResponse.php (withErrors, withInput, with)"
+    ],
+    "driver": "file",
+    "serialization": "php",
+    "session_id": "8rYSyO3bY68QdvNtgqn8AgnxWfKrDx9eRA3ZZcwu",
+    "session_cookie": {
+        "name": "laravel-session",
+        "set_cookie": "laravel-session=eyJpdiI6IlNjNlYzZlFmZFdkaWxlYU5yWW5hVGc9PSIsInZhbHVlIjoiKzg1RzZzcUhzb1hzZUp2WDlXK0toZS8rRHQ2UnpyRERISWt1QWhrSnhwaWxhcFJvVCtLaXFtRCt4UEdNd1RzV0RYbXFaY0xPK0RvTGc1RWJxWithUTlhb21VNmdSZWNldVpNOXN5Z0ZrRmN1M29yTHBsMlpDUHRaKzdFSVcyc3UiLCJtYWMiOiIwMjQyZjdlMjlkYjZhNWE2ZGQ2N2NiNWQyMDI4YTRlNmE0OTEyZTZhYzNhZWFlOGVmMTdjZmE2YjgzM2Q0MDc2IiwidGFnIjoiIn0%3D; expires=Tue, 01 Dec 2026 20:48:05 GMT; Max-Age=7200; path=/; httponly; samesite=lax",
+        "value": "eyJpdiI6IlNjNlYzZlFmZFdkaWxlYU5yWW5hVGc9PSIsInZhbHVlIjoiKzg1RzZzcUhzb1hzZUp2WDlXK0toZS8rRHQ2UnpyRERISWt1QWhrSnhwaWxhcFJvVCtLaXFtRCt4UEdNd1RzV0RYbXFaY0xPK0RvTGc1RWJxWithUTlhb21VNmdSZWNldVpNOXN5Z0ZrRmN1M29yTHBsMlpDUHRaKzdFSVcyc3UiLCJtYWMiOiIwMjQyZjdlMjlkYjZhNWE2ZGQ2N2NiNWQyMDI4YTRlNmE0OTEyZTZhYzNhZWFlOGVmMTdjZmE2YjgzM2Q0MDc2IiwidGFnIjoiIn0=",
+        "decrypted": "f893670b687ad58b35ee73e40bc9943a6c855729|8rYSyO3bY68QdvNtgqn8AgnxWfKrDx9eRA3ZZcwu",
+        "prefix": "f893670b687ad58b35ee73e40bc9943a6c855729|",
+        "plaintext": "8rYSyO3bY68QdvNtgqn8AgnxWfKrDx9eRA3ZZcwu",
+        "expires_unix": 1796158085
+    },
+    "storage": {
+        "file_name": "8rYSyO3bY68QdvNtgqn8AgnxWfKrDx9eRA3ZZcwu",
+        "contents": "a:14:{s:6:\"_token\";s:40:\"Wr6Rh6y7WM7DxXeRts9IUN2vtqVQCE6jGClqhkaj\";s:50:\"login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d\";i:1;s:17:\"password_hash_web\";s:64:\"32c3c4ca7c93bae610cb5987f0cd40c9569c49a33de0f76840774590c57d95dc\";s:6:\"_flash\";a:2:{s:3:\"old\";a:3:{i:0;s:6:\"errors\";i:1;s:10:\"_old_input\";i:2;s:6:\"status\";}s:3:\"new\";a:0:{}}s:4:\"cart\";a:3:{s:5:\"items\";a:2:{i:0;a:3:{s:3:\"sku\";s:12:\"TSHIRT-RED-M\";s:3:\"qty\";i:2;s:5:\"price\";d:19.99;}i:1;a:3:{s:3:\"sku\";s:8:\"MUG-CRAB\";s:3:\"qty\";i:1;s:5:\"price\";d:12.5;}}s:6:\"coupon\";N;s:8:\"currency\";s:3:\"PLN\";}s:6:\"visits\";i:42;s:13:\"discount_rate\";d:0.15;s:10:\"newsletter\";b:1;s:9:\"gift_wrap\";b:0;s:8:\"referrer\";N;s:6:\"errors\";O:31:\"Illuminate\\Support\\ViewErrorBag\":1:{s:7:\"\u0000*\u0000bags\";a:1:{s:7:\"default\";O:29:\"Illuminate\\Support\\MessageBag\":2:{s:11:\"\u0000*\u0000messages\";a:2:{s:5:\"email\";a:1:{i:0;s:28:\"The email field is required.\";}s:8:\"quantity\";a:2:{i:0;s:32:\"The quantity must be at least 1.\";i:1;s:32:\"The quantity must be an integer.\";}}s:9:\"\u0000*\u0000format\";s:8:\":message\";}}}s:10:\"_old_input\";a:2:{s:5:\"email\";s:0:\"\";s:8:\"quantity\";s:1:\"0\";}s:6:\"status\";s:28:\"Please fix the errors below.\";s:9:\"_previous\";a:2:{s:3:\"url\";s:21:\"http://localhost/cart\";s:5:\"route\";s:4:\"cart\";}}"
+    },
+    "payload": "a:14:{s:6:\"_token\";s:40:\"Wr6Rh6y7WM7DxXeRts9IUN2vtqVQCE6jGClqhkaj\";s:50:\"login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d\";i:1;s:17:\"password_hash_web\";s:64:\"32c3c4ca7c93bae610cb5987f0cd40c9569c49a33de0f76840774590c57d95dc\";s:6:\"_flash\";a:2:{s:3:\"old\";a:3:{i:0;s:6:\"errors\";i:1;s:10:\"_old_input\";i:2;s:6:\"status\";}s:3:\"new\";a:0:{}}s:4:\"cart\";a:3:{s:5:\"items\";a:2:{i:0;a:3:{s:3:\"sku\";s:12:\"TSHIRT-RED-M\";s:3:\"qty\";i:2;s:5:\"price\";d:19.99;}i:1;a:3:{s:3:\"sku\";s:8:\"MUG-CRAB\";s:3:\"qty\";i:1;s:5:\"price\";d:12.5;}}s:6:\"coupon\";N;s:8:\"currency\";s:3:\"PLN\";}s:6:\"visits\";i:42;s:13:\"discount_rate\";d:0.15;s:10:\"newsletter\";b:1;s:9:\"gift_wrap\";b:0;s:8:\"referrer\";N;s:6:\"errors\";O:31:\"Illuminate\\Support\\ViewErrorBag\":1:{s:7:\"\u0000*\u0000bags\";a:1:{s:7:\"default\";O:29:\"Illuminate\\Support\\MessageBag\":2:{s:11:\"\u0000*\u0000messages\";a:2:{s:5:\"email\";a:1:{i:0;s:28:\"The email field is required.\";}s:8:\"quantity\";a:2:{i:0;s:32:\"The quantity must be at least 1.\";i:1;s:32:\"The quantity must be an integer.\";}}s:9:\"\u0000*\u0000format\";s:8:\":message\";}}}s:10:\"_old_input\";a:2:{s:5:\"email\";s:0:\"\";s:8:\"quantity\";s:1:\"0\";}s:6:\"status\";s:28:\"Please fix the errors below.\";s:9:\"_previous\";a:2:{s:3:\"url\";s:21:\"http://localhost/cart\";s:5:\"route\";s:4:\"cart\";}}",
+    "attributes": {
+        "_token": "Wr6Rh6y7WM7DxXeRts9IUN2vtqVQCE6jGClqhkaj",
+        "login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d": 1,
+        "password_hash_web": "32c3c4ca7c93bae610cb5987f0cd40c9569c49a33de0f76840774590c57d95dc",
+        "_flash": {
+            "old": [
+                "errors",
+                "_old_input",
+                "status"
+            ],
+            "new": []
+        },
+        "cart": {
+            "items": [
+                {
+                    "sku": "TSHIRT-RED-M",
+                    "qty": 2,
+                    "price": 19.99
+                },
+                {
+                    "sku": "MUG-CRAB",
+                    "qty": 1,
+                    "price": 12.5
+                }
+            ],
+            "coupon": null,
+            "currency": "PLN"
+        },
+        "visits": 42,
+        "discount_rate": 0.15,
+        "newsletter": true,
+        "gift_wrap": false,
+        "referrer": null,
+        "errors": {
+            "__class": "Illuminate\\Support\\ViewErrorBag",
+            "bags": {
+                "default": {
+                    "__class": "Illuminate\\Support\\MessageBag",
+                    "messages": {
+                        "email": [
+                            "The email field is required."
+                        ],
+                        "quantity": [
+                            "The quantity must be at least 1.",
+                            "The quantity must be an integer."
+                        ]
+                    },
+                    "format": ":message"
+                }
+            }
+        },
+        "_old_input": {
+            "email": "",
+            "quantity": "0"
+        },
+        "status": "Please fix the errors below.",
+        "_previous": {
+            "url": "http://localhost/cart",
+            "route": "cart"
+        }
+    }
+}

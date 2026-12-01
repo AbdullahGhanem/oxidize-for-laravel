@@ -1,0 +1,113 @@
+{
+    "meta": {
+        "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
+        "laravel_version": "13.45.0",
+        "php_version": "8.4.28",
+        "generated_at": "2026-12-01T18:48:05+00:00",
+        "generated_at_unix": 1796150885,
+        "app_name": "Laravel",
+        "keys": {
+            "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
+            "app_previous_keys": [
+                "base64:GJ2ItykqNqIXOE3RDUGjg3Wb5qs2gBn7Ilh8oaNCuHE="
+            ],
+            "ciphers": [
+                "AES-256-CBC",
+                "AES-256-GCM"
+            ],
+            "note": "Test-only keys, published on purpose. Sessions, auth and queue fixtures use AES-256-CBC."
+        }
+    },
+    "sources": [
+        "Illuminate/Session/Store.php (save, prepareErrorBagForSerialization, ageFlashData, readFromHandler)",
+        "Illuminate/Session/SessionManager.php (createRedisDriver, buildSession)",
+        "Illuminate/Session/CacheBasedSessionHandler.php, Illuminate/Cache/RedisStore.php (put, serialize)",
+        "Illuminate/Session/Middleware/StartSession.php",
+        "Illuminate/Session/Middleware/AuthenticateSession.php",
+        "Illuminate/Auth/SessionGuard.php (login, updateSession)",
+        "Illuminate/Http/RedirectResponse.php (withErrors, withInput, with)"
+    ],
+    "driver": "redis",
+    "serialization": "json",
+    "session_id": "SvFJJhJfwxclWUYkAmg8DFXGJlfSs7sMvytxpYwf",
+    "session_cookie": {
+        "name": "laravel-session",
+        "set_cookie": "laravel-session=eyJpdiI6IkNod1duN3V5YmFOY21RS3VObWtLWVE9PSIsInZhbHVlIjoiNjEzb0hLQU5ESlFic1hhNE4vcEpWcnppM2FxZUdlTVh3aEZoQWUwVmN1ZjRmMjViN2ZhdkJsL3pyYkp0VkNQd0tZa0VZNm5JRmpVeENGbkhneUZEbjlsK2dvaDlrUmIxRGo2TmQ2bUl3bm9OTThpMGZOZVZIdlhIa2dUaHlKWnIiLCJtYWMiOiJlMzJmNmFjMWM0MzNlNGI2NzE5MTA2NzQzMjg4MzE1ZjdkZDdjZjBjNmMyYzBkYWI1YWViNjlhMGNhMWM5MmZmIiwidGFnIjoiIn0%3D; expires=Tue, 01 Dec 2026 20:48:05 GMT; Max-Age=7200; path=/; httponly; samesite=lax",
+        "value": "eyJpdiI6IkNod1duN3V5YmFOY21RS3VObWtLWVE9PSIsInZhbHVlIjoiNjEzb0hLQU5ESlFic1hhNE4vcEpWcnppM2FxZUdlTVh3aEZoQWUwVmN1ZjRmMjViN2ZhdkJsL3pyYkp0VkNQd0tZa0VZNm5JRmpVeENGbkhneUZEbjlsK2dvaDlrUmIxRGo2TmQ2bUl3bm9OTThpMGZOZVZIdlhIa2dUaHlKWnIiLCJtYWMiOiJlMzJmNmFjMWM0MzNlNGI2NzE5MTA2NzQzMjg4MzE1ZjdkZDdjZjBjNmMyYzBkYWI1YWViNjlhMGNhMWM5MmZmIiwidGFnIjoiIn0=",
+        "decrypted": "f893670b687ad58b35ee73e40bc9943a6c855729|SvFJJhJfwxclWUYkAmg8DFXGJlfSs7sMvytxpYwf",
+        "prefix": "f893670b687ad58b35ee73e40bc9943a6c855729|",
+        "plaintext": "SvFJJhJfwxclWUYkAmg8DFXGJlfSs7sMvytxpYwf",
+        "expires_unix": 1796158085
+    },
+    "storage": {
+        "session_connection_config": null,
+        "connection": "default",
+        "database": 0,
+        "connection_prefix": "laravel-database-",
+        "cache_prefix": "laravel-cache-",
+        "key": "laravel-database-laravel-cache-SvFJJhJfwxclWUYkAmg8DFXGJlfSs7sMvytxpYwf",
+        "keys_found": [
+            "laravel-database-laravel-cache-SvFJJhJfwxclWUYkAmg8DFXGJlfSs7sMvytxpYwf"
+        ],
+        "ttl_seconds": 7200,
+        "value": "s:797:\"{\"_token\":\"gbj9HhHBuAgaAB5KZo1pJBQn8KYktV3avnI42gR2\",\"login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d\":1,\"password_hash_web\":\"32c3c4ca7c93bae610cb5987f0cd40c9569c49a33de0f76840774590c57d95dc\",\"_flash\":{\"old\":[\"errors\",\"_old_input\",\"status\"],\"new\":[]},\"cart\":{\"items\":[{\"sku\":\"TSHIRT-RED-M\",\"qty\":2,\"price\":19.99},{\"sku\":\"MUG-CRAB\",\"qty\":1,\"price\":12.5}],\"coupon\":null,\"currency\":\"PLN\"},\"visits\":42,\"discount_rate\":0.15,\"newsletter\":true,\"gift_wrap\":false,\"referrer\":null,\"errors\":{\"default\":{\"format\":\":message\",\"messages\":{\"email\":[\"The email field is required.\"],\"quantity\":[\"The quantity must be at least 1.\",\"The quantity must be an integer.\"]}}},\"_old_input\":{\"email\":\"\",\"quantity\":\"0\"},\"status\":\"Please fix the errors below.\",\"_previous\":{\"url\":\"http:\\/\\/localhost\\/cart\",\"route\":\"cart\"}}\";"
+    },
+    "payload": "{\"_token\":\"gbj9HhHBuAgaAB5KZo1pJBQn8KYktV3avnI42gR2\",\"login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d\":1,\"password_hash_web\":\"32c3c4ca7c93bae610cb5987f0cd40c9569c49a33de0f76840774590c57d95dc\",\"_flash\":{\"old\":[\"errors\",\"_old_input\",\"status\"],\"new\":[]},\"cart\":{\"items\":[{\"sku\":\"TSHIRT-RED-M\",\"qty\":2,\"price\":19.99},{\"sku\":\"MUG-CRAB\",\"qty\":1,\"price\":12.5}],\"coupon\":null,\"currency\":\"PLN\"},\"visits\":42,\"discount_rate\":0.15,\"newsletter\":true,\"gift_wrap\":false,\"referrer\":null,\"errors\":{\"default\":{\"format\":\":message\",\"messages\":{\"email\":[\"The email field is required.\"],\"quantity\":[\"The quantity must be at least 1.\",\"The quantity must be an integer.\"]}}},\"_old_input\":{\"email\":\"\",\"quantity\":\"0\"},\"status\":\"Please fix the errors below.\",\"_previous\":{\"url\":\"http:\\/\\/localhost\\/cart\",\"route\":\"cart\"}}",
+    "attributes": {
+        "_token": "gbj9HhHBuAgaAB5KZo1pJBQn8KYktV3avnI42gR2",
+        "login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d": 1,
+        "password_hash_web": "32c3c4ca7c93bae610cb5987f0cd40c9569c49a33de0f76840774590c57d95dc",
+        "_flash": {
+            "old": [
+                "errors",
+                "_old_input",
+                "status"
+            ],
+            "new": []
+        },
+        "cart": {
+            "items": [
+                {
+                    "sku": "TSHIRT-RED-M",
+                    "qty": 2,
+                    "price": 19.99
+                },
+                {
+                    "sku": "MUG-CRAB",
+                    "qty": 1,
+                    "price": 12.5
+                }
+            ],
+            "coupon": null,
+            "currency": "PLN"
+        },
+        "visits": 42,
+        "discount_rate": 0.15,
+        "newsletter": true,
+        "gift_wrap": false,
+        "referrer": null,
+        "errors": {
+            "default": {
+                "format": ":message",
+                "messages": {
+                    "email": [
+                        "The email field is required."
+                    ],
+                    "quantity": [
+                        "The quantity must be at least 1.",
+                        "The quantity must be an integer."
+                    ]
+                }
+            }
+        },
+        "_old_input": {
+            "email": "",
+            "quantity": "0"
+        },
+        "status": "Please fix the errors below.",
+        "_previous": {
+            "url": "http://localhost/cart",
+            "route": "cart"
+        }
+    }
+}

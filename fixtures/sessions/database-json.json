@@ -1,0 +1,111 @@
+{
+    "meta": {
+        "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
+        "laravel_version": "13.45.0",
+        "php_version": "8.4.28",
+        "generated_at": "2026-12-01T18:48:05+00:00",
+        "generated_at_unix": 1796150885,
+        "app_name": "Laravel",
+        "keys": {
+            "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
+            "app_previous_keys": [
+                "base64:GJ2ItykqNqIXOE3RDUGjg3Wb5qs2gBn7Ilh8oaNCuHE="
+            ],
+            "ciphers": [
+                "AES-256-CBC",
+                "AES-256-GCM"
+            ],
+            "note": "Test-only keys, published on purpose. Sessions, auth and queue fixtures use AES-256-CBC."
+        }
+    },
+    "sources": [
+        "Illuminate/Session/Store.php (save, prepareErrorBagForSerialization, ageFlashData, readFromHandler)",
+        "Illuminate/Session/SessionManager.php (createDatabaseDriver, buildSession)",
+        "Illuminate/Session/DatabaseSessionHandler.php (write, getDefaultPayload)",
+        "Illuminate/Session/Middleware/StartSession.php",
+        "Illuminate/Session/Middleware/AuthenticateSession.php",
+        "Illuminate/Auth/SessionGuard.php (login, updateSession)",
+        "Illuminate/Http/RedirectResponse.php (withErrors, withInput, with)"
+    ],
+    "driver": "database",
+    "serialization": "json",
+    "session_id": "ggb0gQSUpiGbewbUxCTHlAmQ1qek6H9yNC22ttAL",
+    "session_cookie": {
+        "name": "laravel-session",
+        "set_cookie": "laravel-session=eyJpdiI6InIyaDc4eGlGcVlqbGE3S21pbGVnaWc9PSIsInZhbHVlIjoibkphSVNaK1NPeVpJNkw1ajJ3MTV3SzRNUnpaUTVKN1ZYcHZKTTllWkcxc2dFZnRmL2ptZnpTb1JXN0pVYmJQbzQ5U3lqQlp5SGltMEExL3VudnA1OHZRdWl5RHhqNjN5RWt0WTFXMzN1bjIwL1FKQWZ3S0RNNGZEaDg0T1lnajgiLCJtYWMiOiJjNDA2MTI1ZjVhZTIwOTI3ZmExOTNjZDk1Yjc2ZGM0NjU2ZDUzNDE0ODdjODgyODc4M2M3YmI2MmMzYTAxZDE3IiwidGFnIjoiIn0%3D; expires=Tue, 01 Dec 2026 20:48:05 GMT; Max-Age=7200; path=/; httponly; samesite=lax",
+        "value": "eyJpdiI6InIyaDc4eGlGcVlqbGE3S21pbGVnaWc9PSIsInZhbHVlIjoibkphSVNaK1NPeVpJNkw1ajJ3MTV3SzRNUnpaUTVKN1ZYcHZKTTllWkcxc2dFZnRmL2ptZnpTb1JXN0pVYmJQbzQ5U3lqQlp5SGltMEExL3VudnA1OHZRdWl5RHhqNjN5RWt0WTFXMzN1bjIwL1FKQWZ3S0RNNGZEaDg0T1lnajgiLCJtYWMiOiJjNDA2MTI1ZjVhZTIwOTI3ZmExOTNjZDk1Yjc2ZGM0NjU2ZDUzNDE0ODdjODgyODc4M2M3YmI2MmMzYTAxZDE3IiwidGFnIjoiIn0=",
+        "decrypted": "f893670b687ad58b35ee73e40bc9943a6c855729|ggb0gQSUpiGbewbUxCTHlAmQ1qek6H9yNC22ttAL",
+        "prefix": "f893670b687ad58b35ee73e40bc9943a6c855729|",
+        "plaintext": "ggb0gQSUpiGbewbUxCTHlAmQ1qek6H9yNC22ttAL",
+        "expires_unix": 1796158085
+    },
+    "storage": {
+        "table": "sessions",
+        "row": {
+            "id": "ggb0gQSUpiGbewbUxCTHlAmQ1qek6H9yNC22ttAL",
+            "user_id": 1,
+            "ip_address": "127.0.0.1",
+            "user_agent": "oxidize-fixtures",
+            "payload": "eyJfdG9rZW4iOiIyY20zRm9nZnM5ZXBaUk5Jb0xiVHZUTnVheFdZN2xyZEEyckNqdGpvIiwibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiOjEsInBhc3N3b3JkX2hhc2hfd2ViIjoiMzJjM2M0Y2E3YzkzYmFlNjEwY2I1OTg3ZjBjZDQwYzk1NjljNDlhMzNkZTBmNzY4NDA3NzQ1OTBjNTdkOTVkYyIsIl9mbGFzaCI6eyJvbGQiOlsiZXJyb3JzIiwiX29sZF9pbnB1dCIsInN0YXR1cyJdLCJuZXciOltdfSwiY2FydCI6eyJpdGVtcyI6W3sic2t1IjoiVFNISVJULVJFRC1NIiwicXR5IjoyLCJwcmljZSI6MTkuOTl9LHsic2t1IjoiTVVHLUNSQUIiLCJxdHkiOjEsInByaWNlIjoxMi41fV0sImNvdXBvbiI6bnVsbCwiY3VycmVuY3kiOiJQTE4ifSwidmlzaXRzIjo0MiwiZGlzY291bnRfcmF0ZSI6MC4xNSwibmV3c2xldHRlciI6dHJ1ZSwiZ2lmdF93cmFwIjpmYWxzZSwicmVmZXJyZXIiOm51bGwsImVycm9ycyI6eyJkZWZhdWx0Ijp7ImZvcm1hdCI6IjptZXNzYWdlIiwibWVzc2FnZXMiOnsiZW1haWwiOlsiVGhlIGVtYWlsIGZpZWxkIGlzIHJlcXVpcmVkLiJdLCJxdWFudGl0eSI6WyJUaGUgcXVhbnRpdHkgbXVzdCBiZSBhdCBsZWFzdCAxLiIsIlRoZSBxdWFudGl0eSBtdXN0IGJlIGFuIGludGVnZXIuIl19fX0sIl9vbGRfaW5wdXQiOnsiZW1haWwiOiIiLCJxdWFudGl0eSI6IjAifSwic3RhdHVzIjoiUGxlYXNlIGZpeCB0aGUgZXJyb3JzIGJlbG93LiIsIl9wcmV2aW91cyI6eyJ1cmwiOiJodHRwOlwvXC9sb2NhbGhvc3RcL2NhcnQiLCJyb3V0ZSI6ImNhcnQifX0=",
+            "last_activity": 1796150885
+        }
+    },
+    "payload": "{\"_token\":\"2cm3Fogfs9epZRNIoLbTvTNuaxWY7lrdA2rCjtjo\",\"login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d\":1,\"password_hash_web\":\"32c3c4ca7c93bae610cb5987f0cd40c9569c49a33de0f76840774590c57d95dc\",\"_flash\":{\"old\":[\"errors\",\"_old_input\",\"status\"],\"new\":[]},\"cart\":{\"items\":[{\"sku\":\"TSHIRT-RED-M\",\"qty\":2,\"price\":19.99},{\"sku\":\"MUG-CRAB\",\"qty\":1,\"price\":12.5}],\"coupon\":null,\"currency\":\"PLN\"},\"visits\":42,\"discount_rate\":0.15,\"newsletter\":true,\"gift_wrap\":false,\"referrer\":null,\"errors\":{\"default\":{\"format\":\":message\",\"messages\":{\"email\":[\"The email field is required.\"],\"quantity\":[\"The quantity must be at least 1.\",\"The quantity must be an integer.\"]}}},\"_old_input\":{\"email\":\"\",\"quantity\":\"0\"},\"status\":\"Please fix the errors below.\",\"_previous\":{\"url\":\"http:\\/\\/localhost\\/cart\",\"route\":\"cart\"}}",
+    "attributes": {
+        "_token": "2cm3Fogfs9epZRNIoLbTvTNuaxWY7lrdA2rCjtjo",
+        "login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d": 1,
+        "password_hash_web": "32c3c4ca7c93bae610cb5987f0cd40c9569c49a33de0f76840774590c57d95dc",
+        "_flash": {
+            "old": [
+                "errors",
+                "_old_input",
+                "status"
+            ],
+            "new": []
+        },
+        "cart": {
+            "items": [
+                {
+                    "sku": "TSHIRT-RED-M",
+                    "qty": 2,
+                    "price": 19.99
+                },
+                {
+                    "sku": "MUG-CRAB",
+                    "qty": 1,
+                    "price": 12.5
+                }
+            ],
+            "coupon": null,
+            "currency": "PLN"
+        },
+        "visits": 42,
+        "discount_rate": 0.15,
+        "newsletter": true,
+        "gift_wrap": false,
+        "referrer": null,
+        "errors": {
+            "default": {
+                "format": ":message",
+                "messages": {
+                    "email": [
+                        "The email field is required."
+                    ],
+                    "quantity": [
+                        "The quantity must be at least 1.",
+                        "The quantity must be an integer."
+                    ]
+                }
+            }
+        },
+        "_old_input": {
+            "email": "",
+            "quantity": "0"
+        },
+        "status": "Please fix the errors below.",
+        "_previous": {
+            "url": "http://localhost/cart",
+            "route": "cart"
+        }
+    }
+}
