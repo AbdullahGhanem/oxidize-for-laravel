@@ -37,7 +37,8 @@ Re-read the guides before relying on these (session, authentication, queues, pac
 - Models map existing tables via `#[model(table = "...")]` and `#[column("...")]`.
 - Rust's `sessions` table has the same columns as PHP's, but Rust session payloads are JSON. Rust `failed_jobs` uses `error` (PHP: `exception`). Job payload formats differ. Both frameworks record migrations in a table named `migrations`.
 - Correction from the fixtures: PHP session payloads are not always `serialize()`. A fresh Laravel 13 app sets `session.serialization` to `json`, and only a missing key falls back to `php`. The PHP JSON format is still not the Rust format. See `fixtures/README.md`.
-- Bcrypt cost 12. `APP_KEY`, `APP_CIPHER`, `APP_PREVIOUS_KEYS` and `SESSION_*` env names mirror PHP.
+- Bcrypt cost 12. `APP_KEY`, `APP_PREVIOUS_KEYS` and `SESSION_*` env names mirror PHP.
+- Correction: PHP has no `APP_CIPHER`. Laravel 13's `config/app.php` hardcodes `'cipher' => 'AES-256-CBC'`, and only Laravel for Rust reads `APP_CIPHER`. When a PHP app changes its cipher in config, set `APP_CIPHER` to match on the Rust side.
 
 ## Hard rules
 
@@ -81,6 +82,22 @@ Examples:
 - `examples/shop-rust`: `laravel dev` (port 8000). The `laravel` binary must be the Laravel CLI for Rust (`~/.laravel/bin`). Herd and the Composer installer also ship a `laravel` command.
 - `docker compose -f examples/docker-compose.yml up` starts Redis and Caddy on http://localhost:8080. Caddy sends the paths in `@rust` to shop-rust and everything else to shop-php.
 
+## Crate modules
+
+- `encryption`: `Cipher`, `AppKey` (`APP_KEY`, the cipher and `APP_PREVIOUS_KEYS`) and `PhpEncrypter` (`encrypt_string` / `decrypt_string` on bytes, plus `encrypt` / `decrypt` with PHP `serialize()`).
+- `cookie`: `decrypt_php_cookie(encrypter, name, value)` and `cookie_value_prefix`.
+- `php_serde`: `PhpValue`, `serialize`, `unserialize` / `unserialize_with_limits` (defaults: depth 128, 8 MiB), and `PhpValue::to_json` / `from_json`.
+- Tests in `crates/oxidize-laravel/tests/` load `fixtures/` through `tests/common/mod.rs`.
+
+## Decision: encryption on RustCrypto, not a crypto crate
+
+`PhpEncrypter` is implemented directly on the RustCrypto crates (`aes`, `cbc`, `aes-gcm`, `hmac`, `sha2`, `sha1`, `subtle`, `zeroize`), at the exact versions `laravel-rust-core` 0.1.2 already compiles. Two existing options were evaluated (2026-12-01) and rejected:
+
+- `laravel-rust-encryption` 0.1.0 (third party, claims wire compatibility with Laravel 10 to 13). The code is reasonable: RustCrypto, a constant-time MAC check, `forbid(unsafe_code)`. But it isn't proven maintained: one release a month old, 12 downloads, 0 stars, a single author. It also accepts a bare base64 key without the `base64:` prefix, which PHP doesn't. For a crate that decrypts session cookies, that's too much risk to take on as a dependency for about 200 lines of code.
+- `laravel::crypt::Encrypter` from Laravel for Rust. It uses the same envelope and is official, but its public API only takes and returns UTF-8 `String`s (PHP strings are bytes), and its `encrypt` / `decrypt` use JSON instead of PHP `serialize()`.
+
+The tests keep both checks: `tests/encryption.rs` decrypts every `fixtures/encrypter.json` payload and interoperates with `laravel::crypt::Encrypter` in both directions. PHP decrypting Rust output was checked once by hand (all four ciphers, both `encryptString` and `encrypt`). Revisit if the framework exposes byte-level encryption.
+
 ## Shared database safety
 
 shop-rust uses `examples/shop-php/database/database.sqlite` (`DATABASE_URL` in its `.env`).
@@ -93,6 +110,7 @@ shop-rust uses `examples/shop-php/database/database.sqlite` (`DATABASE_URL` in i
 
 - laravel-rust 0.1.2: the published crate excludes `/docs` (`exclude` in its `Cargo.toml.orig`), so `.agents/skills/writing-laravel-rust-apps/scripts/docs-path.sh` prints a directory that does not exist. `scripts/framework-docs.sh` sparse-clones `docs/` from `laravel/rust-framework` at the matching tag into `.cache/` instead.
 - The default Laravel for Rust migrations use the same filenames as PHP's (`0001_01_01_000000_create_users_table`, `..._000001_create_cache_table`, `..._000002_create_jobs_table`). On the shared database, `migrate:status` in shop-rust reports them as already run because PHP recorded those names. The tables PHP created are not the Rust schema.
+- The dependency tree builds `serde_json` with `arbitrary_precision` (from `laravel-rust-core`), so a `Number` keeps its original spelling and `1.0e+25` != `1e25`. Compare JSON numbers by value (see `json_eq` in `tests/common/mod.rs`). `preserve_order` is on too, so JSON object order is kept.
 - `[profile.*]` in a workspace member's `Cargo.toml` is ignored, so the dev profile from the development guide lives in the root `.cargo/config.toml`. shop-rust's generated `.cargo/config.toml`, `Cargo.lock`, `.github/` and `[profile]` section were removed in favor of the root ones.
 
 ## Status
@@ -110,3 +128,8 @@ shop-rust uses `examples/shop-php/database/database.sqlite` (`DATABASE_URL` in i
   - Pest tests check that regenerated fixtures keep the committed structure, that the command refuses other environments, and that the committed encrypter payloads decrypt with the recorded keys.
 - Tests: Rust 3/3, PHP package 5/5 (with Redis), shop-php 2/2.
 - Not covered by fixtures yet: Laravel 11 and 12 apps, `SESSION_ENCRYPT=true`, failed, delayed and encrypted jobs.
+- Encryption, cookies and PHP serialization done.
+  - `AppKey`, `PhpEncrypter`, `decrypt_php_cookie` and `php_serde` are in the crate, with fixture tests and proptest property and fuzz tests.
+  - New fixture `php-serialize.json`: PHP's own `serialize()` output for float formatting, references, enums, objects, binary strings and keys, with `json_encode` / `json_decode` results. `ProcessOrder` now carries an enum.
+  - `php_serde` rejects three things PHP accepts: integers outside `i64` (PHP saturates), trailing bytes, and `C:` custom-serialized objects.
+- Tests: Rust 34/34 (nextest), PHP package 5/5 (with Redis), shop-php 2/2. clippy with `-D warnings` and fmt are clean.

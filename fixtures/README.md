@@ -112,9 +112,22 @@ Sources: `config/database.php` (`redis.options.prefix`), `config/cache.php` (`pr
 - The redis session driver uses the `session.connection` Redis connection, which falls back to `default` (database 0). It does not use the cache store's `cache` connection (`SessionManager::createRedisDriver` calls `setConnection`).
 - Queue keys: `{connection prefix}queues:{queue}` holds the jobs. `{connection prefix}queues:{queue}:notify` receives a `1` for each push.
 
+### php-serialize.json
+
+PHP's own `serialize()` output for the edge cases a codec has to match byte for byte. Each case has `serialized` (or `null` when it isn't UTF-8) and `serialized_base64`. When `json_lossless` is true, it also has PHP's `json_encode($value, JSON_PRESERVE_ZERO_FRACTION)` and `serialize(json_decode($json, true))`.
+
+Sources: PHP's `serialize()` and `unserialize()` (`ext/standard/var.c`, `var_unserializer.re`) with `serialize_precision = -1`, plus `json_encode` and `json_decode`.
+
+- Floats use the shortest round-trip digits. They switch to scientific notation when the decimal point would sit more than 3 places before the first digit or more than 17 places after it, as in `1.0E+17` and `1.0E-5`. Scientific notation always has a fraction and a signed exponent. Other spellings: `d:-0;`, `d:INF;`, `d:-INF;`, `d:NAN;`.
+- `R:n;` is a PHP reference and `r:n;` the same object again. `n` counts values from 1, starting with the outermost.
+- Enums are `E:len:"Class:Case";`.
+- Protected properties are named `\0*\0name`.
+- Integer-like string keys are stored as integers (`i:10;`), while `"01"` stays a string.
+- The cases cover objects, enums, references, binary strings and INF/NAN, none of which convert to JSON without loss.
+
 ### queue/database.json and queue/redis.json
 
-The raw payload of `Oxidize\Fixtures\ProcessOrder` ([php/src/Fixtures/ProcessOrder.php](../php/src/Fixtures/ProcessOrder.php)) dispatched with `Bus::dispatch()`. The job carries an Eloquent user (stored as `Illuminate\Contracts\Database\ModelIdentifier` by `SerializesModels`), an int, an array, a float, a null, and `$tries = 3`.
+The raw payload of `Oxidize\Fixtures\ProcessOrder` ([php/src/Fixtures/ProcessOrder.php](../php/src/Fixtures/ProcessOrder.php)) dispatched with `Bus::dispatch()`. The job carries an Eloquent user (stored as `Illuminate\Contracts\Database\ModelIdentifier` by `SerializesModels`), an int, an array, a float, a backed enum (`Oxidize\Fixtures\OrderStatus`, stored as `E:`), a null, and `$tries = 3`.
 
 Sources: `Illuminate/Queue/Queue.php` (`createPayload`, `createObjectPayload`), `Illuminate/Queue/DatabaseQueue.php` (`buildDatabaseRecord`), `Illuminate/Queue/RedisQueue.php` (`pushRaw`, `createPayloadArray`), `Illuminate/Queue/LuaScripts.php` (`push`), `Illuminate/Queue/SerializesModels.php`.
 
