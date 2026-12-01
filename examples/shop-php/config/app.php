@@ -2,6 +2,8 @@
 
 return [
 
+    'e2e_routes' => (bool) env('OXIDIZE_E2E_ROUTES', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application Name

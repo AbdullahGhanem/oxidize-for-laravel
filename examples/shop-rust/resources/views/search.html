@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Search · Oxidize Supply</title>
+    <link rel="stylesheet" href="/shop.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="shell bar">
+    <a class="brand" href="/">Oxidize Supply</a>
+    <nav aria-label="Shop">
+        <a href="/search" aria-current="page">Search</a>
+        <a href="/cart">Cart ({{ results.cart_count }})</a>
+        {% if buyer and csrf %}
+            <form method="post" action="/logout"><input type="hidden" name="_token" value="{{ csrf }}"><button class="secondary">Sign out</button></form>
+        {% else %}
+            <a href="/login">Sign in</a>
+        {% endif %}
+    </nav>
+</div></header>
+<main id="main" class="shell">
+    <h1>Workshop catalog</h1>
+    <p class="intro">{% if results.is_b2b %}Trade pricing includes a 15% discount. Prices exclude VAT.{% else %}Search workshop supplies by name. Prices exclude VAT.{% endif %}</p>
+    {% if quoted %}<p class="notice" role="status">Your quote request has been accepted.</p>{% endif %}
+    <form class="filters" action="/search" method="get" role="search">
+        <label class="control">Product name <input type="search" name="q" autocomplete="off" value="{{ query }}" placeholder="Try Bolt or Drill bit…" maxlength="100"></label>
+        <label class="control">Category <select name="category">
+            <option value="">All categories</option>
+            {% for option in categories %}
+                <option value="{{ option.id }}"{% if option.id == category %} selected{% endif %}>{{ option.name }}</option>
+            {% endfor %}
+        </select></label>
+        <button>Search catalog</button>
+    </form>
+    {% if not results.products %}
+        <p class="notice">No products match. Try a different name or category.</p>
+    {% else %}
+        <ul class="grid">
+        {% for product in results.products %}
+            <li class="card">
+                <p class="meta">{{ product.category }} · {{ product.sku }}</p>
+                <h2>{{ product.name }}</h2>
+                <p class="price">€{{ product.price }} <small>net</small>
+                    {% if results.is_b2b %}<s>€{{ product.list_price }}</s>{% endif %}
+                </p>
+                <div class="actions">
+                    {% if csrf %}
+                        <form method="post" action="/cart/{{ product.id }}"><input type="hidden" name="_token" value="{{ csrf }}"><button class="secondary" aria-label="Add {{ product.name }} to cart">Add to cart</button></form>
+                    {% else %}
+                        <a href="/">Browse and add to cart</a>
+                    {% endif %}
+                    {% if buyer and csrf %}
+                        <form method="post" action="/search/{{ product.id }}/quote"><input type="hidden" name="_token" value="{{ csrf }}"><button aria-label="Ask for a quote for {{ product.name }}">Ask for a quote</button></form>
+                    {% else %}
+                        <a href="/login">Sign in for quotes</a>
+                    {% endif %}
+                </div>
+            </li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+</main>
+</body>
+</html>

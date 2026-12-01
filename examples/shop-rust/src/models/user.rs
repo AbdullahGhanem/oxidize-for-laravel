@@ -3,10 +3,10 @@ use laravel::hash::PasswordHash;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
-#[model]
+#[model(table = "users")]
 #[derive(Authenticatable)]
 pub struct User {
-    pub id: i64,
+    pub id: u64,
     pub name: String,
     pub email: String,
     pub email_verified_at: Option<Timestamp>,
@@ -14,8 +14,10 @@ pub struct User {
     pub password: PasswordHash,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
-    pub created_at: Timestamp,
-    pub updated_at: Timestamp,
+    pub created_at: Option<Timestamp>,
+    pub updated_at: Option<Timestamp>,
+    #[default]
+    pub is_b2b: bool,
 }
 
 #[factory(User)]

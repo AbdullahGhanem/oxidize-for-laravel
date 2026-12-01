@@ -4,10 +4,10 @@
 	@rust path /search /search/*
 
 	handle @rust {
-		reverse_proxy {$RUST_UPSTREAM:host.docker.internal:8000}
+		reverse_proxy {$RUST_UPSTREAM:rust:8000}
 	}
 
 	handle {
-		reverse_proxy {$PHP_UPSTREAM:host.docker.internal:8001}
+		reverse_proxy {$PHP_UPSTREAM:nginx:80}
 	}
 }

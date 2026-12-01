@@ -18,12 +18,14 @@ pub fn configure() -> ApplicationBuilder {
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
         })
-        .with_routing(|routing, _| {
-            routing
-                .web(routes::web::routes)
-                .api(routes::api::routes)
-                .channels(routes::channels::routes)
-                .health("/up");
+        .with_routing(|routing, config| {
+            routing.web(routes::web::routes).health("/up");
+            if config.app.env == laravel::config::app::Environment::Testing {
+                routing
+                    .web(routes::web::test_routes)
+                    .api(routes::api::routes)
+                    .channels(routes::channels::routes);
+            }
         })
         .with_middleware(|middleware, _| {
             middleware.web(|web| {
