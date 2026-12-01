@@ -76,6 +76,10 @@ PHP:
 - `php artisan oxidize:fixtures --path=../../fixtures` in `examples/shop-php` regenerates `fixtures/`. It needs Redis and the `local` or `testing` environment. A throwaway Redis works: `redis-server --port 6390 --save '' --appendonly no`, then prefix the command with `REDIS_PORT=6390`.
 - `php artisan test` in `examples/shop-php`.
 
+End to end:
+
+- `scripts/e2e.sh [drivers...]` logs a user in on shop-php for each session driver (database on SQLite, redis, file, cookie) and checks with `crates/oxidize-laravel/tests/e2e.rs` that Rust reads the same session, user and cart. It uses Redis at `E2E_REDIS_HOST:E2E_REDIS_PORT` (default `127.0.0.1:6379`) or starts the docker compose `redis` service. CI runs it in `.github/workflows/ci.yml`.
+
 Examples:
 
 - `examples/shop-php`: `php artisan serve --port=8001`.
@@ -87,6 +91,9 @@ Examples:
 - `encryption`: `Cipher`, `AppKey` (`APP_KEY`, the cipher and `APP_PREVIOUS_KEYS`) and `PhpEncrypter` (`encrypt_string` / `decrypt_string` on bytes, plus `encrypt` / `decrypt` with PHP `serialize()`).
 - `cookie`: `decrypt_php_cookie(encrypter, name, value)` and `cookie_value_prefix`.
 - `php_serde`: `PhpValue`, `serialize`, `unserialize` / `unserialize_with_limits` (defaults: depth 128, 8 MiB), and `PhpValue::to_json` / `from_json`.
+- `session`: `PhpSessionConfig` (env with `OXIDIZE_` overrides; the table of variables is in the module docs, `src/session/mod.rs`), the `PhpSessionStore` trait with database, redis, file and cookie drivers, `PhpSessions` (the singleton) and the `PhpSession` extractor. Read-only.
+- `OxidizeServiceProvider` registers the `PhpSessionConfig` section, the `PhpSessions` singleton (resolved at boot so a bad config stops the app), the global `keep_php_cookies` middleware, and for the redis driver a Redis connection named `oxidize.php-sessions`.
+- Features: `redis` (default), and `database-sqlite`, `database-mysql` or `database-postgres` for the database driver. shop-rust enables `database-sqlite`.
 - Tests in `crates/oxidize-laravel/tests/` load `fixtures/` through `tests/common/mod.rs`.
 
 ## Decision: encryption on RustCrypto, not a crypto crate
@@ -111,6 +118,12 @@ shop-rust uses `examples/shop-php/database/database.sqlite` (`DATABASE_URL` in i
 - laravel-rust 0.1.2: the published crate excludes `/docs` (`exclude` in its `Cargo.toml.orig`), so `.agents/skills/writing-laravel-rust-apps/scripts/docs-path.sh` prints a directory that does not exist. `scripts/framework-docs.sh` sparse-clones `docs/` from `laravel/rust-framework` at the matching tag into `.cache/` instead.
 - The default Laravel for Rust migrations use the same filenames as PHP's (`0001_01_01_000000_create_users_table`, `..._000001_create_cache_table`, `..._000002_create_jobs_table`). On the shared database, `migrate:status` in shop-rust reports them as already run because PHP recorded those names. The tables PHP created are not the Rust schema.
 - The dependency tree builds `serde_json` with `arbitrary_precision` (from `laravel-rust-core`), so a `Number` keeps its original spelling and `1.0e+25` != `1e25`. Compare JSON numbers by value (see `json_eq` in `tests/common/mod.rs`). `preserve_order` is on too, so JSON object order is kept.
+- laravel-rust 0.1.2's `database` feature doesn't compile without a driver feature (non-exhaustive matches in `laravel-rust-database`). So the crate exposes `database-sqlite`, `database-mysql` and `database-postgres` instead of a bare `database` feature.
+- The web group's `EncryptCookies` rewrites the `Cookie` header and drops every cookie it can't decrypt with the Rust app's key (`laravel-rust-http/src/cookie/mod.rs`, `decrypt`). The PHP session cookie and the cookie driver's data cookie vanish there unless both apps share `APP_KEY`. Oxidize prepends a global middleware, `keep_php_cookies`, that keeps the original cookies in a request extension.
+- In tests, `.cookie(name, value)` on a request encrypts the value with the Rust key. Send PHP cookies raw with `.header("cookie", ...)`.
+- `Str::ascii()` (deunicode) transliterates Latin and Cyrillic like PHP's voku/portable-ascii for every example in `fixtures/cookies.json`, but not Greek ("Αθήνα" is "athina" in PHP, "athena" in Rust). `php_slug` refuses other scripts.
+- `laravel::Error` doesn't implement `std::error::Error`, so error enums wrap it in a variant of their own (`StoreError::Framework`).
+- The framework widens `INT4` and `INT2` columns to `i64` for every driver (`laravel-rust-database/src/db/neutral/row.rs`), so `last_activity` decodes as `i64` on PostgreSQL and MySQL too.
 - `[profile.*]` in a workspace member's `Cargo.toml` is ignored, so the dev profile from the development guide lives in the root `.cargo/config.toml`. shop-rust's generated `.cargo/config.toml`, `Cargo.lock`, `.github/` and `[profile]` section were removed in favor of the root ones.
 
 ## Status
@@ -133,3 +146,10 @@ shop-rust uses `examples/shop-php/database/database.sqlite` (`DATABASE_URL` in i
   - New fixture `php-serialize.json`: PHP's own `serialize()` output for float formatting, references, enums, objects, binary strings and keys, with `json_encode` / `json_decode` results. `ProcessOrder` now carries an enum.
   - `php_serde` rejects three things PHP accepts: integers outside `i64` (PHP saturates), trailing bytes, and `C:` custom-serialized objects.
 - Tests: Rust 34/34 (nextest), PHP package 5/5 (with Redis), shop-php 2/2. clippy with `-D warnings` and fmt are clean.
+- Reading PHP sessions done.
+  - `PhpSessionConfig::from_env`, the four drivers with PHP's expiry rules (database `last_activity`, file mtime, cookie `expires`, Redis TTL), `SESSION_ENCRYPT`, php and json serialization (auto-detected), and the `PhpSession` extractor (`get` with dot notation, `value`, `has`, `all`, `csrf_token`, `user_id`, `user_id_for`), cached per request.
+  - New fixtures: `sessions/database-{php,json}-encrypted.json` (an encrypted session is `encrypt(serialize($payload))`), and 26 `APP_NAME` examples in `cookies.json`.
+  - shop-rust has a `/php-session` route that shows the extractor.
+  - `scripts/e2e.sh` passes for database (SQLite), redis, file and cookie.
+  - Not done: writing sessions (read-only by design for now), MySQL and PostgreSQL drivers only compile and aren't tested against a server, array cookies, `SESSION_STORE` other than `redis`, and the `AuthenticateSession` password-hash check (Rust trusts `login_web_*` as it is).
+- Tests: Rust 48/48 in the workspace (46/46 for the crate with `database-sqlite`, 43/43 without default features), PHP package 5/5, shop-php 2/2, e2e 4/4 drivers. clippy and fmt are clean. CI has not run yet.

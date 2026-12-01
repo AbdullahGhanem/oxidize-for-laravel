@@ -62,11 +62,11 @@ Sources: `Illuminate/Cookie/Middleware/EncryptCookies.php` (`encrypt`, `decrypt`
 - The cookie value is an `encryptString`-style payload, because `EncryptCookies::$serialize` is `false`. The encrypted plaintext is `CookieValuePrefix . value`.
 - `CookieValuePrefix::create($name, $key)` is `hex(hmac_sha1($name . 'v2', $key)) . '|'`, where `$key` is the raw decoded key. It is 41 characters long. On read, the prefix is checked against the current key and every previous key, then stripped.
 - The session cookie's value is the session ID.
-- In a Laravel 13 app, the session cookie name is `Str::slug(APP_NAME) . '-session'`, with a hyphen: `laravel-session`. `SESSION_COOKIE` overrides it.
+- In a Laravel 13 app, the session cookie name is `Str::slug(APP_NAME) . '-session'`, with a hyphen: `laravel-session`. `SESSION_COOKIE` overrides it. `name_derivation.examples` lists 26 names, including Latin, Cyrillic, Greek and CJK ones, with PHP's slug for each. PHP drops CJK characters entirely (`日本語 App` gives `app`).
 
 ### sessions/{driver}-{serialization}.json
 
-There is one file for each of the `database`, `redis`, `file` and `cookie` drivers, in both the `php` and `json` serialization modes. Each file comes from two real requests sent through `EncryptCookies`, `AddQueuedCookiesToResponse`, `StartSession` and `AuthenticateSession`:
+There is one file for each of the `database`, `redis`, `file` and `cookie` drivers, in both the `php` and `json` serialization modes. Two more, `database-php-encrypted.json` and `database-json-encrypted.json`, use `SESSION_ENCRYPT=true`. Each file comes from two real requests sent through `EncryptCookies`, `AddQueuedCookiesToResponse`, `StartSession` and `AuthenticateSession`:
 
 1. `POST /login` calls `Auth::guard('web')->login($user, remember: true)`.
 2. `GET /cart` (a named `cart` route) sends back the cookies from step 1. It stores a nested `cart` array, an int, a float, booleans and a null. It then redirects with `withErrors()`, `withInput()` and `with('status', ...)`.
@@ -90,6 +90,7 @@ Things Rust needs to know:
 - **database**: `payload` is `base64(serialized)`. The row also stores `user_id`, `ip_address`, `user_agent` and `last_activity` (unix seconds).
 - **redis**: this driver goes through the cache layer. The Redis value is the session string run through `serialize()` once more, giving `s:<len>:"<payload>";` (`RedisStore::serialize`). The TTL is `SESSION_LIFETIME * 60`. See `redis-keys.json` for the key.
 - **file**: the file is named after the session ID and holds the serialized payload as is.
+- **encrypted** (`Illuminate/Session/EncryptedStore.php`): the stored value is `Crypt::encrypt($payload)`, which PHP-serializes the payload string first. Decrypting gives `s:<len>:"<payload>";`, and `decrypted_payload` holds the payload inside it. `EncryptedStore::prepareForUnserialize` treats a payload that won't decrypt as an empty session.
 - **cookie**: the session data lives in a second cookie named after the session ID. Its plaintext is `json({"data": <payload>, "expires": <unix>})`, encrypted like any other cookie. The `laravel-session` cookie still carries the ID.
 
 ### auth.json
