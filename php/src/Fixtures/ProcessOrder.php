@@ -8,7 +8,7 @@ use Illuminate\Foundation\Queue\Queueable;
 
 /**
  * A typical application job, dispatched by `oxidize:fixtures` to capture real queue payloads.
- * It carries an Eloquent model so the payload shows how SerializesModels stores it.
+ * It carries an Eloquent model and an enum so the payload shows how both are serialized.
  */
 class ProcessOrder implements ShouldQueue
 {
@@ -21,6 +21,7 @@ class ProcessOrder implements ShouldQueue
         public int $orderId,
         public array $items,
         public float $total,
+        public OrderStatus $status,
         public ?string $note = null,
     ) {}
 

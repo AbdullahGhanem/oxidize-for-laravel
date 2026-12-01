@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
+use Oxidize\Fixtures\OrderStatus;
 use Oxidize\Fixtures\ProcessOrder;
 use ReflectionClass;
 use RuntimeException;
@@ -85,6 +86,7 @@ class FixturesCommand extends Command
 
         try {
             $this->encrypterFixtures();
+            $this->phpSerializeFixtures();
             $this->cookieFixtures();
 
             $this->useKeys('AES-256-CBC', self::KEY, [self::PREVIOUS_KEY]);
@@ -147,6 +149,90 @@ class FixturesCommand extends Command
                 'Illuminate/Encryption/EncryptionServiceProvider.php (parseKey, previousKeys)',
             ],
             'cases' => $cases,
+        ];
+    }
+
+    private function phpSerializeFixtures(): void
+    {
+        $shared = [1, 2];
+        $number = 5;
+        $object = new \stdClass;
+        $object->name = 'shared';
+
+        $deep = 'bottom';
+        for ($i = 0; $i < 20; $i++) {
+            $deep = [$deep];
+        }
+
+        // [value, whether PhpValue <-> JSON should convert it losslessly]
+        $cases = [
+            'null' => [null, true],
+            'true' => [true, true],
+            'false' => [false, true],
+            'zero' => [0, true],
+            'negative int' => [-42, true],
+            'int max' => [PHP_INT_MAX, true],
+            'int min' => [PHP_INT_MIN, true],
+            'float zero' => [0.0, true],
+            'float negative zero' => [-0.0, true],
+            'float one' => [1.0, true],
+            'float tenth' => [0.1, true],
+            'float 9.5' => [9.5, true],
+            'float 52.48' => [52.48, true],
+            'float 0.1 + 0.2' => [0.1 + 0.2, true],
+            'float 1e15' => [1e15, true],
+            'float 1e16' => [1e16, true],
+            'float 1e17' => [1e17, true],
+            'float 1.2345678901234568e17' => [123456789012345678.0, true],
+            'float 1e25' => [1e25, true],
+            'float 1.5e300' => [1.5e300, true],
+            'float 0.0001' => [0.0001, true],
+            'float 1e-5' => [0.00001, true],
+            'float -2.5e-5' => [-2.5e-5, true],
+            'float min subnormal' => [5e-324, true],
+            'float max' => [PHP_FLOAT_MAX, true],
+            'float INF' => [INF, false],
+            'float -INF' => [-INF, false],
+            'float NAN' => [NAN, false],
+            'empty string' => ['', true],
+            'ascii string' => ['hello', true],
+            'unicode string' => ['Zażółć gęślą jaźń 🦀', true],
+            'string with serialize syntax' => ['a";b:1;}N;', true],
+            'binary string' => ["\x00\xff\xfe", false],
+            'empty array' => [[], true],
+            'list' => [[1, 'two', 3.5, null, true], true],
+            'assoc array' => [['name' => 'Ada', 'age' => 36, 'tags' => ['math', 'code']], true],
+            'mixed keys' => [[10 => 'a', -1 => 'b', '01' => 'c', 5 => 'd', 'x' => 'e'], true],
+            'list out of order' => [[1 => 'b', 0 => 'a'], true],
+            'deep nesting' => [$deep, true],
+            'stdClass' => [(object) ['a' => 1, 'b' => 'two'], false],
+            'protected properties' => [new \Illuminate\Support\MessageBag(['email' => ['The email field is required.']]), false],
+            'ArrayObject' => [new \ArrayObject(['a' => 1]), false],
+            'enum' => [[OrderStatus::Paid, OrderStatus::Pending], false],
+            'array reference' => [[&$shared, &$shared], false],
+            'scalar reference' => [['a' => &$number, 'b' => &$number], false],
+            'object reference' => [[$object, $object], false],
+        ];
+
+        $this->fixtures['php-serialize.json'] = [
+            'sources' => [
+                'serialize() and unserialize() (ext/standard/var.c, var_unserializer.re) with serialize_precision='.ini_get('serialize_precision'),
+                'json_encode($value, JSON_PRESERVE_ZERO_FRACTION) and json_decode($json, true)',
+            ],
+            'cases' => collect($cases)->map(function (array $case, string $name) {
+                [$value, $lossless] = $case;
+                $serialized = serialize($value);
+                $json = $lossless ? json_encode($value, JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR) : null;
+
+                return [
+                    'name' => $name,
+                    'serialized' => mb_check_encoding($serialized, 'UTF-8') ? $serialized : null,
+                    'serialized_base64' => base64_encode($serialized),
+                    'json_lossless' => $lossless,
+                    'json' => $json,
+                    'json_decoded_serialized' => $lossless ? serialize(json_decode($json, true)) : null,
+                ];
+            })->values()->all(),
         ];
     }
 
@@ -473,6 +559,7 @@ class FixturesCommand extends Command
             orderId: 1001,
             items: [['sku' => 'TSHIRT-RED-M', 'qty' => 2], ['sku' => 'MUG-CRAB', 'qty' => 1]],
             total: 52.48,
+            status: OrderStatus::Paid,
             note: null,
         ))->onConnection($connection)->onQueue(self::QUEUE);
 
