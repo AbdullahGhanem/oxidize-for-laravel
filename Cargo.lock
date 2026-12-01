@@ -3125,6 +3125,7 @@ dependencies = [
  "aes-gcm",
  "base64 0.23.1",
  "cbc",
+ "cookie",
  "getrandom 0.4.3",
  "hex",
  "hmac",

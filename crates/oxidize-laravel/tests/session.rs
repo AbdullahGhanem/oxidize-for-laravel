@@ -443,7 +443,7 @@ async fn reads_values_with_dot_notation() {
     assert_eq!(loaded.user_id_for::<i64>("admin").unwrap(), None);
     assert_eq!(
         loaded.csrf_token(),
-        Some(str(&session, "/attributes/_token"))
+        Some(str(&session, "/attributes/_token").to_owned())
     );
 
     assert!(matches!(
@@ -661,4 +661,49 @@ mod database {
         assert_eq!(body["user_id"], Value::Null);
         assert_eq!(body["cart"], Value::Null);
     }
+}
+
+#[laravel::test]
+async fn cookie_session_writes_come_back_as_a_set_cookie() {
+    let session = fixture("sessions/cookie-json.json");
+    let mut vars = fixture_vars(&session, "cookie");
+    vars.push(("OXIDIZE_SESSION_WRITES", "true".to_owned()));
+    let vars: Vec<(&str, &str)> = vars
+        .iter()
+        .map(|(name, value)| (*name, value.as_str()))
+        .collect();
+    let sessions = PhpSessions::new(&config(&vars)).unwrap();
+    let request = cookies(&[
+        sent(&session["session_cookie"]),
+        sent(&session["storage"]["cookie"]),
+    ]);
+    let now = generated_at(&session);
+
+    let loaded = sessions.load_at(&request, now).await.unwrap();
+    loaded.put("cart.coupon", "RUST10").unwrap();
+    let header = sessions
+        .save_at(&loaded, &request, now)
+        .await
+        .unwrap()
+        .expect("a Set-Cookie header");
+
+    let id = str(&session, "/session_id");
+    assert!(header.starts_with(&format!("{id}=")), "{header}");
+    assert!(
+        header.contains("Path=/") && header.contains("HttpOnly") && header.contains("SameSite=Lax"),
+        "{header}"
+    );
+    assert!(header.contains("Max-Age=7200"), "{header}");
+
+    // The browser replaces the data cookie with the new one and sends both cookies back...
+    let sent_back = cookies(&[
+        sent(&session["session_cookie"]),
+        header.split(';').next().unwrap().to_owned(),
+    ]);
+    let reloaded = sessions.load_at(&sent_back, now).await.unwrap();
+    assert_eq!(
+        reloaded.get::<String>("cart.coupon").unwrap().as_deref(),
+        Some("RUST10")
+    );
+    assert_eq!(reloaded.get::<i64>("visits").unwrap(), Some(42));
 }

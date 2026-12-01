@@ -34,19 +34,21 @@ impl Vars<'_> {
 
     /// PHP truthiness of an `env()` value: "true"/"false" are booleans, "", "0" are false.
     fn bool(&self, name: &str, default: bool) -> bool {
-        match self.get(name) {
-            None => default,
-            Some(value) => !matches!(
-                value.to_ascii_lowercase().as_str(),
-                "" | "0" | "false" | "(false)"
-            ),
-        }
+        self.get(name).map_or(default, |value| php_truthy(&value))
     }
 
     /// PHP's `(int)` cast: leading digits with an optional sign, 0 when there are none.
     fn int(&self, name: &str, default: i64) -> i64 {
         self.get(name).map_or(default, |value| php_int(&value))
     }
+}
+
+/// PHP truthiness of an `env()` value: "true"/"false" are booleans, "" and "0" are false.
+fn php_truthy(value: &str) -> bool {
+    !matches!(
+        value.to_ascii_lowercase().as_str(),
+        "" | "0" | "false" | "(false)" | "empty" | "(empty)" | "null" | "(null)"
+    )
 }
 
 fn php_int(value: &str) -> i64 {
@@ -101,6 +103,35 @@ pub struct PhpSessionConfig {
     /// `OXIDIZE_APP_CIPHER`. PHP has no `APP_CIPHER` (Laravel 13 hardcodes AES-256-CBC), and the
     /// Rust app's `APP_CIPHER` is its own, so only the prefixed name is read.
     pub app_cipher: Option<String>,
+    /// `SESSION_EXPIRE_ON_CLOSE`, `SESSION_PATH`, `SESSION_DOMAIN`, `SESSION_SECURE_COOKIE`,
+    /// `SESSION_HTTP_ONLY`, `SESSION_SAME_SITE` and `SESSION_PARTITIONED_COOKIE`: the attributes
+    /// of cookies Oxidize sets, which only the cookie driver's writes do.
+    pub cookie_attributes: CookieAttributes,
+    /// `OXIDIZE_SESSION_WRITES`, default false: let Rust change PHP sessions. See the warning on
+    /// [`PhpSession::put`](super::PhpSession::put).
+    pub writes: bool,
+    /// `OXIDIZE_AUTH_GUARD`, default `web`: the PHP guard `PhpAuth` reads, unless a
+    /// `PhpAuthServiceProvider` names another.
+    pub auth_guard: String,
+    /// `OXIDIZE_AUTHENTICATE_SESSION`, default true: reject sessions whose password fingerprint
+    /// no longer matches, as PHP's `AuthenticateSession` middleware does.
+    pub authenticate_session: bool,
+    /// `OXIDIZE_LOGIN_URL`: where `PhpAuth` sends guests, such as the PHP app's login page.
+    /// Without it, guests get the framework's usual unauthenticated response.
+    pub login_url: Option<String>,
+}
+
+/// The session cookie attributes from `config/session.php`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CookieAttributes {
+    pub expire_on_close: bool,
+    pub path: String,
+    pub domain: Option<String>,
+    pub secure: bool,
+    pub http_only: bool,
+    /// `lax`, `strict`, `none`, or `None` for no attribute.
+    pub same_site: Option<String>,
+    pub partitioned: bool,
 }
 
 /// The PHP app's Redis connection settings (`config/database.php`, `redis.default` and
@@ -177,6 +208,29 @@ impl PhpSessionConfig {
             app_key: optional("APP_KEY"),
             app_previous_keys: optional("APP_PREVIOUS_KEYS"),
             app_cipher: vars.oxidize_only("APP_CIPHER"),
+            cookie_attributes: CookieAttributes {
+                expire_on_close: vars.bool("SESSION_EXPIRE_ON_CLOSE", false),
+                path: vars.get("SESSION_PATH").unwrap_or_else(|| "/".to_owned()),
+                domain: optional("SESSION_DOMAIN"),
+                secure: vars.bool("SESSION_SECURE_COOKIE", false),
+                http_only: vars.bool("SESSION_HTTP_ONLY", true),
+                same_site: match vars.get("SESSION_SAME_SITE") {
+                    None => Some("lax".to_owned()),
+                    Some(value) if value.is_empty() => None,
+                    Some(value) => Some(value.to_ascii_lowercase()),
+                },
+                partitioned: vars.bool("SESSION_PARTITIONED_COOKIE", false),
+            },
+            writes: vars
+                .oxidize_only("SESSION_WRITES")
+                .is_some_and(|value| php_truthy(&value)),
+            auth_guard: vars
+                .oxidize_only("AUTH_GUARD")
+                .unwrap_or_else(|| "web".to_owned()),
+            authenticate_session: vars
+                .oxidize_only("AUTHENTICATE_SESSION")
+                .is_none_or(|value| php_truthy(&value)),
+            login_url: vars.oxidize_only("LOGIN_URL").filter(|url| !url.is_empty()),
         }
     }
 
@@ -222,6 +276,11 @@ impl fmt::Debug for PhpSessionConfig {
             .field("app_name", &self.app_name)
             .field("files", &self.files)
             .field("serialization", &self.serialization)
+            .field("cookie_attributes", &self.cookie_attributes)
+            .field("writes", &self.writes)
+            .field("auth_guard", &self.auth_guard)
+            .field("authenticate_session", &self.authenticate_session)
+            .field("login_url", &self.login_url)
             .finish_non_exhaustive()
     }
 }

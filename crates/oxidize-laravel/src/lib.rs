@@ -36,7 +36,7 @@ impl ServiceProvider for OxidizeServiceProvider {
 
     fn register(&self, app: &mut Registrar) {
         // Runs before the web group's EncryptCookies, which drops cookies it can't decrypt...
-        app.middleware().prepend(session::keep_php_cookies);
+        app.middleware().prepend(session::track_php_session);
 
         app.singleton(async |app| {
             let config = app.config().section::<PhpSessionConfig>();
