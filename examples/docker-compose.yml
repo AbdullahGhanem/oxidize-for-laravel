@@ -1,0 +1,18 @@
+# Shared infrastructure for the example apps. The apps run on the host:
+#   shop-php:  php artisan serve --port=8001   (in examples/shop-php)
+#   shop-rust: laravel dev                     (in examples/shop-rust, port 8000)
+# Then open http://localhost:8080.
+services:
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
