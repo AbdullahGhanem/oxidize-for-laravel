@@ -1,6 +1,6 @@
 # Oxidize for Laravel
 
-Move your Laravel app to Rust, one route at a time.
+Run Laravel on PHP and Rust side by side.
 
 Oxidize for Laravel is an open-source bridge that lets an existing PHP Laravel app (Laravel 11 to 13) and a Laravel for Rust app (crate `laravel-rust` 0.1.x, MSRV Rust 1.99) run side by side on the same domain, database and Redis. Teams can move hot paths (for example `/search`) to Rust one route at a time, strangler fig style.
 

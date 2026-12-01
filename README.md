@@ -7,7 +7,7 @@
   </a>
 </p>
 
-<p align="center"><strong>Move your Laravel app to Rust, one route at a time.</strong></p>
+<p align="center"><strong>Run Laravel on PHP and Rust side by side.</strong></p>
 
 <p align="center">
   <a href="https://oxidize.lipinskijakub.pl/">Website</a> ·
