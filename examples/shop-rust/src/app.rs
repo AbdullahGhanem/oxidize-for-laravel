@@ -2,6 +2,7 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia, model};
 
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
+use crate::jobs::reindex_products::ReindexProducts;
 use crate::models::User;
 use crate::routes;
 
@@ -10,6 +11,7 @@ pub fn configure() -> ApplicationBuilder {
         .with_providers(|providers| {
             providers.add(oxidize_laravel::OxidizeServiceProvider);
             providers.add(oxidize_laravel::PhpAuthServiceProvider::<User>::new());
+            providers.add(oxidize_laravel::from_php::<ReindexProducts>("search.reindex"));
         })
         .with_migrations(laravel::db::migrations!("database/migrations"))
         .with_schema(laravel::db::schema!("database/schema"))

@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 
@@ -49,6 +50,17 @@ if (app()->environment('local', 'testing')) {
             'flash_new' => session('_flash.new'),
             'visits' => session('visits'),
             'intended' => session('url.intended'),
+        ];
+    });
+
+    // What the queue bridge left behind, on both sides...
+    Route::get('/e2e/queue-state', function () {
+        return [
+            'confirmations' => DB::table('order_confirmations')->orderBy('id')->get(['order_id', 'attempt']),
+            'failed' => DB::table('failed_jobs')->orderBy('id')->pluck('exception')->map(fn ($exception) => strtok($exception, "\n")),
+            'reindexes' => DB::table('search_reindexes')->orderBy('id')->get(['category', 'attempt']),
+            'rust_failed' => DB::table('oxidize_failed_jobs')->orderBy('id')->pluck('error'),
+            'messages_left' => DB::table('oxidize_messages')->count(),
         ];
     });
 

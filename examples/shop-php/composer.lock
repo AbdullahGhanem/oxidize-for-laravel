@@ -1081,7 +1081,7 @@
             "dist": {
                 "type": "path",
                 "url": "../..",
-                "reference": "d824145779f9ca4af11e7407e73e57bcc3ee2ee4"
+                "reference": "07709f59c99f78ecf3c68548653d134f7c074c03"
             },
             "require": {
                 "illuminate/support": "^11.0|^12.0|^13.0",
@@ -1089,6 +1089,7 @@
             },
             "require-dev": {
                 "orchestra/testbench": "^9.0|^10.0|^11.0",
+                "pestphp/pest": "^3.0|^4.0",
                 "phpunit/phpunit": "^11.0|^12.0"
             },
             "type": "library",
@@ -1096,7 +1097,10 @@
                 "laravel": {
                     "providers": [
                         "Oxidize\\OxidizeServiceProvider"
-                    ]
+                    ],
+                    "aliases": {
+                        "Oxidize": "Oxidize\\Facades\\Oxidize"
+                    }
                 }
             },
             "autoload": {
@@ -1111,7 +1115,7 @@
             },
             "scripts": {
                 "test": [
-                    "phpunit"
+                    "pest --test-directory=php/tests"
                 ]
             },
             "license": [
