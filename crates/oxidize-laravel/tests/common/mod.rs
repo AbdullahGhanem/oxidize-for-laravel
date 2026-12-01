@@ -3,6 +3,9 @@
 
 #![allow(dead_code)]
 
+#[cfg(feature = "database-sqlite")]
+pub mod user;
+
 use std::path::{Path, PathBuf};
 
 use base64::Engine;
