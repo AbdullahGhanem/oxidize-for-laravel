@@ -294,7 +294,12 @@ class FixturesCommand extends Command
                     'app_name' => $name,
                     'slug' => Str::slug($name),
                     'session_cookie' => Str::slug($name).'-session',
-                ], ['Laravel', 'My Shop', 'Zażółć Sklep', 'shop_php', 'Shop.PL 2']),
+                ], [
+                    'Laravel', 'My Shop', 'Zażółć Sklep', 'shop_php', 'Shop.PL 2', 'Café & Bar', 'Straße',
+                    'Ærøskøbing', 'shop@home', 'Größe-Ünïcödé', 'Łódź Ślęża', 'naïve façade', 'ÅÄÖ åäö',
+                    'İstanbul', 'Đà Nẵng', 'Crème Brûlée', 'Москва', 'Київ', 'Αθήνα', 'Ελληνικά',
+                    '  --A__b--  ', 'dollar $ sign', 'C++ & C#', 'über_cool', "Tab\tNew\nLine", '日本語 App',
+                ]),
             ],
             'ciphers' => $ciphers,
         ];
@@ -335,58 +340,71 @@ class FixturesCommand extends Command
     {
         config(['session.files' => $sessionFiles]);
 
+        $variants = [];
         foreach (self::SESSION_DRIVERS as $driver) {
             foreach (self::SERIALIZATIONS as $serialization) {
-                config(['session.driver' => $driver, 'session.serialization' => $serialization]);
-
-                $login = $this->send(
-                    Request::create('http://localhost/login', 'POST', server: ['HTTP_USER_AGENT' => 'oxidize-fixtures']),
-                    function () use ($user) {
-                        Auth::guard('web')->login($user, remember: true);
-
-                        return new Response('ok');
-                    },
-                );
-
-                $sessionId = null;
-                $cart = $this->send(
-                    $this->cartRequest($login),
-                    function (Request $request) use (&$sessionId) {
-                        $session = $request->session();
-                        $sessionId = $session->getId();
-
-                        $session->put('cart', [
-                            'items' => [
-                                ['sku' => 'TSHIRT-RED-M', 'qty' => 2, 'price' => 19.99],
-                                ['sku' => 'MUG-CRAB', 'qty' => 1, 'price' => 12.5],
-                            ],
-                            'coupon' => null,
-                            'currency' => 'PLN',
-                        ]);
-                        $session->put('visits', 42);
-                        $session->put('discount_rate', 0.15);
-                        $session->put('newsletter', true);
-                        $session->put('gift_wrap', false);
-                        $session->put('referrer', null);
-
-                        return (new RedirectResponse('http://localhost/checkout'))
-                            ->setSession($session)
-                            ->withErrors([
-                                'email' => ['The email field is required.'],
-                                'quantity' => ['The quantity must be at least 1.', 'The quantity must be an integer.'],
-                            ])
-                            ->withInput(['email' => '', 'quantity' => '0'])
-                            ->with('status', 'Please fix the errors below.');
-                    },
-                );
-
-                if ($driver === 'database' && $serialization === 'json') {
-                    $this->authFixture($user, $login, $cart);
-                }
-
-                $this->fixtures["sessions/{$driver}-{$serialization}.json"] = $this->sessionFixture($driver, $serialization, $sessionId, $cart);
+                $variants[] = [$driver, $serialization, false];
             }
         }
+
+        // SESSION_ENCRYPT works at the Store level (EncryptedStore), whatever the driver...
+        foreach (self::SERIALIZATIONS as $serialization) {
+            $variants[] = ['database', $serialization, true];
+        }
+
+        foreach ($variants as [$driver, $serialization, $encrypt]) {
+            config(['session.driver' => $driver, 'session.serialization' => $serialization, 'session.encrypt' => $encrypt]);
+
+            $login = $this->send(
+                Request::create('http://localhost/login', 'POST', server: ['HTTP_USER_AGENT' => 'oxidize-fixtures']),
+                function () use ($user) {
+                    Auth::guard('web')->login($user, remember: true);
+
+                    return new Response('ok');
+                },
+            );
+
+            $sessionId = null;
+            $cart = $this->send(
+                $this->cartRequest($login),
+                function (Request $request) use (&$sessionId) {
+                    $session = $request->session();
+                    $sessionId = $session->getId();
+
+                    $session->put('cart', [
+                        'items' => [
+                            ['sku' => 'TSHIRT-RED-M', 'qty' => 2, 'price' => 19.99],
+                            ['sku' => 'MUG-CRAB', 'qty' => 1, 'price' => 12.5],
+                        ],
+                        'coupon' => null,
+                        'currency' => 'PLN',
+                    ]);
+                    $session->put('visits', 42);
+                    $session->put('discount_rate', 0.15);
+                    $session->put('newsletter', true);
+                    $session->put('gift_wrap', false);
+                    $session->put('referrer', null);
+
+                    return (new RedirectResponse('http://localhost/checkout'))
+                        ->setSession($session)
+                        ->withErrors([
+                            'email' => ['The email field is required.'],
+                            'quantity' => ['The quantity must be at least 1.', 'The quantity must be an integer.'],
+                        ])
+                        ->withInput(['email' => '', 'quantity' => '0'])
+                        ->with('status', 'Please fix the errors below.');
+                },
+            );
+
+            if ($driver === 'database' && $serialization === 'json' && ! $encrypt) {
+                $this->authFixture($user, $login, $cart);
+            }
+
+            $name = "sessions/{$driver}-{$serialization}".($encrypt ? '-encrypted' : '').'.json';
+            $this->fixtures[$name] = $this->sessionFixture($driver, $serialization, $encrypt, $sessionId, $cart);
+        }
+
+        config(['session.encrypt' => false]);
     }
 
     private function cartRequest(SymfonyResponse $login): Request
@@ -407,7 +425,7 @@ class FixturesCommand extends Command
         return $request;
     }
 
-    private function sessionFixture(string $driver, string $serialization, string $sessionId, SymfonyResponse $response): array
+    private function sessionFixture(string $driver, string $serialization, bool $encrypt, string $sessionId, SymfonyResponse $response): array
     {
         $handler = app('session')->driver()->getHandler();
 
@@ -422,9 +440,13 @@ class FixturesCommand extends Command
             throw new RuntimeException("The captured {$driver} payload differs from what the handler reads back.");
         }
 
+        // EncryptedStore::prepareForUnserialize() is $this->encrypter->decrypt($data), which unserializes...
+        $decrypted = $encrypt ? Crypt::decrypt($payload) : $payload;
+
         return [
             'sources' => [
                 'Illuminate/Session/Store.php (save, prepareErrorBagForSerialization, ageFlashData, readFromHandler)',
+                ...($encrypt ? ['Illuminate/Session/EncryptedStore.php (prepareForStorage, prepareForUnserialize)'] : []),
                 'Illuminate/Session/SessionManager.php (create'.ucfirst($driver).'Driver, buildSession)',
                 'Illuminate/Session/'.match ($driver) {
                     'database' => 'DatabaseSessionHandler.php (write, getDefaultPayload)',
@@ -439,13 +461,15 @@ class FixturesCommand extends Command
             ],
             'driver' => $driver,
             'serialization' => $serialization,
+            'encrypted' => $encrypt,
             'session_id' => $sessionId,
             'session_cookie' => $this->describeCookie($response, config('session.cookie')),
             'storage' => $storage,
             'payload' => $payload,
+            'decrypted_payload' => $encrypt ? $decrypted : null,
             'attributes' => $serialization === 'json'
-                ? json_decode($payload, true, flags: JSON_THROW_ON_ERROR)
-                : $this->describe(unserialize($payload)),
+                ? json_decode($decrypted, true, flags: JSON_THROW_ON_ERROR)
+                : $this->describe(unserialize($decrypted)),
         ];
     }
 
