@@ -13,7 +13,7 @@ mod json;
 mod parse;
 mod write;
 
-pub use json::JsonError;
+pub use json::{JsonError, array_key};
 pub use write::serialize;
 
 /// A value in PHP's serialization format.

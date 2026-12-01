@@ -38,7 +38,11 @@ pub fn session_fixtures() -> Vec<(String, Value)> {
         .collect();
     names.sort();
 
-    assert_eq!(names.len(), 8, "expected 4 drivers x 2 serializations");
+    assert_eq!(
+        names.len(),
+        10,
+        "expected 4 drivers x 2 serializations, plus 2 encrypted"
+    );
 
     names
         .into_iter()

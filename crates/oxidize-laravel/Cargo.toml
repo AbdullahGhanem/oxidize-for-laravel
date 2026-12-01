@@ -27,7 +27,23 @@ sha1 = "0.11"
 sha2 = "0.11"
 subtle = "2.6"
 thiserror = "2"
+tokio = { version = "1", features = ["fs"] }
 zeroize = { version = "1.9", default-features = false, features = ["alloc"] }
+
+[features]
+default = ["redis"]
+# The database session driver, for the database the application uses. laravel-rust 0.1.2
+# doesn't compile its `database` feature without a driver, so pick the one that matches.
+database-mysql = ["database", "laravel-rust/database-mysql"]
+database-postgres = ["database", "laravel-rust/database-postgres"]
+database-sqlite = ["database", "laravel-rust/database-sqlite"]
+# Internal: enabled by the driver features above. Don't enable it on its own.
+database = []
+# The redis session driver.
+redis = ["laravel-rust/redis"]
+
+[package.metadata.docs.rs]
+features = ["database-sqlite", "redis"]
 
 [dev-dependencies]
 proptest = "1.12.0"

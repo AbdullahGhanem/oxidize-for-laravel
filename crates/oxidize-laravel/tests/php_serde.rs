@@ -34,7 +34,7 @@ fn serialized_fixtures() -> Vec<(String, Vec<u8>)> {
 
     for (name, session) in session_fixtures() {
         if session["serialization"] == "php" {
-            found.push((format!("{name} payload"), str(&session, "/payload").into()));
+            found.push((format!("{name} payload"), plain_payload(&session).into()));
         }
         if session["driver"] == "redis" {
             found.push((
@@ -52,6 +52,15 @@ fn serialized_fixtures() -> Vec<(String, Vec<u8>)> {
     }
 
     found
+}
+
+/// The session string PHP unserializes: the payload, or its decryption for encrypted sessions.
+fn plain_payload(session: &Value) -> &str {
+    if session["encrypted"] == true {
+        str(session, "/decrypted_payload")
+    } else {
+        str(session, "/payload")
+    }
 }
 
 #[test]
@@ -109,7 +118,7 @@ fn reads_json_sessions_into_the_same_values_as_php() {
             continue;
         }
 
-        let json: Value = serde_json::from_str(str(&session, "/payload")).unwrap();
+        let json: Value = serde_json::from_str(plain_payload(&session)).unwrap();
         let value = PhpValue::from_json(&json).unwrap();
 
         assert!(

@@ -47,7 +47,7 @@ impl PhpValue {
             Value::Object(fields) => Self::Array(
                 fields
                     .iter()
-                    .map(|(key, item)| Ok((php_array_key(key), Self::from_json(item)?)))
+                    .map(|(key, item)| Ok((array_key(key), Self::from_json(item)?)))
                     .collect::<Result<_, JsonError>>()?,
             ),
         })
@@ -73,7 +73,7 @@ fn array_to_json(entries: &[(PhpKey, PhpValue)]) -> Result<Value, JsonError> {
         let key = match key {
             PhpKey::Int(key) => key.to_string(),
             // PHP stores such keys as integers, so a string key like "5" can't come back as a string...
-            PhpKey::String(bytes) => match php_array_key(utf8(bytes)?) {
+            PhpKey::String(bytes) => match array_key(utf8(bytes)?) {
                 PhpKey::String(_) => utf8(bytes)?.to_owned(),
                 PhpKey::Int(_) => return Err(JsonError::NumericStringKey),
             },
@@ -104,7 +104,7 @@ fn number_from_json(number: &Number) -> Result<PhpValue, JsonError> {
 /// PHP turns a string array key into an integer when it is a canonical decimal integer within
 /// range (`ZEND_HANDLE_NUMERIC_STR`): "5" and "-1" become integers, while "05", "-0" and "+1"
 /// stay strings.
-fn php_array_key(key: &str) -> PhpKey {
+pub fn array_key(key: &str) -> PhpKey {
     let digits = key.strip_prefix('-').unwrap_or(key);
     let canonical = key == "0"
         || (!digits.is_empty()

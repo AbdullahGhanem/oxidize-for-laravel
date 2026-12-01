@@ -7,13 +7,19 @@
 pub mod cookie;
 pub mod encryption;
 pub mod php_serde;
+pub mod session;
 
 pub use encryption::{AppKey, Cipher, PhpEncrypter};
 pub use php_serde::PhpValue;
+pub use session::{PhpSession, PhpSessionConfig, PhpSessions};
 
+use laravel::config::{Config, Env};
+use laravel::container::{Container, Registrar};
 use laravel::foundation::ServiceProvider;
 
-/// Registers Oxidize's services with a Laravel for Rust application.
+/// Registers Oxidize with a Laravel for Rust application: the [`PhpSessionConfig`] section,
+/// the [`PhpSessions`] singleton behind the [`PhpSession`] extractor, and a global middleware
+/// that keeps the PHP app's cookies readable.
 ///
 /// ```ignore
 /// Application::configure().with_providers(|providers| {
@@ -23,4 +29,40 @@ use laravel::foundation::ServiceProvider;
 #[derive(Debug, Default, Clone, Copy)]
 pub struct OxidizeServiceProvider;
 
-impl ServiceProvider for OxidizeServiceProvider {}
+impl ServiceProvider for OxidizeServiceProvider {
+    fn config(&self, config: &mut Config, env: &Env) {
+        config.set(PhpSessionConfig::from_env(env));
+    }
+
+    fn register(&self, app: &mut Registrar) {
+        // Runs before the web group's EncryptCookies, which drops cookies it can't decrypt...
+        app.middleware().prepend(session::keep_php_cookies);
+
+        app.singleton(async |app| {
+            let config = app.config().section::<PhpSessionConfig>();
+
+            #[cfg(feature = "redis")]
+            if config.driver == "redis" {
+                let (url, database) = config
+                    .redis
+                    .connection(config.connection.as_deref().unwrap_or("default"))?;
+
+                app.resolve::<laravel::redis::RedisManager>()
+                    .await?
+                    .add_connection(
+                        session::REDIS_CONNECTION,
+                        laravel::config::redis::ConnectionConfig::new(url).database(database),
+                    );
+            }
+
+            Ok(PhpSessions::new(config)?)
+        });
+    }
+
+    async fn boot(&self, app: &Container) -> laravel::Result<()> {
+        // Catch a misconfigured PHP session setup at deploy time, not on the first request...
+        app.resolve::<PhpSessions>().await?;
+
+        Ok(())
+    }
+}
