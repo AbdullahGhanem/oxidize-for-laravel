@@ -9,7 +9,9 @@ pub mod auth;
 pub mod cookie;
 pub mod csrf;
 pub mod encryption;
+mod env;
 pub mod php_serde;
+pub mod queue;
 pub mod session;
 
 #[cfg(feature = "database")]
@@ -17,6 +19,7 @@ pub use auth::{PhpAuth, PhpAuthServiceProvider};
 pub use csrf::PhpCsrf;
 pub use encryption::{AppKey, Cipher, PhpEncrypter};
 pub use php_serde::PhpValue;
+pub use queue::{from_php, to_php};
 pub use session::{PhpSession, PhpSessionConfig, PhpSessions};
 
 use laravel::config::{Config, Env};
@@ -39,9 +42,12 @@ pub struct OxidizeServiceProvider;
 impl ServiceProvider for OxidizeServiceProvider {
     fn config(&self, config: &mut Config, env: &Env) {
         config.set(PhpSessionConfig::from_env(env));
+        queue::configure(config, env);
     }
 
     fn register(&self, app: &mut Registrar) {
+        queue::register(app);
+
         // Runs before the web group's EncryptCookies, which drops cookies it can't decrypt...
         app.middleware().prepend(session::track_php_session);
 
