@@ -3,7 +3,11 @@
 namespace Oxidize;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\Route;
 use Oxidize\Console\FixturesCommand;
+use Oxidize\Console\InstallCommand;
+use Oxidize\Console\SchemaFixturesCommand;
+use Oxidize\Http\HandshakeController;
 
 class OxidizeServiceProvider extends ServiceProvider
 {
@@ -18,12 +22,16 @@ class OxidizeServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
+        if (! $this->app->routesAreCached() && $this->app->environment('local', 'testing') && config('oxidize.handshake_secret')) {
+            Route::get('/oxidize/handshake', HandshakeController::class);
+        }
+
         if ($this->app->runningInConsole()) {
             $this->publishes([
                 __DIR__.'/../config/oxidize.php' => config_path('oxidize.php'),
             ], 'oxidize-config');
 
-            $this->commands([FixturesCommand::class]);
+            $this->commands([FixturesCommand::class, SchemaFixturesCommand::class, InstallCommand::class]);
         }
     }
 }

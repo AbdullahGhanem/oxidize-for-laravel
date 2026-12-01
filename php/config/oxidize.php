@@ -2,6 +2,9 @@
 
 return [
 
+    // Enable the signed handshake on the local PHP listener.
+    'handshake_secret' => env('OXIDIZE_HANDSHAKE_SECRET'),
+
     /*
     |--------------------------------------------------------------------------
     | Messages to Rust

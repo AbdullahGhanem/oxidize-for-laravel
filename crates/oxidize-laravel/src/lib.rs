@@ -6,6 +6,7 @@
 
 #[cfg(feature = "database")]
 pub mod auth;
+mod console;
 pub mod cookie;
 pub mod csrf;
 pub mod encryption;
@@ -43,10 +44,12 @@ impl ServiceProvider for OxidizeServiceProvider {
     fn config(&self, config: &mut Config, env: &Env) {
         config.set(PhpSessionConfig::from_env(env));
         queue::configure(config, env);
+        console::configure(config, env);
     }
 
     fn register(&self, app: &mut Registrar) {
         queue::register(app);
+        app.discover(env!("CARGO_CRATE_NAME"));
 
         // Runs before the web group's EncryptCookies, which drops cookies it can't decrypt...
         app.middleware().prepend(session::track_php_session);
