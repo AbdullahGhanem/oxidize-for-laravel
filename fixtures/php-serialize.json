@@ -1,0 +1,395 @@
+{
+    "meta": {
+        "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
+        "laravel_version": "13.45.0",
+        "php_version": "8.4.28",
+        "generated_at": "2026-12-01T18:54:20+00:00",
+        "generated_at_unix": 1796151260,
+        "app_name": "Laravel",
+        "keys": {
+            "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
+            "app_previous_keys": [
+                "base64:GJ2ItykqNqIXOE3RDUGjg3Wb5qs2gBn7Ilh8oaNCuHE="
+            ],
+            "ciphers": [
+                "AES-256-CBC",
+                "AES-256-GCM"
+            ],
+            "note": "Test-only keys, published on purpose. Sessions, auth and queue fixtures use AES-256-CBC."
+        }
+    },
+    "sources": [
+        "serialize() and unserialize() (ext/standard/var.c, var_unserializer.re) with serialize_precision=-1",
+        "json_encode($value, JSON_PRESERVE_ZERO_FRACTION) and json_decode($json, true)"
+    ],
+    "cases": [
+        {
+            "name": "null",
+            "serialized": "N;",
+            "serialized_base64": "Tjs=",
+            "json_lossless": true,
+            "json": "null",
+            "json_decoded_serialized": "N;"
+        },
+        {
+            "name": "true",
+            "serialized": "b:1;",
+            "serialized_base64": "YjoxOw==",
+            "json_lossless": true,
+            "json": "true",
+            "json_decoded_serialized": "b:1;"
+        },
+        {
+            "name": "false",
+            "serialized": "b:0;",
+            "serialized_base64": "YjowOw==",
+            "json_lossless": true,
+            "json": "false",
+            "json_decoded_serialized": "b:0;"
+        },
+        {
+            "name": "zero",
+            "serialized": "i:0;",
+            "serialized_base64": "aTowOw==",
+            "json_lossless": true,
+            "json": "0",
+            "json_decoded_serialized": "i:0;"
+        },
+        {
+            "name": "negative int",
+            "serialized": "i:-42;",
+            "serialized_base64": "aTotNDI7",
+            "json_lossless": true,
+            "json": "-42",
+            "json_decoded_serialized": "i:-42;"
+        },
+        {
+            "name": "int max",
+            "serialized": "i:9223372036854775807;",
+            "serialized_base64": "aTo5MjIzMzcyMDM2ODU0Nzc1ODA3Ow==",
+            "json_lossless": true,
+            "json": "9223372036854775807",
+            "json_decoded_serialized": "i:9223372036854775807;"
+        },
+        {
+            "name": "int min",
+            "serialized": "i:-9223372036854775808;",
+            "serialized_base64": "aTotOTIyMzM3MjAzNjg1NDc3NTgwODs=",
+            "json_lossless": true,
+            "json": "-9223372036854775808",
+            "json_decoded_serialized": "i:-9223372036854775808;"
+        },
+        {
+            "name": "float zero",
+            "serialized": "d:0;",
+            "serialized_base64": "ZDowOw==",
+            "json_lossless": true,
+            "json": "0.0",
+            "json_decoded_serialized": "d:0;"
+        },
+        {
+            "name": "float negative zero",
+            "serialized": "d:-0;",
+            "serialized_base64": "ZDotMDs=",
+            "json_lossless": true,
+            "json": "-0.0",
+            "json_decoded_serialized": "d:-0;"
+        },
+        {
+            "name": "float one",
+            "serialized": "d:1;",
+            "serialized_base64": "ZDoxOw==",
+            "json_lossless": true,
+            "json": "1.0",
+            "json_decoded_serialized": "d:1;"
+        },
+        {
+            "name": "float tenth",
+            "serialized": "d:0.1;",
+            "serialized_base64": "ZDowLjE7",
+            "json_lossless": true,
+            "json": "0.1",
+            "json_decoded_serialized": "d:0.1;"
+        },
+        {
+            "name": "float 9.5",
+            "serialized": "d:9.5;",
+            "serialized_base64": "ZDo5LjU7",
+            "json_lossless": true,
+            "json": "9.5",
+            "json_decoded_serialized": "d:9.5;"
+        },
+        {
+            "name": "float 52.48",
+            "serialized": "d:52.48;",
+            "serialized_base64": "ZDo1Mi40ODs=",
+            "json_lossless": true,
+            "json": "52.48",
+            "json_decoded_serialized": "d:52.48;"
+        },
+        {
+            "name": "float 0.1 + 0.2",
+            "serialized": "d:0.30000000000000004;",
+            "serialized_base64": "ZDowLjMwMDAwMDAwMDAwMDAwMDA0Ow==",
+            "json_lossless": true,
+            "json": "0.30000000000000004",
+            "json_decoded_serialized": "d:0.30000000000000004;"
+        },
+        {
+            "name": "float 1e15",
+            "serialized": "d:1000000000000000;",
+            "serialized_base64": "ZDoxMDAwMDAwMDAwMDAwMDAwOw==",
+            "json_lossless": true,
+            "json": "1000000000000000.0",
+            "json_decoded_serialized": "d:1000000000000000;"
+        },
+        {
+            "name": "float 1e16",
+            "serialized": "d:10000000000000000;",
+            "serialized_base64": "ZDoxMDAwMDAwMDAwMDAwMDAwMDs=",
+            "json_lossless": true,
+            "json": "10000000000000000.0",
+            "json_decoded_serialized": "d:10000000000000000;"
+        },
+        {
+            "name": "float 1e17",
+            "serialized": "d:1.0E+17;",
+            "serialized_base64": "ZDoxLjBFKzE3Ow==",
+            "json_lossless": true,
+            "json": "1.0e+17",
+            "json_decoded_serialized": "d:1.0E+17;"
+        },
+        {
+            "name": "float 1.2345678901234568e17",
+            "serialized": "d:1.2345678901234568E+17;",
+            "serialized_base64": "ZDoxLjIzNDU2Nzg5MDEyMzQ1NjhFKzE3Ow==",
+            "json_lossless": true,
+            "json": "1.2345678901234568e+17",
+            "json_decoded_serialized": "d:1.2345678901234568E+17;"
+        },
+        {
+            "name": "float 1e25",
+            "serialized": "d:1.0E+25;",
+            "serialized_base64": "ZDoxLjBFKzI1Ow==",
+            "json_lossless": true,
+            "json": "1.0e+25",
+            "json_decoded_serialized": "d:1.0E+25;"
+        },
+        {
+            "name": "float 1.5e300",
+            "serialized": "d:1.5E+300;",
+            "serialized_base64": "ZDoxLjVFKzMwMDs=",
+            "json_lossless": true,
+            "json": "1.5e+300",
+            "json_decoded_serialized": "d:1.5E+300;"
+        },
+        {
+            "name": "float 0.0001",
+            "serialized": "d:0.0001;",
+            "serialized_base64": "ZDowLjAwMDE7",
+            "json_lossless": true,
+            "json": "0.0001",
+            "json_decoded_serialized": "d:0.0001;"
+        },
+        {
+            "name": "float 1e-5",
+            "serialized": "d:1.0E-5;",
+            "serialized_base64": "ZDoxLjBFLTU7",
+            "json_lossless": true,
+            "json": "1.0e-5",
+            "json_decoded_serialized": "d:1.0E-5;"
+        },
+        {
+            "name": "float -2.5e-5",
+            "serialized": "d:-2.5E-5;",
+            "serialized_base64": "ZDotMi41RS01Ow==",
+            "json_lossless": true,
+            "json": "-2.5e-5",
+            "json_decoded_serialized": "d:-2.5E-5;"
+        },
+        {
+            "name": "float min subnormal",
+            "serialized": "d:5.0E-324;",
+            "serialized_base64": "ZDo1LjBFLTMyNDs=",
+            "json_lossless": true,
+            "json": "5.0e-324",
+            "json_decoded_serialized": "d:5.0E-324;"
+        },
+        {
+            "name": "float max",
+            "serialized": "d:1.7976931348623157E+308;",
+            "serialized_base64": "ZDoxLjc5NzY5MzEzNDg2MjMxNTdFKzMwODs=",
+            "json_lossless": true,
+            "json": "1.7976931348623157e+308",
+            "json_decoded_serialized": "d:1.7976931348623157E+308;"
+        },
+        {
+            "name": "float INF",
+            "serialized": "d:INF;",
+            "serialized_base64": "ZDpJTkY7",
+            "json_lossless": false,
+            "json": null,
+            "json_decoded_serialized": null
+        },
+        {
+            "name": "float -INF",
+            "serialized": "d:-INF;",
+            "serialized_base64": "ZDotSU5GOw==",
+            "json_lossless": false,
+            "json": null,
+            "json_decoded_serialized": null
+        },
+        {
+            "name": "float NAN",
+            "serialized": "d:NAN;",
+            "serialized_base64": "ZDpOQU47",
+            "json_lossless": false,
+            "json": null,
+            "json_decoded_serialized": null
+        },
+        {
+            "name": "empty string",
+            "serialized": "s:0:\"\";",
+            "serialized_base64": "czowOiIiOw==",
+            "json_lossless": true,
+            "json": "\"\"",
+            "json_decoded_serialized": "s:0:\"\";"
+        },
+        {
+            "name": "ascii string",
+            "serialized": "s:5:\"hello\";",
+            "serialized_base64": "czo1OiJoZWxsbyI7",
+            "json_lossless": true,
+            "json": "\"hello\"",
+            "json_decoded_serialized": "s:5:\"hello\";"
+        },
+        {
+            "name": "unicode string",
+            "serialized": "s:31:\"Zażółć gęślą jaźń 🦀\";",
+            "serialized_base64": "czozMToiWmHFvMOzxYLEhyBnxJnFm2zEhSBqYcW6xYQg8J+mgCI7",
+            "json_lossless": true,
+            "json": "\"Za\\u017c\\u00f3\\u0142\\u0107 g\\u0119\\u015bl\\u0105 ja\\u017a\\u0144 \\ud83e\\udd80\"",
+            "json_decoded_serialized": "s:31:\"Zażółć gęślą jaźń 🦀\";"
+        },
+        {
+            "name": "string with serialize syntax",
+            "serialized": "s:10:\"a\";b:1;}N;\";",
+            "serialized_base64": "czoxMDoiYSI7YjoxO31OOyI7",
+            "json_lossless": true,
+            "json": "\"a\\\";b:1;}N;\"",
+            "json_decoded_serialized": "s:10:\"a\";b:1;}N;\";"
+        },
+        {
+            "name": "binary string",
+            "serialized": null,
+            "serialized_base64": "czozOiIA//4iOw==",
+            "json_lossless": false,
+            "json": null,
+            "json_decoded_serialized": null
+        },
+        {
+            "name": "empty array",
+            "serialized": "a:0:{}",
+            "serialized_base64": "YTowOnt9",
+            "json_lossless": true,
+            "json": "[]",
+            "json_decoded_serialized": "a:0:{}"
+        },
+        {
+            "name": "list",
+            "serialized": "a:5:{i:0;i:1;i:1;s:3:\"two\";i:2;d:3.5;i:3;N;i:4;b:1;}",
+            "serialized_base64": "YTo1OntpOjA7aToxO2k6MTtzOjM6InR3byI7aToyO2Q6My41O2k6MztOO2k6NDtiOjE7fQ==",
+            "json_lossless": true,
+            "json": "[1,\"two\",3.5,null,true]",
+            "json_decoded_serialized": "a:5:{i:0;i:1;i:1;s:3:\"two\";i:2;d:3.5;i:3;N;i:4;b:1;}"
+        },
+        {
+            "name": "assoc array",
+            "serialized": "a:3:{s:4:\"name\";s:3:\"Ada\";s:3:\"age\";i:36;s:4:\"tags\";a:2:{i:0;s:4:\"math\";i:1;s:4:\"code\";}}",
+            "serialized_base64": "YTozOntzOjQ6Im5hbWUiO3M6MzoiQWRhIjtzOjM6ImFnZSI7aTozNjtzOjQ6InRhZ3MiO2E6Mjp7aTowO3M6NDoibWF0aCI7aToxO3M6NDoiY29kZSI7fX0=",
+            "json_lossless": true,
+            "json": "{\"name\":\"Ada\",\"age\":36,\"tags\":[\"math\",\"code\"]}",
+            "json_decoded_serialized": "a:3:{s:4:\"name\";s:3:\"Ada\";s:3:\"age\";i:36;s:4:\"tags\";a:2:{i:0;s:4:\"math\";i:1;s:4:\"code\";}}"
+        },
+        {
+            "name": "mixed keys",
+            "serialized": "a:5:{i:10;s:1:\"a\";i:-1;s:1:\"b\";s:2:\"01\";s:1:\"c\";i:5;s:1:\"d\";s:1:\"x\";s:1:\"e\";}",
+            "serialized_base64": "YTo1OntpOjEwO3M6MToiYSI7aTotMTtzOjE6ImIiO3M6MjoiMDEiO3M6MToiYyI7aTo1O3M6MToiZCI7czoxOiJ4IjtzOjE6ImUiO30=",
+            "json_lossless": true,
+            "json": "{\"10\":\"a\",\"-1\":\"b\",\"01\":\"c\",\"5\":\"d\",\"x\":\"e\"}",
+            "json_decoded_serialized": "a:5:{i:10;s:1:\"a\";i:-1;s:1:\"b\";s:2:\"01\";s:1:\"c\";i:5;s:1:\"d\";s:1:\"x\";s:1:\"e\";}"
+        },
+        {
+            "name": "list out of order",
+            "serialized": "a:2:{i:1;s:1:\"b\";i:0;s:1:\"a\";}",
+            "serialized_base64": "YToyOntpOjE7czoxOiJiIjtpOjA7czoxOiJhIjt9",
+            "json_lossless": true,
+            "json": "{\"1\":\"b\",\"0\":\"a\"}",
+            "json_decoded_serialized": "a:2:{i:1;s:1:\"b\";i:0;s:1:\"a\";}"
+        },
+        {
+            "name": "deep nesting",
+            "serialized": "a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;s:6:\"bottom\";}}}}}}}}}}}}}}}}}}}}",
+            "serialized_base64": "YToxOntpOjA7YToxOntpOjA7YToxOntpOjA7YToxOntpOjA7YToxOntpOjA7YToxOntpOjA7YToxOntpOjA7YToxOntpOjA7YToxOntpOjA7YToxOntpOjA7YToxOntpOjA7YToxOntpOjA7YToxOntpOjA7YToxOntpOjA7YToxOntpOjA7YToxOntpOjA7YToxOntpOjA7YToxOntpOjA7YToxOntpOjA7YToxOntpOjA7czo2OiJib3R0b20iO319fX19fX19fX19fX19fX19fX19",
+            "json_lossless": true,
+            "json": "[[[[[[[[[[[[[[[[[[[[\"bottom\"]]]]]]]]]]]]]]]]]]]]",
+            "json_decoded_serialized": "a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;a:1:{i:0;s:6:\"bottom\";}}}}}}}}}}}}}}}}}}}}"
+        },
+        {
+            "name": "stdClass",
+            "serialized": "O:8:\"stdClass\":2:{s:1:\"a\";i:1;s:1:\"b\";s:3:\"two\";}",
+            "serialized_base64": "Tzo4OiJzdGRDbGFzcyI6Mjp7czoxOiJhIjtpOjE7czoxOiJiIjtzOjM6InR3byI7fQ==",
+            "json_lossless": false,
+            "json": null,
+            "json_decoded_serialized": null
+        },
+        {
+            "name": "protected properties",
+            "serialized": "O:29:\"Illuminate\\Support\\MessageBag\":2:{s:11:\"\u0000*\u0000messages\";a:1:{s:5:\"email\";a:1:{i:0;s:28:\"The email field is required.\";}}s:9:\"\u0000*\u0000format\";s:8:\":message\";}",
+            "serialized_base64": "TzoyOToiSWxsdW1pbmF0ZVxTdXBwb3J0XE1lc3NhZ2VCYWciOjI6e3M6MTE6IgAqAG1lc3NhZ2VzIjthOjE6e3M6NToiZW1haWwiO2E6MTp7aTowO3M6Mjg6IlRoZSBlbWFpbCBmaWVsZCBpcyByZXF1aXJlZC4iO319czo5OiIAKgBmb3JtYXQiO3M6ODoiOm1lc3NhZ2UiO30=",
+            "json_lossless": false,
+            "json": null,
+            "json_decoded_serialized": null
+        },
+        {
+            "name": "ArrayObject",
+            "serialized": "O:11:\"ArrayObject\":4:{i:0;i:0;i:1;a:1:{s:1:\"a\";i:1;}i:2;a:0:{}i:3;N;}",
+            "serialized_base64": "TzoxMToiQXJyYXlPYmplY3QiOjQ6e2k6MDtpOjA7aToxO2E6MTp7czoxOiJhIjtpOjE7fWk6MjthOjA6e31pOjM7Tjt9",
+            "json_lossless": false,
+            "json": null,
+            "json_decoded_serialized": null
+        },
+        {
+            "name": "enum",
+            "serialized": "a:2:{i:0;E:33:\"Oxidize\\Fixtures\\OrderStatus:Paid\";i:1;E:36:\"Oxidize\\Fixtures\\OrderStatus:Pending\";}",
+            "serialized_base64": "YToyOntpOjA7RTozMzoiT3hpZGl6ZVxGaXh0dXJlc1xPcmRlclN0YXR1czpQYWlkIjtpOjE7RTozNjoiT3hpZGl6ZVxGaXh0dXJlc1xPcmRlclN0YXR1czpQZW5kaW5nIjt9",
+            "json_lossless": false,
+            "json": null,
+            "json_decoded_serialized": null
+        },
+        {
+            "name": "array reference",
+            "serialized": "a:2:{i:0;a:2:{i:0;i:1;i:1;i:2;}i:1;R:2;}",
+            "serialized_base64": "YToyOntpOjA7YToyOntpOjA7aToxO2k6MTtpOjI7fWk6MTtSOjI7fQ==",
+            "json_lossless": false,
+            "json": null,
+            "json_decoded_serialized": null
+        },
+        {
+            "name": "scalar reference",
+            "serialized": "a:2:{s:1:\"a\";i:5;s:1:\"b\";R:2;}",
+            "serialized_base64": "YToyOntzOjE6ImEiO2k6NTtzOjE6ImIiO1I6Mjt9",
+            "json_lossless": false,
+            "json": null,
+            "json_decoded_serialized": null
+        },
+        {
+            "name": "object reference",
+            "serialized": "a:2:{i:0;O:8:\"stdClass\":1:{s:4:\"name\";s:6:\"shared\";}i:1;r:2;}",
+            "serialized_base64": "YToyOntpOjA7Tzo4OiJzdGRDbGFzcyI6MTp7czo0OiJuYW1lIjtzOjY6InNoYXJlZCI7fWk6MTtyOjI7fQ==",
+            "json_lossless": false,
+            "json": null,
+            "json_decoded_serialized": null
+        }
+    ]
+}

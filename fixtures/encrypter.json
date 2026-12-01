@@ -3,8 +3,8 @@
         "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
         "laravel_version": "13.45.0",
         "php_version": "8.4.28",
-        "generated_at": "2026-12-01T18:48:05+00:00",
-        "generated_at_unix": 1796150885,
+        "generated_at": "2026-12-01T18:54:20+00:00",
+        "generated_at_unix": 1796151260,
         "app_name": "Laravel",
         "keys": {
             "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
@@ -29,11 +29,11 @@
             "encrypted_with": "current",
             "value": "Hello from PHP",
             "plaintext": "Hello from PHP",
-            "payload": "eyJpdiI6IjdMeXNOb1VxSnlRRFlRWStjelU4SUE9PSIsInZhbHVlIjoiSzhUenlqejd2LzdMM01zRmU5YSsydz09IiwibWFjIjoiYWRmYjUwNGRkYjAwZGQyYWM0YzQ0YmFkODIzM2ZmZGZmY2NmYzYwYTEzM2JmNzc3YjVkODM4MDI4YmEyNTNkOSIsInRhZyI6IiJ9",
+            "payload": "eyJpdiI6IjZmVkI2UE5WT0hsYUM0WlRQZFRZRXc9PSIsInZhbHVlIjoiMDJsV0JqWFZQc2Zxdkh1c2drUEZrQT09IiwibWFjIjoiOGEwODM1ZGQwZmY3NjRkZjNmNThiZTU0YWU3OTQ0NjkwYWJlMTI4ZDIyZmQxZjVmZDI4ZWI0YzM4N2RlYmU0ZSIsInRhZyI6IiJ9",
             "envelope": {
-                "iv": "7LysNoUqJyQDYQY+czU8IA==",
-                "value": "K8Tzyjz7v/7L3MsFe9a+2w==",
-                "mac": "adfb504ddb00dd2ac4c44bad8233ffdffccfc60a133bf777b5d838028ba253d9",
+                "iv": "6fVB6PNVOHlaC4ZTPdTYEw==",
+                "value": "02lWBjXVPsfqvHusgkPFkA==",
+                "mac": "8a0835dd0ff764df3f58be54ae7944690abe128d22fd1f5fd28eb4c387debe4e",
                 "tag": ""
             }
         },
@@ -43,11 +43,11 @@
             "encrypted_with": "current",
             "value": "Zażółć gęślą jaźń 🦀",
             "plaintext": "Zażółć gęślą jaźń 🦀",
-            "payload": "eyJpdiI6InoxNFRybmZsVXVGc0g4NnRLZ2FwbGc9PSIsInZhbHVlIjoiVFhoMHBXbXV3UTczd0YzSUxtVHdLeDJTVnhsOXdsdXRMMHlMUi9ua3FDUT0iLCJtYWMiOiI4YWUxMmU3ODhiZDhjZTg0YjkwYjg2YjMwOTYwMWJlMzRmNjYzMjZhM2I4ZTJmNTc1N2YxNGU1Yzc1ZmE3M2MyIiwidGFnIjoiIn0=",
+            "payload": "eyJpdiI6IjU1WWpvVzJPcitKdUVLRUZFakRjZVE9PSIsInZhbHVlIjoiWDdmTmZXeWZqYkFKOG4xbE9zcThucXNCZ0tabFBTQ0RTUWIyWkdYcEFVRT0iLCJtYWMiOiIzYjk3MzE0YTAwOTM2NzEwYzBhZDAwNTY3OWU2Mzk2YzA2MDFjNWE4OWMzNTU3ZmQ5MjVlYWJkYmQ0Yzg5NjVjIiwidGFnIjoiIn0=",
             "envelope": {
-                "iv": "z14TrnflUuFsH86tKgaplg==",
-                "value": "TXh0pWmuwQ73wF3ILmTwKx2SVxl9wlutL0yLR/nkqCQ=",
-                "mac": "8ae12e788bd8ce84b90b86b309601be34f66326a3b8e2f5757f14e5c75fa73c2",
+                "iv": "55YjoW2Or+JuEKEFEjDceQ==",
+                "value": "X7fNfWyfjbAJ8n1lOsq8nqsBgKZlPSCDSQb2ZGXpAUE=",
+                "mac": "3b97314a00936710c0ad005679e6396c0601c5a89c3557fd925eabdbd4c8965c",
                 "tag": ""
             }
         },
@@ -57,11 +57,11 @@
             "encrypted_with": "current",
             "value": "",
             "plaintext": "",
-            "payload": "eyJpdiI6ImxRcVNMMCtJZ3R0NzY5ckVwYjlNZUE9PSIsInZhbHVlIjoiS0h1ZFRpQTF3MkJFRTRRTHVNaFFiZz09IiwibWFjIjoiOGI0Njg0M2U0MmU3NWVhNGI0NTM1NzgxZDRkMTA2NzBhODE3ZDUxMzY1Zjk0NDNlOWYyMTE0YmRmNzQ1NDI1MSIsInRhZyI6IiJ9",
+            "payload": "eyJpdiI6IlVxZHhkYVJVc2I4RmVSTnozQU9JM2c9PSIsInZhbHVlIjoiRjNpbEQvM0x3ZVBUNXUzRDI2OW9IUT09IiwibWFjIjoiMGI4YmYxZTVhNDg3ODJhYzE3NDllMWJhMDAzMzY2Y2NhZmY3NDE4NjU0N2ZjNjJjYTZmNzE3ZjY2MjE4MDY5NCIsInRhZyI6IiJ9",
             "envelope": {
-                "iv": "lQqSL0+Igtt769rEpb9MeA==",
-                "value": "KHudTiA1w2BEE4QLuMhQbg==",
-                "mac": "8b46843e42e75ea4b4535781d4d10670a817d51365f9443e9f2114bdf7454251",
+                "iv": "UqdxdaRUsb8FeRNz3AOI3g==",
+                "value": "F3ilD/3LwePT5u3D269oHQ==",
+                "mac": "0b8bf1e5a48782ac1749e1ba003366ccaff74186547fc62ca6f717f662180694",
                 "tag": ""
             }
         },
@@ -71,11 +71,11 @@
             "encrypted_with": "current",
             "value": "Hello from PHP",
             "plaintext": "s:14:\"Hello from PHP\";",
-            "payload": "eyJpdiI6ImlNalB0ZjA4QWhpWkNZZzUzN2NSSHc9PSIsInZhbHVlIjoiZHBEeXFxRHpxR1BHem1xNm1KQnJyOUk2UFdBZVhaY3ZZa2prdEN3dUdWZz0iLCJtYWMiOiJlNjc1NTg5NWNmMjAyMWI5NmNlZWNhZWM4MGQwNjQ1MjAxMDdjYmM5YzJiNmI0N2MzZTFiMWZkM2Q4N2NkY2U3IiwidGFnIjoiIn0=",
+            "payload": "eyJpdiI6IkZoc3c4bXpkbm5oNlhiRjZXY2J5RXc9PSIsInZhbHVlIjoibmtRbFEzYWY1bkRTVWY3WDJWR0dTTkNmZkNkNUxiRWFJZHFxc1FLQk0zcz0iLCJtYWMiOiIyODk5NzgzZDBiMWRkN2UwNjhjYTEzNWI5ZWYwOGMxNzA5MWI4MWI0YTEyMTA2NGQ3MTllYzg4ZDU3Nzg2YWRiIiwidGFnIjoiIn0=",
             "envelope": {
-                "iv": "iMjPtf08AhiZCYg537cRHw==",
-                "value": "dpDyqqDzqGPGzmq6mJBrr9I6PWAeXZcvYkjktCwuGVg=",
-                "mac": "e6755895cf2021b96ceecaec80d064520107cbc9c2b6b47c3e1b1fd3d87cdce7",
+                "iv": "Fhsw8mzdnnh6XbF6WcbyEw==",
+                "value": "nkQlQ3af5nDSUf7X2VGGSNCffCd5LbEaIdqqsQKBM3s=",
+                "mac": "2899783d0b1dd7e068ca135b9ef08c17091b81b4a121064d719ec88d57786adb",
                 "tag": ""
             }
         },
@@ -85,11 +85,11 @@
             "encrypted_with": "current",
             "value": 42,
             "plaintext": "i:42;",
-            "payload": "eyJpdiI6IklVbTRBaHg2dW5IU0wrWElTcXpkdHc9PSIsInZhbHVlIjoiaW8rZjVaQjIxSDY0OGkyRGRtemt0Zz09IiwibWFjIjoiOTcwN2NiYzQ5NDQ0NzU4NTk1OGVjMDRmNTRmNzEyYjA3M2E0OTUxNTJmM2IyMDU2MzQ2OTk0ZDY2N2ZkZWRlOCIsInRhZyI6IiJ9",
+            "payload": "eyJpdiI6ImgwUm5UQkJ4ZElMeG5zMnlBVVdkVXc9PSIsInZhbHVlIjoiOG0wM3M4SFIzYU9hbldOQzFEMWM2dz09IiwibWFjIjoiM2U1MWE1ZWM4N2YxNTMxZTAzNTFmZTE0ODY0NDA0NWVhNWQ4ZmQxMDc0N2FjNjQ4MGMyMmY3M2U3OGFjOWJkMCIsInRhZyI6IiJ9",
             "envelope": {
-                "iv": "IUm4Ahx6unHSL+XISqzdtw==",
-                "value": "io+f5ZB21H648i2Ddmzktg==",
-                "mac": "9707cbc494447585958ec04f54f712b073a495152f3b2056346994d667fdede8",
+                "iv": "h0RnTBBxdILxns2yAUWdUw==",
+                "value": "8m03s8HR3aOanWNC1D1c6w==",
+                "mac": "3e51a5ec87f1531e0351fe148644045ea5d8fd10747ac6480c22f73e78ac9bd0",
                 "tag": ""
             }
         },
@@ -99,11 +99,11 @@
             "encrypted_with": "current",
             "value": 9.5,
             "plaintext": "d:9.5;",
-            "payload": "eyJpdiI6ImQwN2xiTUtsU3YyVGM1eWhjYjN0a3c9PSIsInZhbHVlIjoiS1NQWHYvOVB3dzZuemJtdTRRenZoQT09IiwibWFjIjoiZDViYWM5NWM2ZjJiYmFkYzAyYmM1YzZmNDYyYTEzN2I0N2JmY2E1YWZiZDJiZjBiNTdmMDBkM2M2NjVmNGI1OSIsInRhZyI6IiJ9",
+            "payload": "eyJpdiI6ImtnbnVNK29NbkloM3crUGMrMC9YTnc9PSIsInZhbHVlIjoibWVmRkFRWWFyRmM0aVh6aDRUa20vdz09IiwibWFjIjoiZTM3ZTA2MjU5Yzg0NzRlYzFkZWIwNmYxOGVhMmYxZmExMWYyN2Q3N2ZlZjVkYzdhYzU4NTJhZDhhODMxOTNjMyIsInRhZyI6IiJ9",
             "envelope": {
-                "iv": "d07lbMKlSv2Tc5yhcb3tkw==",
-                "value": "KSPXv/9Pww6nzbmu4QzvhA==",
-                "mac": "d5bac95c6f2bbadc02bc5c6f462a137b47bfca5afbd2bf0b57f00d3c665f4b59",
+                "iv": "kgnuM+oMnIh3w+Pc+0/XNw==",
+                "value": "mefFAQYarFc4iXzh4Tkm/w==",
+                "mac": "e37e06259c8474ec1deb06f18ea2f1fa11f27d77fef5dc7ac5852ad8a83193c3",
                 "tag": ""
             }
         },
@@ -113,11 +113,11 @@
             "encrypted_with": "current",
             "value": true,
             "plaintext": "b:1;",
-            "payload": "eyJpdiI6IklBbGtBRFBnUit5MTh6c1RQemg3YkE9PSIsInZhbHVlIjoiOW8zMU1KdjdCQnM1UVhrTDljQkVKUT09IiwibWFjIjoiYzM4Yjg4NjBhYWIxNDFlOTUyOTAzYThjMGE5ZjIyYjJiMjJkZGQ0NjhjOGU4M2VkNTg5ZGI3MmQ5Y2M2ZDI0YiIsInRhZyI6IiJ9",
+            "payload": "eyJpdiI6IllCVkpPOTJiU0lPc3pldzJtcUMrd0E9PSIsInZhbHVlIjoibXFSRWhFNjlHZjR5WjNoQ3VYSkhlUT09IiwibWFjIjoiZjVlNGUwNDg2ZTM1MzRlMjliOTQ1YjQ2NTVkNGQ1MmZiMGUzNTMxMmZhY2Q1YzlmZmY0M2JkM2M0NGYwZTJmMiIsInRhZyI6IiJ9",
             "envelope": {
-                "iv": "IAlkADPgR+y18zsTPzh7bA==",
-                "value": "9o31MJv7BBs5QXkL9cBEJQ==",
-                "mac": "c38b8860aab141e952903a8c0a9f22b2b22ddd468c8e83ed589db72d9cc6d24b",
+                "iv": "YBVJO92bSIOszew2mqC+wA==",
+                "value": "mqREhE69Gf4yZ3hCuXJHeQ==",
+                "mac": "f5e4e0486e3534e29b945b4655d4d52fb0e35312facd5c9fff43bd3c44f0e2f2",
                 "tag": ""
             }
         },
@@ -127,11 +127,11 @@
             "encrypted_with": "current",
             "value": null,
             "plaintext": "N;",
-            "payload": "eyJpdiI6IlJyejFxUlhndXl0MkwyMjMxaVp0Y3c9PSIsInZhbHVlIjoiRUUrZXlSNWxVVUp2RHg2TGExdWszUT09IiwibWFjIjoiMGQ0ZWE4NmRmOTZhNDg1MGQyMmQwYmRmYWZjZDdlYTBjM2Q1YzdjYjVjODUwYzIxZmU4N2JmOWMzYmQwOWVhMCIsInRhZyI6IiJ9",
+            "payload": "eyJpdiI6IkpDSTluUEEzdGZzUWFIWmRmN0xkbmc9PSIsInZhbHVlIjoiUHFLZ3dRVmpzMnZPNFdya0hCYit4dz09IiwibWFjIjoiYzA5MzY0ZDFkNzc0NzUwMWI5NWY3MTAzNDU5Yjc4NDZhYjFjMTZkNDFiMjFmOTNkYWYwN2RmYWFkYzZmMjVkNSIsInRhZyI6IiJ9",
             "envelope": {
-                "iv": "Rrz1qRXguyt2L2231iZtcw==",
-                "value": "EE+eyR5lUUJvDx6La1uk3Q==",
-                "mac": "0d4ea86df96a4850d22d0bdfafcd7ea0c3d5c7cb5c850c21fe87bf9c3bd09ea0",
+                "iv": "JCI9nPA3tfsQaHZdf7Ldng==",
+                "value": "PqKgwQVjs2vO4WrkHBb+xw==",
+                "mac": "c09364d1d7747501b95f7103459b7846ab1c16d41b21f93daf07dfaadc6f25d5",
                 "tag": ""
             }
         },
@@ -150,11 +150,11 @@
                 "note": null
             },
             "plaintext": "a:5:{s:2:\"id\";i:7;s:5:\"roles\";a:2:{i:0;s:5:\"admin\";i:1;s:6:\"editor\";}s:6:\"active\";b:1;s:5:\"score\";d:9.5;s:4:\"note\";N;}",
-            "payload": "eyJpdiI6Ikt0YjhzcWlpWTQ2TFQvVjZxZnU2WFE9PSIsInZhbHVlIjoiVGFrVCtVMFdjb3NTeFIwWFR5ckxmR0lMYWlyeWpFTHpyWmhSL3dmdkdZUW1FdEtoSUE3ek9LRExXYWpiYTdVMnRnb0xhOW40cURBTUlwMi9MVVN0L1pldENhWUFTQll4M2Juak9ZRmxpRTRadEFKdTAzSjhCMEJPaXJMMWtEUkFib0U3TDdOU1RDQ2pqV1FnVVdqM2V0T3I5RUo5azE1UENSaUk3YzJhOWRjPSIsIm1hYyI6ImEyNjI3MTU1ZjkyMjU5NmVmMjI2ZTFiYWM5YzgyZjkwNDUxNjM5YTljZDRmNzliZWM4YWQ1NzczMDZhZDJhMDUiLCJ0YWciOiIifQ==",
+            "payload": "eyJpdiI6InMzVityMzJCZ1RiZFRrV0RJZTZDUHc9PSIsInZhbHVlIjoicjFzdlNJUTEyTkJabWsrb1JNV1NpQkJ5MWtMVmVZMVR3OGdUQ2p1c2txRXBNSUNtUGs2YSsvR2M5eWluSzR0MEw1Q0JTNnBCOXB4R2U4eGdES3NqeXFDZGtGckFPdDdpdGJnbXFBV0liY0xRWGRzV1RvWUZ2WGRHT2xNV01kWnBoTDlvNzFIOWt1S3RqUlhYRkNrVFRaSDVGeTV2Rm5MSklmZnAxV25DL0JrPSIsIm1hYyI6IjAyZWY4ZTFmMzUyNDAyMTJmNGI4YTQzMTU1NDM2YjZkNzZjYmU3MjFkMGNlZmI1MjIxM2M3ODk3ZWQzNzQ0MDIiLCJ0YWciOiIifQ==",
             "envelope": {
-                "iv": "Ktb8sqiiY46LT/V6qfu6XQ==",
-                "value": "TakT+U0WcosSxR0XTyrLfGILairyjELzrZhR/wfvGYQmEtKhIA7zOKDLWajba7U2tgoLa9n4qDAMIp2/LUSt/ZetCaYASBYx3bnjOYFliE4ZtAJu03J8B0BOirL1kDRAboE7L7NSTCCjjWQgUWj3etOr9EJ9k15PCRiI7c2a9dc=",
-                "mac": "a2627155f922596ef226e1bac9c82f90451639a9cd4f79bec8ad577306ad2a05",
+                "iv": "s3V+r32BgTbdTkWDIe6CPw==",
+                "value": "r1svSIQ12NBZmk+oRMWSiBBy1kLVeY1Tw8gTCjuskqEpMICmPk6a+/Gc9yinK4t0L5CBS6pB9pxGe8xgDKsjyqCdkFrAOt7itbgmqAWIbcLQXdsWToYFvXdGOlMWMdZphL9o71H9kuKtjRXXFCkTTZH5Fy5vFnLJIffp1WnC/Bk=",
+                "mac": "02ef8e1f35240212f4b8a43155436b6d76cbe721d0cefb52213c7897ed374402",
                 "tag": ""
             }
         },
@@ -164,11 +164,11 @@
             "encrypted_with": "previous",
             "value": "Encrypted before the key rotation",
             "plaintext": "Encrypted before the key rotation",
-            "payload": "eyJpdiI6ImhENHRCWXZ3STFLOXM0SHFYd3lyU1E9PSIsInZhbHVlIjoidVNXMnUrNVRoNkVnaEYwMEFlWFJYVEN4NGdORG0wdG03eUIybjhueGdrK3QvR1ZRQ0JLSzhwUjE1bFRRUUFadiIsIm1hYyI6IjAyYWZhNjNjNTQwYzdmY2Y5OWFkYTkzMWQ2ODAzYzNlZDY0ODgxMmY1MGI3ZTYyOWI1ZTVmOWNhZTkxNDYzNmYiLCJ0YWciOiIifQ==",
+            "payload": "eyJpdiI6IlhTaFVmdmYzaXZNcjhHeWg2ZEh4a2c9PSIsInZhbHVlIjoiNUtCTlAzdVV5OWdFZFAxRHgrUENLV1cvTUR0WFJ3dkllTWwwaXM1ME1OYURnblNjMVBKN25uWlZKcy9zUVM1byIsIm1hYyI6IjI3YWQ0ODhkODVmNmU5NzVlZjQ0ZDk5Y2UyMDU1MjYzMjYxMTQzYTJjMmJjZWQ4Yjc1YzVkNWY3YjViMDViZTciLCJ0YWciOiIifQ==",
             "envelope": {
-                "iv": "hD4tBYvwI1K9s4HqXwyrSQ==",
-                "value": "uSW2u+5Th6EghF00AeXRXTCx4gNDm0tm7yB2n8nxgk+t/GVQCBKK8pR15lTQQAZv",
-                "mac": "02afa63c540c7fcf99ada931d6803c3ed648812f50b7e629b5e5f9cae914636f",
+                "iv": "XShUfvf3ivMr8Gyh6dHxkg==",
+                "value": "5KBNP3uUy9gEdP1Dx+PCKWW/MDtXRwvIeMl0is50MNaDgnSc1PJ7nnZVJs/sQS5o",
+                "mac": "27ad488d85f6e975ef44d99ce2055263261143a2c2bced8b75c5d5f7b5b05be7",
                 "tag": ""
             }
         },
@@ -178,12 +178,12 @@
             "encrypted_with": "current",
             "value": "Hello from PHP",
             "plaintext": "Hello from PHP",
-            "payload": "eyJpdiI6Im1SMWNjdDU5SkZmS2IyV1AiLCJ2YWx1ZSI6IlAxYmN1OXBpKzFkTVRrVW9aMDA9IiwibWFjIjoiIiwidGFnIjoiSDlobUlmVWQ4bUxQZGt5aFJlZ3lOUT09In0=",
+            "payload": "eyJpdiI6IlZWMUFlRS9tb0VDczBoN20iLCJ2YWx1ZSI6IitzVHBrazlGZjFuRXZpUzNTb3M9IiwibWFjIjoiIiwidGFnIjoiNlFBK3hiZ2MyZVl3ejM3NXppVDdBUT09In0=",
             "envelope": {
-                "iv": "mR1cct59JFfKb2WP",
-                "value": "P1bcu9pi+1dMTkUoZ00=",
+                "iv": "VV1AeE/moECs0h7m",
+                "value": "+sTpkk9Ff1nEviS3Sos=",
                 "mac": "",
-                "tag": "H9hmIfUd8mLPdkyhRegyNQ=="
+                "tag": "6QA+xbgc2eYwz375ziT7AQ=="
             }
         },
         {
@@ -192,12 +192,12 @@
             "encrypted_with": "current",
             "value": "Zażółć gęślą jaźń 🦀",
             "plaintext": "Zażółć gęślą jaźń 🦀",
-            "payload": "eyJpdiI6Ikt4TUMzZW9rV05PdkdxU3YiLCJ2YWx1ZSI6IlEzTi9ETTZtYVJna01tZFFLdWticlpQMVhEUng5bWd6RE1nL0RycFoxZz09IiwibWFjIjoiIiwidGFnIjoiZFVvRXNLNy9HNTRwMWlac0FVLzBpZz09In0=",
+            "payload": "eyJpdiI6IlJjU08wVElGY3AxQWhSemoiLCJ2YWx1ZSI6IkxnbjhOZldVWkxKVzFXRG0yTkg2SVlOYlUxbENuWERUbUthd3dnSjFzUT09IiwibWFjIjoiIiwidGFnIjoiS1dnMERUNlNZZThSQTJYRHNpcTVuQT09In0=",
             "envelope": {
-                "iv": "KxMC3eokWNOvGqSv",
-                "value": "Q3N/DM6maRgkMmdQKukbrZP1XDRx9mgzDMg/DrpZ1g==",
+                "iv": "RcSO0TIFcp1AhRzj",
+                "value": "Lgn8NfWUZLJW1WDm2NH6IYNbU1lCnXDTmKawwgJ1sQ==",
                 "mac": "",
-                "tag": "dUoEsK7/G54p1iZsAU/0ig=="
+                "tag": "KWg0DT6SYe8RA2XDsiq5nA=="
             }
         },
         {
@@ -206,12 +206,12 @@
             "encrypted_with": "current",
             "value": "",
             "plaintext": "",
-            "payload": "eyJpdiI6InEyNlA4ak5YdEh3VGJ5amwiLCJ2YWx1ZSI6IiIsIm1hYyI6IiIsInRhZyI6Ikp6bllIUWJjNzlhbnhjV283dnZtUVE9PSJ9",
+            "payload": "eyJpdiI6Ilg4dXFzWmxmcHJ3TE16NWIiLCJ2YWx1ZSI6IiIsIm1hYyI6IiIsInRhZyI6IkxZSE11NEZtaVA4L3l0cElKVDQzeEE9PSJ9",
             "envelope": {
-                "iv": "q26P8jNXtHwTbyjl",
+                "iv": "X8uqsZlfprwLMz5b",
                 "value": "",
                 "mac": "",
-                "tag": "JznYHQbc79anxcWo7vvmQQ=="
+                "tag": "LYHMu4FmiP8/ytpIJT43xA=="
             }
         },
         {
@@ -220,12 +220,12 @@
             "encrypted_with": "current",
             "value": "Hello from PHP",
             "plaintext": "s:14:\"Hello from PHP\";",
-            "payload": "eyJpdiI6IlZ2b3JQQVlVeCt3bXk5R3giLCJ2YWx1ZSI6ImFCTWdyaFRnWUFEaEtTRFZveDhPYVBNNEpVUVU0QT09IiwibWFjIjoiIiwidGFnIjoiT2g3UjNHMDN6MExMM3h6aW1YTVZydz09In0=",
+            "payload": "eyJpdiI6IkNBNzBuQXVHaUpDdnc3NVciLCJ2YWx1ZSI6IlZ1NGtSZTV5dWlOMDR2ajRMMHVURUIxa2FIM25Hdz09IiwibWFjIjoiIiwidGFnIjoieWFNRFhDZWF5OGJLNDJYbkJQTjFvUT09In0=",
             "envelope": {
-                "iv": "VvorPAYUx+wmy9Gx",
-                "value": "aBMgrhTgYADhKSDVox8OaPM4JUQU4A==",
+                "iv": "CA70nAuGiJCvw75W",
+                "value": "Vu4kRe5yuiN04vj4L0uTEB1kaH3nGw==",
                 "mac": "",
-                "tag": "Oh7R3G03z0LL3xzimXMVrw=="
+                "tag": "yaMDXCeay8bK42XnBPN1oQ=="
             }
         },
         {
@@ -234,12 +234,12 @@
             "encrypted_with": "current",
             "value": 42,
             "plaintext": "i:42;",
-            "payload": "eyJpdiI6IkxRUHVRd2Q2MHR0WnRHVkQiLCJ2YWx1ZSI6IjZ3SUtVaDg9IiwibWFjIjoiIiwidGFnIjoiTVpCQ09tK1JmOVBReC9CUis4cFhDUT09In0=",
+            "payload": "eyJpdiI6InlFUFdFblFFMHRybVNWT1EiLCJ2YWx1ZSI6Ii9HL0lEVlk9IiwibWFjIjoiIiwidGFnIjoiM2pVWkxCSEJzN3EyaTFNaG0ra3BqUT09In0=",
             "envelope": {
-                "iv": "LQPuQwd60ttZtGVD",
-                "value": "6wIKUh8=",
+                "iv": "yEPWEnQE0trmSVOQ",
+                "value": "/G/IDVY=",
                 "mac": "",
-                "tag": "MZBCOm+Rf9PQx/BR+8pXCQ=="
+                "tag": "3jUZLBHBs7q2i1Mhm+kpjQ=="
             }
         },
         {
@@ -248,12 +248,12 @@
             "encrypted_with": "current",
             "value": 9.5,
             "plaintext": "d:9.5;",
-            "payload": "eyJpdiI6Ims1ekd3MDAyaHZ2c0dJSSsiLCJ2YWx1ZSI6IjhzWC9mQk0vIiwibWFjIjoiIiwidGFnIjoiYnEzalJXRW9oN1IxSFM2dW1SZjV2UT09In0=",
+            "payload": "eyJpdiI6ImtSbHZxanFvMUpOaXpJWTkiLCJ2YWx1ZSI6IjVoOTJHeDNMIiwibWFjIjoiIiwidGFnIjoiakZYT1pUOXArbFRleUtRZlFJanBSQT09In0=",
             "envelope": {
-                "iv": "k5zGw002hvvsGII+",
-                "value": "8sX/fBM/",
+                "iv": "kRlvqjqo1JNizIY9",
+                "value": "5h92Gx3L",
                 "mac": "",
-                "tag": "bq3jRWEoh7R1HS6umRf5vQ=="
+                "tag": "jFXOZT9p+lTeyKQfQIjpRA=="
             }
         },
         {
@@ -262,12 +262,12 @@
             "encrypted_with": "current",
             "value": true,
             "plaintext": "b:1;",
-            "payload": "eyJpdiI6ImxhTlhkWTBGUW1GbG5hSnciLCJ2YWx1ZSI6IkVHVDFsdz09IiwibWFjIjoiIiwidGFnIjoicnpJeUZibjFSR2YrazZSWmNzdi85Zz09In0=",
+            "payload": "eyJpdiI6IlN1N3BJcXZXcEVHSmEyWWwiLCJ2YWx1ZSI6IkVPQkp1Zz09IiwibWFjIjoiIiwidGFnIjoiZFd1aHdFQXo0MVRmbEpGSHV4OWpvZz09In0=",
             "envelope": {
-                "iv": "laNXdY0FQmFlnaJw",
-                "value": "EGT1lw==",
+                "iv": "Su7pIqvWpEGJa2Yl",
+                "value": "EOBJug==",
                 "mac": "",
-                "tag": "rzIyFbn1RGf+k6RZcsv/9g=="
+                "tag": "dWuhwEAz41TflJFHux9jog=="
             }
         },
         {
@@ -276,12 +276,12 @@
             "encrypted_with": "current",
             "value": null,
             "plaintext": "N;",
-            "payload": "eyJpdiI6IlRFNTFaRkRnN1lLbGpwenIiLCJ2YWx1ZSI6IlRCOD0iLCJtYWMiOiIiLCJ0YWciOiJMUmk2Y2RuZnJpNjRGZzg3c2RhRHdnPT0ifQ==",
+            "payload": "eyJpdiI6IkZaMFMzZnhoTEQvSHFMS0siLCJ2YWx1ZSI6InZLdz0iLCJtYWMiOiIiLCJ0YWciOiIxc0k1M01udS9SWG9HeEhoNnlXVkp3PT0ifQ==",
             "envelope": {
-                "iv": "TE51ZFDg7YKljpzr",
-                "value": "TB8=",
+                "iv": "FZ0S3fxhLD/HqLKK",
+                "value": "vKw=",
                 "mac": "",
-                "tag": "LRi6cdnfri64Fg87sdaDwg=="
+                "tag": "1sI53Mnu/RXoGxHh6yWVJw=="
             }
         },
         {
@@ -299,12 +299,12 @@
                 "note": null
             },
             "plaintext": "a:5:{s:2:\"id\";i:7;s:5:\"roles\";a:2:{i:0;s:5:\"admin\";i:1;s:6:\"editor\";}s:6:\"active\";b:1;s:5:\"score\";d:9.5;s:4:\"note\";N;}",
-            "payload": "eyJpdiI6ImF5QnFhRGtVV2dwaUhYeDYiLCJ2YWx1ZSI6Imc5VzVDUWZJOUpVTS9EUkUzWitQazhsd2UvNloxZWUvVHpUT3h5N1RMVU1OUmZ6c3lPUDcrUFgyR3JrclFWTzh1QzdLQnFVNTgzNDBheWY2WFpDWmM0L0hDeDZHR2RJTXJtUzFKTmozaUNTR0JGWTVrTmFjNk1nNFFaeG1DNXpmdVhxOXlzcW9qNGhqQmVOcitJMnV5LzZJTVlhL2tnPT0iLCJtYWMiOiIiLCJ0YWciOiIzYWhnMTRYTncxSDhYeFRQRGkzeEhRPT0ifQ==",
+            "payload": "eyJpdiI6IkZQL29uQ3k4cWkyQXVGMHUiLCJ2YWx1ZSI6ImZIUHFqcVVvNzlWUXdUNXk2RE85dXFXeFZwbjIvdUJsK0p0SmxRNndYajJmZXpuNzVCWC9JV3dQQzZYRXQ5S2IwZnlycWJaMDJmYnNWT3A5ek9rdnhMNUNWQStwVEROTU1BNEF2ZlVoNldTQ2N5eEtvVXdXdGk3V0VYL1lYdkJqMGQ0RGZ2MVFJcEtjZ2tLN09QZVdBbVU3c0FJYThnPT0iLCJtYWMiOiIiLCJ0YWciOiJEVm9GdmtldXpEY2s4NkZOeFhWSExBPT0ifQ==",
             "envelope": {
-                "iv": "ayBqaDkUWgpiHXx6",
-                "value": "g9W5CQfI9JUM/DRE3Z+Pk8lwe/6Z1ee/TzTOxy7TLUMNRfzsyOP7+PX2GrkrQVO8uC7KBqU58340ayf6XZCZc4/HCx6GGdIMrmS1JNj3iCSGBFY5kNac6Mg4QZxmC5zfuXq9ysqoj4hjBeNr+I2uy/6IMYa/kg==",
+                "iv": "FP/onCy8qi2AuF0u",
+                "value": "fHPqjqUo79VQwT5y6DO9uqWxVpn2/uBl+JtJlQ6wXj2fezn75BX/IWwPC6XEt9Kb0fyrqbZ02fbsVOp9zOkvxL5CVA+pTDNMMA4AvfUh6WSCcyxKoUwWti7WEX/YXvBj0d4Dfv1QIpKcgkK7OPeWAmU7sAIa8g==",
                 "mac": "",
-                "tag": "3ahg14XNw1H8XxTPDi3xHQ=="
+                "tag": "DVoFvkeuzDck86FNxXVHLA=="
             }
         },
         {
@@ -313,12 +313,12 @@
             "encrypted_with": "previous",
             "value": "Encrypted before the key rotation",
             "plaintext": "Encrypted before the key rotation",
-            "payload": "eyJpdiI6IlVvYmtkdkZmQWk0bXEvcjQiLCJ2YWx1ZSI6ImVpQzNMb3F5bGZHOXlFYUdFVnY5WjgwUitwb3FjRUpnUlJoQ2I2eS91cFF4IiwibWFjIjoiIiwidGFnIjoiazZIelYyYi9QSjdlNXFBQU9MQmpSZz09In0=",
+            "payload": "eyJpdiI6ImlMcEFRMDJ5M21JakhjSkciLCJ2YWx1ZSI6IklQWVM2VDA4Q1EvTzBVWEJra29DaXIrRHdsTDBlazRZL0Q0QUJuT3VVbXlRIiwibWFjIjoiIiwidGFnIjoiZmhnYjVabVFhUlBnSUlZdHZ6ZnpWdz09In0=",
             "envelope": {
-                "iv": "UobkdvFfAi4mq/r4",
-                "value": "eiC3LoqylfG9yEaGEVv9Z80R+poqcEJgRRhCb6y/upQx",
+                "iv": "iLpAQ02y3mIjHcJG",
+                "value": "IPYS6T08CQ/O0UXBkkoCir+DwlL0ek4Y/D4ABnOuUmyQ",
                 "mac": "",
-                "tag": "k6HzV2b/PJ7e5qAAOLBjRg=="
+                "tag": "fhgb5ZmQaRPgIIYtvzfzVw=="
             }
         }
     ]

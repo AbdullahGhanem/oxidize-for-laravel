@@ -3,8 +3,8 @@
         "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
         "laravel_version": "13.45.0",
         "php_version": "8.4.28",
-        "generated_at": "2026-12-01T18:48:05+00:00",
-        "generated_at_unix": 1796150885,
+        "generated_at": "2026-12-01T18:54:20+00:00",
+        "generated_at_unix": 1796151260,
         "app_name": "Laravel",
         "keys": {
             "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
@@ -28,14 +28,14 @@
     "row": {
         "id": 1,
         "queue": "oxidize-fixtures",
-        "payload": "{\"uuid\":\"b8e0bf7c-b958-4712-ab6f-a4877053be72\",\"displayName\":\"Oxidize\\\\Fixtures\\\\ProcessOrder\",\"job\":\"Illuminate\\\\Queue\\\\CallQueuedHandler@call\",\"maxTries\":3,\"maxExceptions\":null,\"failOnTimeout\":false,\"countCrashesAsExceptions\":false,\"backoff\":null,\"timeout\":null,\"retryUntil\":null,\"deleteWhenMissingModels\":false,\"data\":{\"commandName\":\"Oxidize\\\\Fixtures\\\\ProcessOrder\",\"command\":\"O:29:\\\"Oxidize\\\\Fixtures\\\\ProcessOrder\\\":7:{s:4:\\\"user\\\";O:45:\\\"Illuminate\\\\Contracts\\\\Database\\\\ModelIdentifier\\\":5:{s:5:\\\"class\\\";s:15:\\\"App\\\\Models\\\\User\\\";s:2:\\\"id\\\";i:1;s:9:\\\"relations\\\";a:0:{}s:10:\\\"connection\\\";s:6:\\\"sqlite\\\";s:15:\\\"collectionClass\\\";N;}s:7:\\\"orderId\\\";i:1001;s:5:\\\"items\\\";a:2:{i:0;a:2:{s:3:\\\"sku\\\";s:12:\\\"TSHIRT-RED-M\\\";s:3:\\\"qty\\\";i:2;}i:1;a:2:{s:3:\\\"sku\\\";s:8:\\\"MUG-CRAB\\\";s:3:\\\"qty\\\";i:1;}}s:5:\\\"total\\\";d:52.48;s:4:\\\"note\\\";N;s:10:\\\"connection\\\";s:8:\\\"database\\\";s:5:\\\"queue\\\";s:16:\\\"oxidize-fixtures\\\";}\",\"batchId\":null},\"createdAt\":1796150885,\"delay\":null}",
+        "payload": "{\"uuid\":\"b4d3e944-d040-44bd-80cb-36d968b3a246\",\"displayName\":\"Oxidize\\\\Fixtures\\\\ProcessOrder\",\"job\":\"Illuminate\\\\Queue\\\\CallQueuedHandler@call\",\"maxTries\":3,\"maxExceptions\":null,\"failOnTimeout\":false,\"countCrashesAsExceptions\":false,\"backoff\":null,\"timeout\":null,\"retryUntil\":null,\"deleteWhenMissingModels\":false,\"data\":{\"commandName\":\"Oxidize\\\\Fixtures\\\\ProcessOrder\",\"command\":\"O:29:\\\"Oxidize\\\\Fixtures\\\\ProcessOrder\\\":8:{s:4:\\\"user\\\";O:45:\\\"Illuminate\\\\Contracts\\\\Database\\\\ModelIdentifier\\\":5:{s:5:\\\"class\\\";s:15:\\\"App\\\\Models\\\\User\\\";s:2:\\\"id\\\";i:1;s:9:\\\"relations\\\";a:0:{}s:10:\\\"connection\\\";s:6:\\\"sqlite\\\";s:15:\\\"collectionClass\\\";N;}s:7:\\\"orderId\\\";i:1001;s:5:\\\"items\\\";a:2:{i:0;a:2:{s:3:\\\"sku\\\";s:12:\\\"TSHIRT-RED-M\\\";s:3:\\\"qty\\\";i:2;}i:1;a:2:{s:3:\\\"sku\\\";s:8:\\\"MUG-CRAB\\\";s:3:\\\"qty\\\";i:1;}}s:5:\\\"total\\\";d:52.48;s:6:\\\"status\\\";E:33:\\\"Oxidize\\\\Fixtures\\\\OrderStatus:Paid\\\";s:4:\\\"note\\\";N;s:10:\\\"connection\\\";s:8:\\\"database\\\";s:5:\\\"queue\\\";s:16:\\\"oxidize-fixtures\\\";}\",\"batchId\":null},\"createdAt\":1796151260,\"delay\":null}",
         "attempts": 0,
         "reserved_at": null,
-        "available_at": 1796150885,
-        "created_at": 1796150885
+        "available_at": 1796151260,
+        "created_at": 1796151260
     },
     "payload": {
-        "uuid": "b8e0bf7c-b958-4712-ab6f-a4877053be72",
+        "uuid": "b4d3e944-d040-44bd-80cb-36d968b3a246",
         "displayName": "Oxidize\\Fixtures\\ProcessOrder",
         "job": "Illuminate\\Queue\\CallQueuedHandler@call",
         "maxTries": 3,
@@ -48,10 +48,10 @@
         "deleteWhenMissingModels": false,
         "data": {
             "commandName": "Oxidize\\Fixtures\\ProcessOrder",
-            "command": "O:29:\"Oxidize\\Fixtures\\ProcessOrder\":7:{s:4:\"user\";O:45:\"Illuminate\\Contracts\\Database\\ModelIdentifier\":5:{s:5:\"class\";s:15:\"App\\Models\\User\";s:2:\"id\";i:1;s:9:\"relations\";a:0:{}s:10:\"connection\";s:6:\"sqlite\";s:15:\"collectionClass\";N;}s:7:\"orderId\";i:1001;s:5:\"items\";a:2:{i:0;a:2:{s:3:\"sku\";s:12:\"TSHIRT-RED-M\";s:3:\"qty\";i:2;}i:1;a:2:{s:3:\"sku\";s:8:\"MUG-CRAB\";s:3:\"qty\";i:1;}}s:5:\"total\";d:52.48;s:4:\"note\";N;s:10:\"connection\";s:8:\"database\";s:5:\"queue\";s:16:\"oxidize-fixtures\";}",
+            "command": "O:29:\"Oxidize\\Fixtures\\ProcessOrder\":8:{s:4:\"user\";O:45:\"Illuminate\\Contracts\\Database\\ModelIdentifier\":5:{s:5:\"class\";s:15:\"App\\Models\\User\";s:2:\"id\";i:1;s:9:\"relations\";a:0:{}s:10:\"connection\";s:6:\"sqlite\";s:15:\"collectionClass\";N;}s:7:\"orderId\";i:1001;s:5:\"items\";a:2:{i:0;a:2:{s:3:\"sku\";s:12:\"TSHIRT-RED-M\";s:3:\"qty\";i:2;}i:1;a:2:{s:3:\"sku\";s:8:\"MUG-CRAB\";s:3:\"qty\";i:1;}}s:5:\"total\";d:52.48;s:6:\"status\";E:33:\"Oxidize\\Fixtures\\OrderStatus:Paid\";s:4:\"note\";N;s:10:\"connection\";s:8:\"database\";s:5:\"queue\";s:16:\"oxidize-fixtures\";}",
             "batchId": null
         },
-        "createdAt": 1796150885,
+        "createdAt": 1796151260,
         "delay": null
     }
 }

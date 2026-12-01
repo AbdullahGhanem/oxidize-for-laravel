@@ -3,8 +3,8 @@
         "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
         "laravel_version": "13.45.0",
         "php_version": "8.4.28",
-        "generated_at": "2026-12-01T18:48:05+00:00",
-        "generated_at_unix": 1796150885,
+        "generated_at": "2026-12-01T18:54:20+00:00",
+        "generated_at_unix": 1796151260,
         "app_name": "Laravel",
         "keys": {
             "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
@@ -29,32 +29,32 @@
     ],
     "driver": "database",
     "serialization": "php",
-    "session_id": "0QmHigopiW1op5yCkkVMnK78MNzmL96QUaWj4FBH",
+    "session_id": "tqHnlC6CjcJRbdoUDMULGbpugNbGexSt8hHBezsQ",
     "session_cookie": {
         "name": "laravel-session",
-        "set_cookie": "laravel-session=eyJpdiI6IjRoeERRMnFRRVRWZTNGTjBWK0xpN2c9PSIsInZhbHVlIjoiWHVjbFZHYnI4dUpVeG5xNG5sUkVGTm5WSTcvckFockR4Ry8xcDdaOTVKSVZTZlRQeGNGcUNmSFZnTVZrNzVudFVCMkpHVDFrTWxXTWdvWEJuWFNQbUhNOC9lQmQxQnRWVWFhY2d3YkNmZFVHVDFMTGVORjFEeHV3b1Y0RTdQTTMiLCJtYWMiOiI0N2IyYmY0OTBkZjFlYjIzOTZmYmRmZDU5MjQyNzU0OTBiYmRmZDEwNzA5ZWM2NGVjYzA3MTBkY2FhNjlhY2RlIiwidGFnIjoiIn0%3D; expires=Tue, 01 Dec 2026 20:48:05 GMT; Max-Age=7200; path=/; httponly; samesite=lax",
-        "value": "eyJpdiI6IjRoeERRMnFRRVRWZTNGTjBWK0xpN2c9PSIsInZhbHVlIjoiWHVjbFZHYnI4dUpVeG5xNG5sUkVGTm5WSTcvckFockR4Ry8xcDdaOTVKSVZTZlRQeGNGcUNmSFZnTVZrNzVudFVCMkpHVDFrTWxXTWdvWEJuWFNQbUhNOC9lQmQxQnRWVWFhY2d3YkNmZFVHVDFMTGVORjFEeHV3b1Y0RTdQTTMiLCJtYWMiOiI0N2IyYmY0OTBkZjFlYjIzOTZmYmRmZDU5MjQyNzU0OTBiYmRmZDEwNzA5ZWM2NGVjYzA3MTBkY2FhNjlhY2RlIiwidGFnIjoiIn0=",
-        "decrypted": "f893670b687ad58b35ee73e40bc9943a6c855729|0QmHigopiW1op5yCkkVMnK78MNzmL96QUaWj4FBH",
+        "set_cookie": "laravel-session=eyJpdiI6IkREYXN5aW9SVjJyLzdmWnhZNy9YOWc9PSIsInZhbHVlIjoiV2Z6enZMMGdlbHBwOCtySUFLTksxUkZranFEcUFJRDQvNUl4U2FaT0xUTlBPWWxadEVYSzBkaURpMTBFaGlXQ3BUQjdHRnRERWUwUXh0eXdzbDVLa2N5UDNoNWFTRERBUURIdEhHUC9RcXk1ZUtmY1NZVnhPT2VOYVEvSjF5RjgiLCJtYWMiOiI3YzEyZjY2YjZiN2I5YmYzNWI3ZDY5MWI4YzhjNGRmOGM2OGE4OTgyYmMzZmZhNWMwMDYwNjZmODVhMGQ4OTcwIiwidGFnIjoiIn0%3D; expires=Tue, 01 Dec 2026 20:54:20 GMT; Max-Age=7200; path=/; httponly; samesite=lax",
+        "value": "eyJpdiI6IkREYXN5aW9SVjJyLzdmWnhZNy9YOWc9PSIsInZhbHVlIjoiV2Z6enZMMGdlbHBwOCtySUFLTksxUkZranFEcUFJRDQvNUl4U2FaT0xUTlBPWWxadEVYSzBkaURpMTBFaGlXQ3BUQjdHRnRERWUwUXh0eXdzbDVLa2N5UDNoNWFTRERBUURIdEhHUC9RcXk1ZUtmY1NZVnhPT2VOYVEvSjF5RjgiLCJtYWMiOiI3YzEyZjY2YjZiN2I5YmYzNWI3ZDY5MWI4YzhjNGRmOGM2OGE4OTgyYmMzZmZhNWMwMDYwNjZmODVhMGQ4OTcwIiwidGFnIjoiIn0=",
+        "decrypted": "f893670b687ad58b35ee73e40bc9943a6c855729|tqHnlC6CjcJRbdoUDMULGbpugNbGexSt8hHBezsQ",
         "prefix": "f893670b687ad58b35ee73e40bc9943a6c855729|",
-        "plaintext": "0QmHigopiW1op5yCkkVMnK78MNzmL96QUaWj4FBH",
-        "expires_unix": 1796158085
+        "plaintext": "tqHnlC6CjcJRbdoUDMULGbpugNbGexSt8hHBezsQ",
+        "expires_unix": 1796158460
     },
     "storage": {
         "table": "sessions",
         "row": {
-            "id": "0QmHigopiW1op5yCkkVMnK78MNzmL96QUaWj4FBH",
+            "id": "tqHnlC6CjcJRbdoUDMULGbpugNbGexSt8hHBezsQ",
             "user_id": 1,
             "ip_address": "127.0.0.1",
             "user_agent": "oxidize-fixtures",
-            "payload": "YToxNDp7czo2OiJfdG9rZW4iO3M6NDA6InRzUEF4OUN0TmZDaVBYYUFPSEtGN2V6M0ZKem9GYk54VjljbFRVS0EiO3M6NTA6ImxvZ2luX3dlYl81OWJhMzZhZGRjMmIyZjk0MDE1ODBmMDE0YzdmNThlYTRlMzA5ODlkIjtpOjE7czoxNzoicGFzc3dvcmRfaGFzaF93ZWIiO3M6NjQ6IjMyYzNjNGNhN2M5M2JhZTYxMGNiNTk4N2YwY2Q0MGM5NTY5YzQ5YTMzZGUwZjc2ODQwNzc0NTkwYzU3ZDk1ZGMiO3M6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjM6e2k6MDtzOjY6ImVycm9ycyI7aToxO3M6MTA6Il9vbGRfaW5wdXQiO2k6MjtzOjY6InN0YXR1cyI7fXM6MzoibmV3IjthOjA6e319czo0OiJjYXJ0IjthOjM6e3M6NToiaXRlbXMiO2E6Mjp7aTowO2E6Mzp7czozOiJza3UiO3M6MTI6IlRTSElSVC1SRUQtTSI7czozOiJxdHkiO2k6MjtzOjU6InByaWNlIjtkOjE5Ljk5O31pOjE7YTozOntzOjM6InNrdSI7czo4OiJNVUctQ1JBQiI7czozOiJxdHkiO2k6MTtzOjU6InByaWNlIjtkOjEyLjU7fX1zOjY6ImNvdXBvbiI7TjtzOjg6ImN1cnJlbmN5IjtzOjM6IlBMTiI7fXM6NjoidmlzaXRzIjtpOjQyO3M6MTM6ImRpc2NvdW50X3JhdGUiO2Q6MC4xNTtzOjEwOiJuZXdzbGV0dGVyIjtiOjE7czo5OiJnaWZ0X3dyYXAiO2I6MDtzOjg6InJlZmVycmVyIjtOO3M6NjoiZXJyb3JzIjtPOjMxOiJJbGx1bWluYXRlXFN1cHBvcnRcVmlld0Vycm9yQmFnIjoxOntzOjc6IgAqAGJhZ3MiO2E6MTp7czo3OiJkZWZhdWx0IjtPOjI5OiJJbGx1bWluYXRlXFN1cHBvcnRcTWVzc2FnZUJhZyI6Mjp7czoxMToiACoAbWVzc2FnZXMiO2E6Mjp7czo1OiJlbWFpbCI7YToxOntpOjA7czoyODoiVGhlIGVtYWlsIGZpZWxkIGlzIHJlcXVpcmVkLiI7fXM6ODoicXVhbnRpdHkiO2E6Mjp7aTowO3M6MzI6IlRoZSBxdWFudGl0eSBtdXN0IGJlIGF0IGxlYXN0IDEuIjtpOjE7czozMjoiVGhlIHF1YW50aXR5IG11c3QgYmUgYW4gaW50ZWdlci4iO319czo5OiIAKgBmb3JtYXQiO3M6ODoiOm1lc3NhZ2UiO319fXM6MTA6Il9vbGRfaW5wdXQiO2E6Mjp7czo1OiJlbWFpbCI7czowOiIiO3M6ODoicXVhbnRpdHkiO3M6MToiMCI7fXM6Njoic3RhdHVzIjtzOjI4OiJQbGVhc2UgZml4IHRoZSBlcnJvcnMgYmVsb3cuIjtzOjk6Il9wcmV2aW91cyI7YToyOntzOjM6InVybCI7czoyMToiaHR0cDovL2xvY2FsaG9zdC9jYXJ0IjtzOjU6InJvdXRlIjtzOjQ6ImNhcnQiO319",
-            "last_activity": 1796150885
+            "payload": "YToxNDp7czo2OiJfdG9rZW4iO3M6NDA6IndYRzBJTFhNU1BKYVF2czdIU3VQM2xVSk9MSHR0Yk5mSklmQmI0bFAiO3M6NTA6ImxvZ2luX3dlYl81OWJhMzZhZGRjMmIyZjk0MDE1ODBmMDE0YzdmNThlYTRlMzA5ODlkIjtpOjE7czoxNzoicGFzc3dvcmRfaGFzaF93ZWIiO3M6NjQ6IjQ0YTg0ZTU5ZTgzOWQ5ZGRkY2I3MDk1MDc5ZWJlMzhlMDA4NmY4MWYzYmE0ZDc5MTJhNGRjZWEzOWU4NDdlNjkiO3M6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjM6e2k6MDtzOjY6ImVycm9ycyI7aToxO3M6MTA6Il9vbGRfaW5wdXQiO2k6MjtzOjY6InN0YXR1cyI7fXM6MzoibmV3IjthOjA6e319czo0OiJjYXJ0IjthOjM6e3M6NToiaXRlbXMiO2E6Mjp7aTowO2E6Mzp7czozOiJza3UiO3M6MTI6IlRTSElSVC1SRUQtTSI7czozOiJxdHkiO2k6MjtzOjU6InByaWNlIjtkOjE5Ljk5O31pOjE7YTozOntzOjM6InNrdSI7czo4OiJNVUctQ1JBQiI7czozOiJxdHkiO2k6MTtzOjU6InByaWNlIjtkOjEyLjU7fX1zOjY6ImNvdXBvbiI7TjtzOjg6ImN1cnJlbmN5IjtzOjM6IlBMTiI7fXM6NjoidmlzaXRzIjtpOjQyO3M6MTM6ImRpc2NvdW50X3JhdGUiO2Q6MC4xNTtzOjEwOiJuZXdzbGV0dGVyIjtiOjE7czo5OiJnaWZ0X3dyYXAiO2I6MDtzOjg6InJlZmVycmVyIjtOO3M6NjoiZXJyb3JzIjtPOjMxOiJJbGx1bWluYXRlXFN1cHBvcnRcVmlld0Vycm9yQmFnIjoxOntzOjc6IgAqAGJhZ3MiO2E6MTp7czo3OiJkZWZhdWx0IjtPOjI5OiJJbGx1bWluYXRlXFN1cHBvcnRcTWVzc2FnZUJhZyI6Mjp7czoxMToiACoAbWVzc2FnZXMiO2E6Mjp7czo1OiJlbWFpbCI7YToxOntpOjA7czoyODoiVGhlIGVtYWlsIGZpZWxkIGlzIHJlcXVpcmVkLiI7fXM6ODoicXVhbnRpdHkiO2E6Mjp7aTowO3M6MzI6IlRoZSBxdWFudGl0eSBtdXN0IGJlIGF0IGxlYXN0IDEuIjtpOjE7czozMjoiVGhlIHF1YW50aXR5IG11c3QgYmUgYW4gaW50ZWdlci4iO319czo5OiIAKgBmb3JtYXQiO3M6ODoiOm1lc3NhZ2UiO319fXM6MTA6Il9vbGRfaW5wdXQiO2E6Mjp7czo1OiJlbWFpbCI7czowOiIiO3M6ODoicXVhbnRpdHkiO3M6MToiMCI7fXM6Njoic3RhdHVzIjtzOjI4OiJQbGVhc2UgZml4IHRoZSBlcnJvcnMgYmVsb3cuIjtzOjk6Il9wcmV2aW91cyI7YToyOntzOjM6InVybCI7czoyMToiaHR0cDovL2xvY2FsaG9zdC9jYXJ0IjtzOjU6InJvdXRlIjtzOjQ6ImNhcnQiO319",
+            "last_activity": 1796151260
         }
     },
-    "payload": "a:14:{s:6:\"_token\";s:40:\"tsPAx9CtNfCiPXaAOHKF7ez3FJzoFbNxV9clTUKA\";s:50:\"login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d\";i:1;s:17:\"password_hash_web\";s:64:\"32c3c4ca7c93bae610cb5987f0cd40c9569c49a33de0f76840774590c57d95dc\";s:6:\"_flash\";a:2:{s:3:\"old\";a:3:{i:0;s:6:\"errors\";i:1;s:10:\"_old_input\";i:2;s:6:\"status\";}s:3:\"new\";a:0:{}}s:4:\"cart\";a:3:{s:5:\"items\";a:2:{i:0;a:3:{s:3:\"sku\";s:12:\"TSHIRT-RED-M\";s:3:\"qty\";i:2;s:5:\"price\";d:19.99;}i:1;a:3:{s:3:\"sku\";s:8:\"MUG-CRAB\";s:3:\"qty\";i:1;s:5:\"price\";d:12.5;}}s:6:\"coupon\";N;s:8:\"currency\";s:3:\"PLN\";}s:6:\"visits\";i:42;s:13:\"discount_rate\";d:0.15;s:10:\"newsletter\";b:1;s:9:\"gift_wrap\";b:0;s:8:\"referrer\";N;s:6:\"errors\";O:31:\"Illuminate\\Support\\ViewErrorBag\":1:{s:7:\"\u0000*\u0000bags\";a:1:{s:7:\"default\";O:29:\"Illuminate\\Support\\MessageBag\":2:{s:11:\"\u0000*\u0000messages\";a:2:{s:5:\"email\";a:1:{i:0;s:28:\"The email field is required.\";}s:8:\"quantity\";a:2:{i:0;s:32:\"The quantity must be at least 1.\";i:1;s:32:\"The quantity must be an integer.\";}}s:9:\"\u0000*\u0000format\";s:8:\":message\";}}}s:10:\"_old_input\";a:2:{s:5:\"email\";s:0:\"\";s:8:\"quantity\";s:1:\"0\";}s:6:\"status\";s:28:\"Please fix the errors below.\";s:9:\"_previous\";a:2:{s:3:\"url\";s:21:\"http://localhost/cart\";s:5:\"route\";s:4:\"cart\";}}",
+    "payload": "a:14:{s:6:\"_token\";s:40:\"wXG0ILXMSPJaQvs7HSuP3lUJOLHttbNfJIfBb4lP\";s:50:\"login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d\";i:1;s:17:\"password_hash_web\";s:64:\"44a84e59e839d9dddcb7095079ebe38e0086f81f3ba4d7912a4dcea39e847e69\";s:6:\"_flash\";a:2:{s:3:\"old\";a:3:{i:0;s:6:\"errors\";i:1;s:10:\"_old_input\";i:2;s:6:\"status\";}s:3:\"new\";a:0:{}}s:4:\"cart\";a:3:{s:5:\"items\";a:2:{i:0;a:3:{s:3:\"sku\";s:12:\"TSHIRT-RED-M\";s:3:\"qty\";i:2;s:5:\"price\";d:19.99;}i:1;a:3:{s:3:\"sku\";s:8:\"MUG-CRAB\";s:3:\"qty\";i:1;s:5:\"price\";d:12.5;}}s:6:\"coupon\";N;s:8:\"currency\";s:3:\"PLN\";}s:6:\"visits\";i:42;s:13:\"discount_rate\";d:0.15;s:10:\"newsletter\";b:1;s:9:\"gift_wrap\";b:0;s:8:\"referrer\";N;s:6:\"errors\";O:31:\"Illuminate\\Support\\ViewErrorBag\":1:{s:7:\"\u0000*\u0000bags\";a:1:{s:7:\"default\";O:29:\"Illuminate\\Support\\MessageBag\":2:{s:11:\"\u0000*\u0000messages\";a:2:{s:5:\"email\";a:1:{i:0;s:28:\"The email field is required.\";}s:8:\"quantity\";a:2:{i:0;s:32:\"The quantity must be at least 1.\";i:1;s:32:\"The quantity must be an integer.\";}}s:9:\"\u0000*\u0000format\";s:8:\":message\";}}}s:10:\"_old_input\";a:2:{s:5:\"email\";s:0:\"\";s:8:\"quantity\";s:1:\"0\";}s:6:\"status\";s:28:\"Please fix the errors below.\";s:9:\"_previous\";a:2:{s:3:\"url\";s:21:\"http://localhost/cart\";s:5:\"route\";s:4:\"cart\";}}",
     "attributes": {
-        "_token": "tsPAx9CtNfCiPXaAOHKF7ez3FJzoFbNxV9clTUKA",
+        "_token": "wXG0ILXMSPJaQvs7HSuP3lUJOLHttbNfJIfBb4lP",
         "login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d": 1,
-        "password_hash_web": "32c3c4ca7c93bae610cb5987f0cd40c9569c49a33de0f76840774590c57d95dc",
+        "password_hash_web": "44a84e59e839d9dddcb7095079ebe38e0086f81f3ba4d7912a4dcea39e847e69",
         "_flash": {
             "old": [
                 "errors",
