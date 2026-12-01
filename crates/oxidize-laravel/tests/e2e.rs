@@ -1,13 +1,30 @@
-//! The Rust half of `scripts/e2e.sh`: the script logs a user in on the real PHP app with curl,
-//! then runs this test with the cookie jar, PHP's own account of the session, and the PHP app's
-//! settings as `OXIDIZE_*` variables. Run it through the script, not on its own.
+//! The Rust half of `scripts/e2e.sh`. The script drives the real PHP app with curl, then runs
+//! this test with the cookie jar, PHP's account of the session, and the PHP app's settings as
+//! `OXIDIZE_*` variables. `OXIDIZE_E2E_MODE` says what PHP just did:
+//!
+//! - `signed-in`: a user logged in with "remember me". The Rust app reads the session, the
+//!   protected route lets them in (also with only the remember-me cookie, as after the session
+//!   expired), CSRF tokens from the PHP session work, and with writes on, Rust changes the
+//!   session for the script to read back from PHP.
+//! - `signed-out`: the user logged out, or their password changed. The protected route turns
+//!   them away.
+//!
+//! Run it through the script, not on its own.
+
+#![cfg(feature = "database-sqlite")]
 
 mod common;
 
 use common::json_eq;
+use common::user::User;
+use laravel::auth::{Authenticate, Authenticated};
+use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
+use laravel::testing::TestResponse;
 use laravel::testing::prelude::*;
-use oxidize_laravel::{OxidizeServiceProvider, PhpSession};
+use oxidize_laravel::{
+    OxidizeServiceProvider, PhpAuth, PhpAuthServiceProvider, PhpCsrf, PhpSession,
+};
 use serde_json::{Value, json};
 
 async fn whoami(session: PhpSession) -> laravel::Result<Json<Value>> {
@@ -19,23 +36,54 @@ async fn whoami(session: PhpSession) -> laravel::Result<Json<Value>> {
     })))
 }
 
+async fn account(Authenticated(user): Authenticated<User>) -> Json<Value> {
+    Json(json!({ "id": user.id, "email": user.email }))
+}
+
+async fn checkout() -> &'static str {
+    "ok"
+}
+
+async fn apply_coupon(session: PhpSession) -> laravel::Result<&'static str> {
+    session.put("cart.coupon", "RUST10")?;
+    session.flash("status", "Coupon applied from Rust")?;
+    session.forget("visits")?;
+
+    Ok("ok")
+}
+
 fn app() -> Application {
     Application::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_providers(|providers| {
             providers.add(OxidizeServiceProvider);
+            providers.add(PhpAuthServiceProvider::<User>::new());
         })
         .with_routing(|routing, _| {
             routing.web(|route| {
                 route.get("/whoami", whoami);
+
+                route
+                    .middleware(Authenticate::via::<PhpAuth<User>>())
+                    .group(|route| {
+                        route.get("/account", account);
+                    });
+
+                route
+                    .middleware(PhpCsrf)
+                    .without_middleware::<PreventRequestForgery>()
+                    .group(|route| {
+                        route.post("/checkout", checkout);
+                        route.post("/coupon", apply_coupon);
+                    });
             });
         })
         .create()
 }
 
-/// The `Cookie` header a browser would send, from curl's Netscape-format cookie jar. curl
-/// writes HttpOnly cookies with a `#HttpOnly_` prefix on the domain.
-fn cookie_header(jar: &str) -> String {
+/// The cookies in curl's Netscape-format cookie jar. curl writes HttpOnly cookies with a
+/// `#HttpOnly_` prefix on the domain.
+fn jar_cookies(jar: &str) -> Vec<(String, String)> {
     jar.lines()
         .filter_map(|line| {
             let line = line.strip_prefix("#HttpOnly_").unwrap_or(line);
@@ -44,10 +92,39 @@ fn cookie_header(jar: &str) -> String {
             }
 
             let fields: Vec<&str> = line.split('\t').collect();
-            (fields.len() == 7).then(|| format!("{}={}", fields[5], fields[6]))
+            (fields.len() == 7).then(|| (fields[5].to_owned(), fields[6].to_owned()))
         })
+        .collect()
+}
+
+fn header(cookies: &[(String, String)]) -> String {
+    cookies
+        .iter()
+        .map(|(name, value)| format!("{name}={value}"))
         .collect::<Vec<_>>()
         .join("; ")
+}
+
+/// `decodeURIComponent()` for a cookie value.
+fn percent_decode(value: &str) -> String {
+    let bytes = value.as_bytes();
+    let mut decoded = Vec::with_capacity(bytes.len());
+    let mut index = 0;
+    while index < bytes.len() {
+        if bytes[index] == b'%'
+            && let Some(byte) = value
+                .get(index + 1..index + 3)
+                .and_then(|hex| u8::from_str_radix(hex, 16).ok())
+        {
+            decoded.push(byte);
+            index += 3;
+        } else {
+            decoded.push(bytes[index]);
+            index += 1;
+        }
+    }
+
+    String::from_utf8(decoded).unwrap()
 }
 
 fn required(name: &str) -> String {
@@ -56,23 +133,40 @@ fn required(name: &str) -> String {
 
 #[laravel::test(app = app)]
 #[ignore = "needs the PHP app; run scripts/e2e.sh"]
-async fn reads_the_session_the_php_app_started(app: Application) {
-    let jar = std::fs::read_to_string(required("OXIDIZE_E2E_COOKIE_JAR")).unwrap();
+async fn follows_the_php_app(app: Application) {
+    let cookies =
+        jar_cookies(&std::fs::read_to_string(required("OXIDIZE_E2E_COOKIE_JAR")).unwrap());
     let expected: Value =
         serde_json::from_str(&std::fs::read_to_string(required("OXIDIZE_E2E_EXPECTED")).unwrap())
             .unwrap();
-    let driver = expected["driver"].as_str().unwrap();
+    let driver = required("OXIDIZE_SESSION_DRIVER");
 
-    let header = cookie_header(&jar);
+    match required("OXIDIZE_E2E_MODE").as_str() {
+        "signed-in" => signed_in(&app, &driver, &cookies, &expected).await,
+        "signed-out" => signed_out(&app, &driver, &cookies).await,
+        mode => panic!("unknown OXIDIZE_E2E_MODE {mode}"),
+    }
+}
+
+async fn signed_in(
+    app: &Application,
+    driver: &str,
+    cookies: &[(String, String)],
+    expected: &Value,
+) {
+    let all = header(cookies);
+    let session_cookie = expected["cookie"].as_str().unwrap();
     assert!(
-        header.contains(&format!("{}=", expected["cookie"].as_str().unwrap())),
+        cookies.iter().any(|(name, _)| name == session_cookie),
         "{driver}: no session cookie in the jar"
     );
 
-    let response = app.get("/whoami").header("cookie", header).await;
-    response.assert_ok();
-    let body = response.json();
-
+    // The session, read as it is...
+    let body = app
+        .get("/whoami")
+        .header("cookie", all.as_str())
+        .await
+        .json();
     assert_eq!(body["session_id"], expected["session_id"], "{driver}");
     assert_eq!(body["user_id"], expected["user_id"], "{driver}");
     assert!(
@@ -83,8 +177,126 @@ async fn reads_the_session_the_php_app_started(app: Application) {
     );
     assert_eq!(body["first_sku"], json!("TSHIRT-RED-M"), "{driver}");
 
-    println!(
-        "{driver}: the Rust app read user {} and their cart from the PHP session",
-        body["user_id"]
+    // PhpAuth lets the user in from the session...
+    let response = app.get("/account").header("cookie", all.as_str()).await;
+    response.assert_ok();
+    assert_eq!(response.json()["id"], expected["user_id"], "{driver}");
+
+    // ...and from the remember-me cookie alone, as once the session has expired...
+    let remember: Vec<_> = cookies
+        .iter()
+        .filter(|(name, _)| name.starts_with("remember_web_"))
+        .cloned()
+        .collect();
+    assert_eq!(
+        remember.len(),
+        1,
+        "{driver}: no remember-me cookie in the jar"
     );
+    app.get("/account")
+        .header("cookie", header(&remember))
+        .await
+        .assert_ok();
+    println!(
+        "{driver}: PhpAuth authenticated the PHP user from the session and from the remember-me cookie"
+    );
+
+    // CSRF tokens from the PHP session...
+    let token = expected["csrf_token"].as_str().unwrap();
+    let xsrf = cookies
+        .iter()
+        .find(|(name, _)| name == "XSRF-TOKEN")
+        .expect("PHP sets XSRF-TOKEN")
+        .1
+        .clone();
+    // JavaScript clients such as axios send the cookie's value decoded...
+    let xsrf = percent_decode(&xsrf);
+
+    app.post("/checkout")
+        .header("cookie", all.as_str())
+        .header("x-csrf-token", token)
+        .await
+        .assert_ok();
+    app.post("/checkout")
+        .header("cookie", all.as_str())
+        .form([("_token", token)])
+        .await
+        .assert_ok();
+    app.post("/checkout")
+        .header("cookie", all.as_str())
+        .header("x-xsrf-token", xsrf)
+        .await
+        .assert_ok();
+    app.post("/checkout")
+        .header("cookie", all.as_str())
+        .header("x-csrf-token", "not-the-token")
+        .await
+        .assert_status(419);
+    app.post("/checkout")
+        .header("cookie", all.as_str())
+        .await
+        .assert_status(419);
+    println!(
+        "{driver}: PhpCsrf accepted _token, X-CSRF-TOKEN and X-XSRF-TOKEN, and rejected a wrong or missing token"
+    );
+
+    // Writes, read back by PHP in the script...
+    if let Ok(out) = std::env::var("OXIDIZE_E2E_COOKIE_OUT") {
+        let response = app
+            .post("/coupon")
+            .header("cookie", all.as_str())
+            .header("x-csrf-token", token)
+            .await;
+        response.assert_ok();
+
+        std::fs::write(out, cookies_after(cookies, &response)).unwrap();
+        println!("{driver}: Rust wrote cart.coupon, flashed status and forgot visits");
+    }
+}
+
+async fn signed_out(app: &Application, driver: &str, cookies: &[(String, String)]) {
+    let all = header(cookies);
+
+    app.get("/account")
+        .header("cookie", all.as_str())
+        .header("accept", "application/json")
+        .await
+        .assert_status(401);
+
+    let response = app.get("/account").header("cookie", all.as_str()).await;
+    let login_url = required("OXIDIZE_LOGIN_URL");
+
+    // With writes on and a PHP session to write to, the page goes into url.intended for the PHP
+    // login to send the user back to, and the script checks that PHP reads it...
+    if std::env::var("OXIDIZE_SESSION_WRITES").as_deref() == Ok("true") {
+        response.assert_redirect_to(&login_url);
+    } else {
+        response.assert_redirect_to(format!(
+            "{login_url}?redirect=http%3A%2F%2Flocalhost%2Faccount"
+        ));
+    }
+    if let Ok(out) = std::env::var("OXIDIZE_E2E_COOKIE_OUT") {
+        std::fs::write(out, cookies_after(cookies, &response)).unwrap();
+    }
+
+    println!(
+        "{driver}: PhpAuth turned the user away: 401 for JSON, a redirect to the PHP login page for browsers"
+    );
+}
+
+/// The `Cookie` header the browser sends after this response: a cookie driver session write
+/// comes back as a new data cookie, named after the 40-character session ID.
+fn cookies_after(cookies: &[(String, String)], response: &TestResponse) -> String {
+    let mut updated = cookies.to_vec();
+
+    for set_cookie in response.headers().get_all("set-cookie") {
+        let pair = set_cookie.to_str().unwrap().split(';').next().unwrap();
+        let (name, value) = pair.split_once('=').unwrap();
+        if name.len() == 40 && name.bytes().all(|byte| byte.is_ascii_alphanumeric()) {
+            updated.retain(|(existing, _)| existing != name);
+            updated.push((name.to_owned(), value.to_owned()));
+        }
+    }
+
+    header(&updated)
 }
