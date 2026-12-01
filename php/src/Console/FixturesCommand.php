@@ -387,9 +387,10 @@ class FixturesCommand extends Command
                     $session->put('gift_wrap', false);
                     $session->put('referrer', null);
 
-                    return (new RedirectResponse('http://localhost/checkout'))
-                        ->setSession($session)
-                        ->withErrors([
+                    $redirect = new RedirectResponse('http://localhost/checkout');
+                    $redirect->setSession($session);
+
+                    return $redirect->withErrors([
                             'email' => ['The email field is required.'],
                             'quantity' => ['The quantity must be at least 1.', 'The quantity must be an integer.'],
                         ])
@@ -556,12 +557,15 @@ class FixturesCommand extends Command
                 'password' => $user->getAuthPassword(),
                 'remember_token' => $user->getRememberToken(),
             ],
+            // Laravel 11's SessionGuard::queueRecallerCookie uses the stored bcrypt hash.
             'password_hash_hmac' => [
-                'algorithm' => 'hmac-sha256',
+                'algorithm' => method_exists($guard, 'hashPasswordForCookie') ? 'hmac-sha256' : 'raw-password-hash',
                 'message' => 'the user\'s password column (the bcrypt hash)',
                 'key' => config('app.key'),
-                'key_note' => 'The APP_KEY string as configured, including the "base64:" prefix, not the decoded bytes.',
-                'value' => $guard->hashPasswordForCookie($user->getAuthPassword()),
+                'key_note' => 'When HMAC is used, the key is APP_KEY as configured, including the "base64:" prefix.',
+                'value' => method_exists($guard, 'hashPasswordForCookie')
+                    ? $guard->hashPasswordForCookie($user->getAuthPassword())
+                    : $user->getAuthPassword(),
             ],
             'remember_cookie' => $recaller + [
                 'parts' => ['id' => $id, 'remember_token' => $token, 'password_hash_hmac' => $hash],

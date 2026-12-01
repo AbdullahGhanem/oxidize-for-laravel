@@ -60,20 +60,41 @@ fi
 # Real environment variables win over shop-php's .env.
 app_name="Oxidize Shop"
 app_key="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
-database="$work/database.sqlite"
-touch "$database"
+if [ -n "${E2E_MYSQL_URL:-}" ]; then
+    database_url="$E2E_MYSQL_URL"
+    doctor_url="$database_url"
+    database_env=(DB_CONNECTION=mysql "DB_URL=$database_url")
+else
+    database="$work/database.sqlite"
+    touch "$database"
+    database_url="sqlite://$database"
+    doctor_url="${database_url}?mode=ro"
+    database_env=(DB_CONNECTION=sqlite "DB_DATABASE=$database")
+fi
+features=database-sqlite,database-mysql
 php_env=(
-    APP_ENV=local APP_DEBUG=true "APP_NAME=$app_name" "APP_KEY=$app_key"
-    DB_CONNECTION=sqlite "DB_DATABASE=$database"
+    APP_ENV=local APP_DEBUG=true OXIDIZE_E2E_ROUTES=true "APP_NAME=$app_name" "APP_KEY=$app_key"
+    "${database_env[@]}"
     REDIS_CLIENT=phpredis "REDIS_HOST=$redis_host" "REDIS_PORT=$redis_port"
     CACHE_STORE=array QUEUE_CONNECTION=sync LOG_CHANNEL=stderr
 )
 
-log "Migrating a fresh SQLite database for shop-php"
+if [ -n "${E2E_MYSQL_URL:-}" ]; then
+    (cd "$shop" && env "${php_env[@]}" php -r '
+        require "vendor/autoload.php";
+        $app = require "bootstrap/app.php";
+        $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+        if (Illuminate\Support\Facades\Schema::getTables() !== []) {
+            fwrite(STDERR, "E2E_MYSQL_URL must point to an empty test database.\n");
+            exit(1);
+        }')
+fi
+
+log "Migrating the test database for shop-php"
 (cd "$shop" && env "${php_env[@]}" php artisan migrate --force --no-interaction >/dev/null)
 
 log "Building the Rust test and shop-rust"
-(cd "$root" && cargo test -p oxidize-laravel --features database-sqlite --test e2e --no-run --quiet)
+(cd "$root" && cargo test -p oxidize-laravel --features "$features" --test e2e --no-run --quiet)
 (cd "$root" && cargo build --quiet -p shop-rust)
 
 # Runs crates/oxidize-laravel/tests/e2e.rs in a mode, with the PHP app's settings.
@@ -91,12 +112,12 @@ rust() {
         "OXIDIZE_LOGIN_URL=http://127.0.0.1:$php_port/login"
         "OXIDIZE_REDIS_HOST=$redis_host"
         "OXIDIZE_REDIS_PORT=$redis_port"
-        "DATABASE_URL=sqlite://$database"
+        "DATABASE_URL=$database_url"
     )
     [ -z "${E2E_COOKIE_OUT:-}" ] || variables+=("OXIDIZE_E2E_COOKIE_OUT=$E2E_COOKIE_OUT")
 
     (cd "$root" && env "${variables[@]}" \
-        cargo test -p oxidize-laravel --features database-sqlite --test e2e --quiet -- --ignored --nocapture)
+        cargo test -p oxidize-laravel --features "$features" --test e2e --quiet -- --ignored --nocapture)
 }
 
 # GETs a shop-php e2e route with curl, failing loudly when it doesn't return JSON.
@@ -167,6 +188,21 @@ for driver in "${drivers[@]}"; do
     stop_php
 done
 
+doctor_secret=$(php -r 'echo bin2hex(random_bytes(32));')
+doctor() {
+    local transport=$1
+    shift
+    (cd "$root/examples/shop-rust" && env \
+        OXIDIZE_HANDSHAKE_URL="http://127.0.0.1:$php_port/oxidize/handshake" \
+        "OXIDIZE_HANDSHAKE_SECRET=$doctor_secret" \
+        "OXIDIZE_APP_KEY=$app_key" "OXIDIZE_APP_NAME=$app_name" \
+        "OXIDIZE_SESSION_DRIVER=$transport" OXIDIZE_SESSION_COOKIE=oxidize-doctor \
+        "OXIDIZE_PHP_QUEUE_CONNECTION=$transport" "OXIDIZE_RUST_QUEUE_DRIVER=$transport" \
+        "OXIDIZE_REDIS_URL=redis://$redis_host:$redis_port" \
+        "DATABASE_URL=$doctor_url" "$@" \
+        cargo run --quiet -p shop-rust -- oxidize:doctor)
+}
+
 # The queue bridge, over each transport: Rust queues jobs that PHP's own `queue:work` runs, and
 # PHP sends messages that the Rust app's `queue:work oxidize` runs, with retries and failures on
 # both sides.
@@ -185,8 +221,8 @@ for transport in "${transports[@]}"; do
         OXIDIZE_APP_NAME="$app_name" \
         OXIDIZE_REDIS_HOST="$redis_host" \
         OXIDIZE_REDIS_PORT="$redis_port" \
-        DATABASE_URL="sqlite://$database" \
-        cargo test -p oxidize-laravel --features database-sqlite --test e2e --quiet -- --ignored --nocapture)
+        DATABASE_URL="$database_url" \
+        cargo test -p oxidize-laravel --features "$features" --test e2e --quiet -- --ignored --nocapture)
     (cd "$shop" && env "${php_env[@]}" "QUEUE_CONNECTION=$transport" LOG_CHANNEL=null php artisan queue:work --stop-when-empty --sleep=0 --tries=1 2>/dev/null)
 
     log "queue over $transport: PHP → Rust"
@@ -204,11 +240,30 @@ for transport in "${transports[@]}"; do
         OXIDIZE_REDIS_HOST="$redis_host" \
         OXIDIZE_REDIS_PORT="$redis_port" \
         DB_QUEUE_FAILED_TABLE=oxidize_failed_jobs \
-        DATABASE_URL="sqlite://$database" \
+        DATABASE_URL="$database_url" \
         cargo run --quiet -p shop-rust -- queue:work oxidize --stop-when-empty --sleep=0)
 
-    start_php
+    start_php "SESSION_DRIVER=$transport" SESSION_COOKIE=oxidize-doctor "QUEUE_CONNECTION=$transport" \
+        "OXIDIZE_RUST_QUEUE_DRIVER=$transport" "OXIDIZE_HANDSHAKE_SECRET=$doctor_secret"
     php_get /e2e/queue-state "$work/queue-$transport.json"
+
+    log "doctor over $transport"
+    doctor "$transport" | tee "$work/doctor-$transport.log"
+    grep -q '^WARN Both apps point at the same migrations table' "$work/doctor-$transport.log"
+    if [ "$transport" = redis ]; then
+        if doctor "$transport" OXIDIZE_REDIS_PREFIX=wrong-prefix >"$work/doctor-mismatch.log"; then
+            echo "Doctor accepted a mismatched Redis prefix." >&2
+            exit 1
+        fi
+        grep -q '✗ Redis prefixes' "$work/doctor-mismatch.log"
+    else
+        wrong_key=$(php -r 'echo "base64:".base64_encode(random_bytes(32));')
+        if doctor "$transport" "OXIDIZE_APP_KEY=$wrong_key" >"$work/doctor-mismatch.log"; then
+            echo "Doctor accepted a mismatched APP_KEY." >&2
+            exit 1
+        fi
+        grep -q '✗ PHP APP_KEY and cipher' "$work/doctor-mismatch.log"
+    fi
     stop_php
     state="$work/queue-$transport.json"
     php_assert "$state" '$json["confirmations"] === [["order_id" => 1, "attempt" => 1], ["order_id" => 2, "attempt" => 2]]' "PHP ran Rust's messages, retrying one into success"

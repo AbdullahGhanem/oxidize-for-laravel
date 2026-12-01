@@ -58,6 +58,8 @@ pub struct PhpSessionConfig {
     /// `OXIDIZE_SESSION_WRITES`, default false: let Rust change PHP sessions. See the warning on
     /// [`PhpSession::put`](super::PhpSession::put).
     pub writes: bool,
+    /// Whether a session store read failure returns HTTP 503 instead of a guest session.
+    pub fail_closed: bool,
     /// `OXIDIZE_AUTH_GUARD`, default `web`: the PHP guard `PhpAuth` reads, unless a
     /// `PhpAuthServiceProvider` names another.
     pub auth_guard: String,
@@ -172,6 +174,7 @@ impl PhpSessionConfig {
             writes: vars
                 .oxidize_only("SESSION_WRITES")
                 .is_some_and(|value| php_truthy(&value)),
+            fail_closed: vars.bool("SESSION_FAIL_CLOSED", false),
             auth_guard: vars
                 .oxidize_only("AUTH_GUARD")
                 .unwrap_or_else(|| "web".to_owned()),
@@ -226,6 +229,7 @@ impl fmt::Debug for PhpSessionConfig {
             .field("serialization", &self.serialization)
             .field("cookie_attributes", &self.cookie_attributes)
             .field("writes", &self.writes)
+            .field("fail_closed", &self.fail_closed)
             .field("auth_guard", &self.auth_guard)
             .field("authenticate_session", &self.authenticate_session)
             .field("login_url", &self.login_url)

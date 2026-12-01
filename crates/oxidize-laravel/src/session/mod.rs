@@ -21,6 +21,7 @@
 //! | `OXIDIZE_SESSION_DRIVER` / `SESSION_DRIVER` | `database` | `database`, `redis`, `file` or `cookie` |
 //! | `OXIDIZE_SESSION_COOKIE` / `SESSION_COOKIE` | `Str::slug(APP_NAME).'-session'` | The PHP session cookie |
 //! | `OXIDIZE_SESSION_LIFETIME` / `SESSION_LIFETIME` | `120` | Expiry, in minutes |
+//! | `OXIDIZE_SESSION_FAIL_CLOSED` / `SESSION_FAIL_CLOSED` | `false` | Return HTTP 503 on a store read failure |
 //! | `OXIDIZE_SESSION_ENCRYPT` / `SESSION_ENCRYPT` | `false` | Encrypted session payloads |
 //! | `OXIDIZE_SESSION_TABLE` / `SESSION_TABLE` | `sessions` | The database driver's table |
 //! | `OXIDIZE_SESSION_CONNECTION` / `SESSION_CONNECTION` | none | The Rust database connection, or the PHP Redis connection (`default` or `cache`) |
@@ -104,6 +105,7 @@ pub struct PhpSessions {
     encrypt: bool,
     serialization: Serialization,
     writes: bool,
+    fail_closed: bool,
     store: Box<dyn PhpSessionStore>,
 }
 
@@ -147,6 +149,7 @@ impl PhpSessions {
             encrypt: config.encrypt,
             serialization: config.serialization,
             writes: config.writes,
+            fail_closed: config.fail_closed,
             store,
         })
     }
@@ -167,7 +170,7 @@ impl PhpSessions {
     }
 
     /// Loads the session the request's cookies point to. A missing, invalid or expired session
-    /// is empty, as PHP would start a fresh one. Only a failing store is an error.
+    /// is empty. A store read failure produces a guest session unless fail-closed is enabled.
     pub async fn load(&self, cookies: &RequestCookies) -> Result<PhpSession, StoreError> {
         self.load_at(cookies, unix_now()).await
     }
@@ -179,13 +182,25 @@ impl PhpSessions {
         now: i64,
     ) -> Result<PhpSession, StoreError> {
         let Some(id) = self.session_id(cookies) else {
-            return Ok(PhpSession::new(None, None, self.writes));
+            return Ok(if cookies.get(&self.cookie).is_some() {
+                PhpSession::invalid()
+            } else {
+                PhpSession::new(None, None, self.writes)
+            });
         };
 
         let context = ReadContext { cookies, now };
-        let decoded = match self.store.read(&id, &context).await? {
-            Some(payload) => self.decode(&payload),
-            None => None,
+        let decoded = match self.store.read(&id, &context).await {
+            Ok(Some(payload)) => self.decode(&payload),
+            Ok(None) => None,
+            Err(StoreError::InvalidCookie) => return Ok(PhpSession::invalid()),
+            Err(error) => {
+                tracing::warn!("PHP session store read failed");
+                if self.fail_closed {
+                    return Err(error);
+                }
+                return Ok(PhpSession::invalid());
+            }
         };
 
         Ok(PhpSession::new(Some(id), decoded, self.writes))
@@ -230,7 +245,8 @@ impl PhpSessions {
 
         // Store::save() writes json_encode() or serialize() of the attributes...
         let encoded = if json {
-            serde_json::to_vec(&PhpValue::Array(attributes).to_json()?)?
+            serde_json::to_vec(&PhpValue::Array(attributes).to_json()?)
+                .map_err(|_| SessionWriteError::Serde)?
         } else {
             php_serde::serialize(&PhpValue::Array(attributes))
         };
@@ -353,7 +369,7 @@ pub(crate) fn unix_now() -> i64 {
 
 /// The PHP session of the current request. Loaded at most once per request and shared by the
 /// extractor, [`PhpAuth`](crate::auth::PhpAuth) and [`PhpCsrf`](crate::csrf::PhpCsrf).
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct PhpSession(Arc<SessionState>);
 
 #[derive(Debug)]
@@ -361,6 +377,7 @@ struct SessionState {
     id: Option<String>,
     exists: bool,
     writable: bool,
+    invalid: bool,
     data: Mutex<SessionData>,
 }
 
@@ -388,7 +405,31 @@ impl Change {
     }
 }
 
+impl std::fmt::Debug for PhpSession {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PhpSession")
+            .field("invalid", &self.0.invalid)
+            .finish_non_exhaustive()
+    }
+}
+
 impl PhpSession {
+    fn invalid() -> Self {
+        Self(Arc::new(SessionState {
+            id: None,
+            exists: false,
+            writable: false,
+            invalid: true,
+            data: Mutex::new(SessionData::default()),
+        }))
+    }
+
+    #[cfg(feature = "database")]
+    pub(crate) fn is_invalid(&self) -> bool {
+        self.0.invalid
+    }
+
     fn new(id: Option<String>, decoded: Option<Decoded>, writable: bool) -> Self {
         let exists = decoded.is_some();
         let attributes = decoded
@@ -399,6 +440,7 @@ impl PhpSession {
             id,
             exists,
             writable,
+            invalid: false,
             data: Mutex::new(SessionData {
                 attributes,
                 changes: Vec::new(),
@@ -444,7 +486,9 @@ impl PhpSession {
             return Ok(None);
         };
 
-        Ok(Some(serde_json::from_value(value.to_json()?)?))
+        serde_json::from_value(value.to_json()?)
+            .map(Some)
+            .map_err(|_| SessionValueError::Type)
     }
 
     /// `session()->has($key)`: the key exists and isn't null.
@@ -481,7 +525,9 @@ impl PhpSession {
     /// Needs `OXIDIZE_SESSION_WRITES=true`. Concurrent PHP and Rust requests for the same
     /// session can overwrite each other's changes; see the [module docs](self#writing-sessions).
     pub fn put(&self, key: &str, value: impl Serialize) -> Result<(), SessionWriteError> {
-        let value = PhpValue::from_json(&serde_json::to_value(value)?)?;
+        let value = PhpValue::from_json(
+            &serde_json::to_value(value).map_err(|_| SessionWriteError::Serde)?,
+        )?;
 
         self.put_value(key, value)
     }
@@ -501,7 +547,9 @@ impl PhpSession {
     /// `session()->flash($key, $value)`: the value is there for the PHP app's next request.
     /// Needs `OXIDIZE_SESSION_WRITES=true`.
     pub fn flash(&self, key: &str, value: impl Serialize) -> Result<(), SessionWriteError> {
-        let value = PhpValue::from_json(&serde_json::to_value(value)?)?;
+        let value = PhpValue::from_json(
+            &serde_json::to_value(value).map_err(|_| SessionWriteError::Serde)?,
+        )?;
 
         self.change(Change::Flash(key.to_owned(), value))
     }
@@ -559,8 +607,8 @@ fn session_guard_hash() -> String {
 pub enum SessionValueError {
     #[error("the session value has no JSON form: {0}")]
     NotJson(#[from] php_serde::JsonError),
-    #[error("the session value doesn't match the requested type: {0}")]
-    Type(#[from] serde_json::Error),
+    #[error("the session value does not match the requested type")]
+    Type,
 }
 
 /// The session can't be changed or saved.
@@ -575,8 +623,8 @@ pub enum SessionWriteError {
     Unreadable,
     #[error("the value has no PHP form: {0}")]
     Json(#[from] php_serde::JsonError),
-    #[error("the value can't be converted: {0}")]
-    Serde(#[from] serde_json::Error),
+    #[error("the session value could not be converted")]
+    Serde,
     #[error("the session couldn't be encrypted: {0}")]
     Encrypt(#[from] crate::encryption::EncryptError),
     #[error(transparent)]
@@ -608,16 +656,15 @@ impl PhpSession {
     ) -> laravel::Result<Self> {
         let sessions = laravel::resolve::<PhpSessions>().await?;
 
-        match state {
-            Some(state) => Ok(state
+        let loaded = match state {
+            Some(state) => state
                 .session
                 .get_or_try_init(|| sessions.load(&state.cookies))
-                .await?
-                .clone()),
-            None => Ok(sessions
-                .load(&RequestCookies::from_headers(headers))
-                .await?),
-        }
+                .await
+                .cloned(),
+            None => sessions.load(&RequestCookies::from_headers(headers)).await,
+        };
+        loaded.map_err(|_| laravel::abort(503))
     }
 
     /// The request's PHP session if something already loaded it, without loading it.

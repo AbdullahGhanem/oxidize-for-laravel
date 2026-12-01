@@ -84,7 +84,7 @@ impl Driver for OxidizeDriver {
     async fn push(&self, queue: &str, payload: String, delay: Duration) -> laravel::Result<()> {
         let envelope = envelope_from_rust(&payload)?;
         let json = serde_json::to_string(&envelope)
-            .map_err(|error| laravel::Error::msg(error.to_string()))?;
+            .map_err(|_| laravel::Error::msg("could not encode the queue envelope"))?;
         let now = unix_now();
         let available_at = now + delay.as_secs() as i64;
 
@@ -505,10 +505,10 @@ pub fn rust_payload(envelope_json: &str) -> String {
                 ),
             ),
         },
-        Err(error) => (
+        Err(_) => (
             super::uuid_v4(),
             UnhandledPhpMessage::NAME,
-            json!({ "name": "", "reason": format!("a message from PHP isn't a valid envelope: {error}") }),
+            json!({ "name": "", "reason": "a message from PHP isn't a valid envelope" }),
             unix_now(),
         ),
     };
@@ -538,8 +538,8 @@ fn unhandled(envelope: &Envelope, reason: String) -> (String, &'static str, Valu
 
 /// The envelope for a Rust job payload pushed onto the `oxidize` connection.
 pub fn envelope_from_rust(payload: &str) -> laravel::Result<Envelope> {
-    let payload: Value =
-        serde_json::from_str(payload).map_err(|error| laravel::Error::msg(error.to_string()))?;
+    let payload: Value = serde_json::from_str(payload)
+        .map_err(|_| laravel::Error::msg("invalid Rust job payload"))?;
     let job = payload["job"].as_str().unwrap_or_default();
     let name = name_for(job).ok_or_else(|| {
         laravel::Error::msg(format!(

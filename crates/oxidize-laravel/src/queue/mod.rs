@@ -253,9 +253,9 @@ impl PendingPhpMessage {
     /// Pushes the job onto the PHP queue and returns the message's ID.
     pub async fn dispatch(self) -> laravel::Result<String> {
         let config = laravel::resolve::<PhpQueue>().await?;
-        let payload = self.payload.map_err(|error| {
-            laravel::Error::msg(format!("the message payload isn't JSON: {error}"))
-        })?;
+        let payload = self
+            .payload
+            .map_err(|_| laravel::Error::msg("the message payload isn't JSON"))?;
         if !payload.is_object() {
             return Err(laravel::Error::msg(
                 "a message payload must be a JSON object",

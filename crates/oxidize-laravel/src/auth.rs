@@ -61,6 +61,9 @@ where
 
     async fn user(&self, request: &Request) -> laravel::Result<Option<U>> {
         let session = PhpSession::of(request).await?;
+        if session.is_invalid() {
+            return self.guest();
+        }
 
         // SessionGuard::user(): the ID in the session first...
         let mut user = match session

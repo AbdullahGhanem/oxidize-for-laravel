@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Run a Laravel PHP app and a Laravel for Rust app side by side, and move routes to Rust one at a time."
 keywords = ["laravel", "migration", "php", "session"]
 categories = ["web-programming"]
+exclude = ["/tests"]
 readme = "../../README.md"
 edition.workspace = true
 rust-version.workspace = true
@@ -28,6 +29,7 @@ sha1 = "0.11"
 sha2 = "0.11"
 subtle = "2.6"
 thiserror = "2"
+tracing = "0.1"
 tokio = { version = "1", features = ["fs", "sync"] }
 zeroize = { version = "1.9", default-features = false, features = ["alloc"] }
 

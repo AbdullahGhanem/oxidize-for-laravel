@@ -22,6 +22,20 @@ jobs:
     rust:
         name: Rust
         runs-on: ubuntu-latest
+        services:
+            mysql:
+                image: mysql:8.0
+                env:
+                    MYSQL_DATABASE: oxidize_fixture
+                    MYSQL_USER: oxidize
+                    MYSQL_PASSWORD: fixture
+                    MYSQL_ROOT_PASSWORD: fixture-root
+                ports:
+                    - 3306/tcp
+                options: >-
+                    --health-cmd="mysqladmin ping -h 127.0.0.1"
+                    --health-interval=5s
+                    --health-retries=12
         steps:
             - uses: actions/checkout@v7
 
@@ -54,12 +68,22 @@ jobs:
             - name: Test the crate on its own features
               run: cargo nextest run -p oxidize-laravel --no-default-features
 
+            - name: Test model import against MySQL
+              env:
+                  OXIDIZE_TEST_MYSQL_URL: mysql://oxidize:fixture@127.0.0.1:${{ job.services.mysql.ports['3306'] }}/oxidize_fixture
+              run: cargo test -p oxidize-laravel --features database-mysql --test import -- --ignored
+
             - name: Doctests
               run: cargo test --doc --workspace
 
     php:
-        name: PHP package
+        name: PHP ${{ matrix.php }} / Laravel ${{ matrix.laravel }}
         runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                php: ['8.3', '8.4']
+                laravel: ['11', '12', '13']
         services:
             redis:
                 image: redis:7-alpine
@@ -70,26 +94,52 @@ jobs:
 
             - uses: shivammathur/setup-php@v2
               with:
-                  php-version: '8.4'
+                  php-version: ${{ matrix.php }}
                   extensions: redis, pdo_sqlite
                   coverage: none
 
             - name: Install dependencies
-              run: composer install --no-interaction --no-progress
+              env:
+                  LARAVEL_MAJOR: ${{ matrix.laravel }}
+              run: |
+                  # Older framework versions are tested in this isolated job only.
+                  if [ "$LARAVEL_MAJOR" -lt 13 ]; then
+                      export COMPOSER_NO_BLOCKING=1
+                  fi
+                  composer update --with "laravel/framework:^${LARAVEL_MAJOR}.0" \
+                    --with "orchestra/testbench:^$((LARAVEL_MAJOR - 2)).0" --no-interaction --no-progress
 
             - name: Test
-              run: composer test
+              run: composer test -- --fail-on-skipped
 
     e2e:
-        name: End-to-end sessions
+        name: End-to-end sessions and demo schema
         runs-on: ubuntu-latest
+        services:
+            redis:
+                image: redis:7-alpine
+                ports:
+                    - 6379:6379
+            mysql:
+                image: mysql:8.4
+                env:
+                    MYSQL_DATABASE: oxidize_demo
+                    MYSQL_USER: oxidize
+                    MYSQL_PASSWORD: fixture
+                    MYSQL_ROOT_PASSWORD: fixture-root
+                ports:
+                    - 3306/tcp
+                options: >-
+                    --health-cmd="mysqladmin ping -h 127.0.0.1"
+                    --health-interval=5s
+                    --health-retries=12
         steps:
             - uses: actions/checkout@v7
 
             - uses: shivammathur/setup-php@v2
               with:
                   php-version: '8.4'
-                  extensions: redis, pdo_sqlite
+                  extensions: redis, pdo_sqlite, pdo_mysql
                   coverage: none
 
             - uses: dtolnay/rust-toolchain@stable
@@ -102,6 +152,20 @@ jobs:
               working-directory: examples/shop-php
               run: composer install --no-interaction --no-progress
 
-            # No Redis is running, so the script starts examples/docker-compose.yml's...
-            - name: Run scripts/e2e.sh
+            - name: Run scripts/e2e.sh against SQLite and Redis
               run: scripts/e2e.sh
+
+            - name: Run scripts/e2e.sh against MySQL and Redis
+              env:
+                  E2E_MYSQL_URL: mysql://oxidize:fixture@127.0.0.1:${{ job.services.mysql.ports['3306'] }}/oxidize_demo
+              run: scripts/e2e.sh
+
+            - name: Check generated demo models
+              working-directory: examples/shop-rust
+              env:
+                  OXIDIZE_SESSION_DRIVER: cookie
+                  DATABASE_URL: mysql://oxidize:fixture@127.0.0.1:${{ job.services.mysql.ports['3306'] }}/oxidize_demo
+              run: |
+                  APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
+                  export APP_KEY
+                  cargo run --locked -- oxidize:import categories products --check

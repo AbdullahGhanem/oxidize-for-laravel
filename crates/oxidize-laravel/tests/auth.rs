@@ -273,6 +273,40 @@ async fn the_remember_me_cookie_authenticates_without_a_session(app: Application
         .assert_status(401);
 }
 
+#[tokio::test]
+async fn store_failure_is_guest_by_default_and_unavailable_when_fail_closed() {
+    let fixture = fixture("sessions/database-json.json");
+    for (setting, expected) in [("false", 401), ("true", 503)] {
+        let app = configure("outage", &[("OXIDIZE_SESSION_FAIL_CLOSED", setting)]).create();
+        app.scope(async || {
+            seed(&fixture).await;
+            db::query!("DROP TABLE sessions").statement().await.unwrap();
+        })
+        .await;
+        app.get("/account")
+            .header(
+                "cookie",
+                format!("{}; {}", session_cookie(&fixture), remember_cookie()),
+            )
+            .header("accept", "application/json")
+            .await
+            .assert_status(expected);
+    }
+}
+
+#[laravel::test(app = plain_app)]
+async fn tampered_session_cookie_is_guest_even_with_a_valid_remember_token(app: Application) {
+    let session = fixture("sessions/database-json.json");
+    seed(&session).await;
+    let cookie = session_cookie(&session);
+    let (name, _) = cookie.split_once('=').unwrap();
+    app.get("/account")
+        .header("cookie", format!("{name}=tampered; {}", remember_cookie()))
+        .header("accept", "application/json")
+        .await
+        .assert_status(401);
+}
+
 #[laravel::test(app = plain_app_3)]
 async fn a_password_change_in_php_logs_the_user_out(app: Application) {
     let session = fixture("sessions/database-json.json");

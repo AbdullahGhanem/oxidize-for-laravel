@@ -62,8 +62,16 @@ pub trait PhpSessionStore: Send + Sync {
 
 /// The cookies the browser sent, parsed the way PHP fills `$_COOKIE`: pairs split on `;`,
 /// values URL-decoded with `+` as a space, and the first of two same-named cookies kept.
-#[derive(Debug, Clone, Default)]
+#[derive(Clone, Default)]
 pub struct RequestCookies(HashMap<String, String>);
+
+impl std::fmt::Debug for RequestCookies {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("RequestCookies")
+            .finish_non_exhaustive()
+    }
+}
 
 impl RequestCookies {
     pub fn from_headers(headers: &laravel::axum::http::HeaderMap) -> Self {
@@ -78,11 +86,9 @@ impl RequestCookies {
                 let Some((name, value)) = pair.trim_start().split_once('=') else {
                     continue;
                 };
-                let Some(value) = url_decode(value) else {
-                    continue;
-                };
-
-                cookies.entry(name.to_owned()).or_insert(value);
+                cookies
+                    .entry(name.to_owned())
+                    .or_insert_with(|| url_decode(value).unwrap_or_default());
             }
         }
 
@@ -291,7 +297,15 @@ impl PhpSessionStore for FileStore {
             let metadata = match tokio::fs::metadata(&path).await {
                 Ok(metadata) if metadata.is_file() => metadata,
                 Ok(_) => return Ok(None),
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                    let directory = tokio::fs::metadata(&self.path)
+                        .await
+                        .map_err(StoreError::backend)?;
+                    if directory.is_dir() {
+                        return Ok(None);
+                    }
+                    return Err(StoreError::backend(error));
+                }
                 Err(error) => return Err(StoreError::backend(error)),
             };
 
@@ -369,9 +383,8 @@ impl PhpSessionStore for CookieStore {
             };
 
             // EncryptCookies turns an undecryptable cookie into null, which reads as ''...
-            let Ok(plaintext) = decrypt_php_cookie(&self.encrypter, id, value) else {
-                return Ok(None);
-            };
+            let plaintext = decrypt_php_cookie(&self.encrypter, id, value)
+                .map_err(|_| StoreError::InvalidCookie)?;
 
             #[derive(serde::Deserialize)]
             struct Cookie {
@@ -381,7 +394,8 @@ impl PhpSessionStore for CookieStore {
 
             match serde_json::from_slice::<Cookie>(&plaintext) {
                 Ok(cookie) if context.now <= cookie.expires => Ok(Some(cookie.data.into_bytes())),
-                _ => Ok(None),
+                Ok(_) => Ok(None),
+                Err(_) => Err(StoreError::InvalidCookie),
             }
         })
     }
@@ -458,13 +472,21 @@ pub(crate) fn set_cookie(
 }
 
 /// The store couldn't be read or written, such as when the database is down.
-#[derive(Debug, thiserror::Error)]
+#[derive(thiserror::Error)]
 #[non_exhaustive]
 pub enum StoreError {
-    #[error("the PHP session store failed: {0}")]
+    #[error("the PHP session store failed")]
     Framework(laravel::Error),
-    #[error("the PHP session store failed: {0}")]
-    Backend(#[source] Box<dyn std::error::Error + Send + Sync>),
+    #[error("the PHP session store failed")]
+    Backend(Box<dyn std::error::Error + Send + Sync>),
+    #[error("the PHP session cookie is invalid")]
+    InvalidCookie,
+}
+
+impl std::fmt::Debug for StoreError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Display::fmt(self, formatter)
+    }
 }
 
 impl StoreError {

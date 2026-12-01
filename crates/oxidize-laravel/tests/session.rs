@@ -448,7 +448,7 @@ async fn reads_values_with_dot_notation() {
 
     assert!(matches!(
         loaded.get::<String>("visits"),
-        Err(SessionValueError::Type(_))
+        Err(SessionValueError::Type)
     ));
     assert!(matches!(
         loaded.get::<Value>("errors"),

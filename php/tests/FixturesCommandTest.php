@@ -22,8 +22,18 @@ it('regenerates fixtures with the same structure as the committed ones', functio
         expect(fixtureFiles($generated))->toBe(fixtureFiles(COMMITTED_FIXTURES));
 
         foreach (fixtureFiles(COMMITTED_FIXTURES) as $file) {
-            expect(fixtureShape(readFixture("{$generated}/{$file}")))
-                ->toBe(fixtureShape(readFixture(COMMITTED_FIXTURES."/{$file}")), "{$file} changed structure");
+            $actual = readFixture("{$generated}/{$file}");
+            $expected = readFixture(COMMITTED_FIXTURES."/{$file}");
+
+            if (str_starts_with($file, 'queue/') && version_compare(app()->version(), '13.0.0', '<')) {
+                $expected = olderQueueFixture($expected);
+            }
+            if (version_compare(app()->version(), '12.0.0', '<')) {
+                // Laravel 11's StartSession only records the previous URL.
+                unset($expected['attributes']['_previous']['route']);
+            }
+
+            expect(fixtureShape($actual))->toBe(fixtureShape($expected), "{$file} changed structure");
         }
     } finally {
         File::deleteDirectory($generated);
@@ -54,6 +64,27 @@ it('commits encrypter payloads that decrypt with the recorded keys', function ()
         expect($encrypter->decrypt($case['payload'], unserialize: false))->toBe($case['plaintext']);
     }
 });
+
+function olderQueueFixture(array $fixture): array
+{
+    $strip = static function (array $payload): array {
+        unset($payload['countCrashesAsExceptions'], $payload['deleteWhenMissingModels']);
+        if (version_compare(app()->version(), '12.0.0', '<')) {
+            unset($payload['createdAt'], $payload['delay'], $payload['data']['batchId']);
+        }
+
+        return $payload;
+    };
+
+    if (isset($fixture['payload'])) {
+        $fixture['payload'] = $strip($fixture['payload']);
+    }
+    foreach ($fixture['cases'] ?? [] as $index => $case) {
+        $fixture['cases'][$index]['payload'] = $strip($case['payload']);
+    }
+
+    return $fixture;
+}
 
 function fixtureFiles(string $directory): array
 {

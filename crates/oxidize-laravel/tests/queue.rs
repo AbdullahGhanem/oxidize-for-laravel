@@ -400,3 +400,11 @@ mod worker {
         assert_eq!(messages_left().await, 1);
     }
 }
+
+#[cfg(any(feature = "database", feature = "redis"))]
+#[test]
+fn malformed_envelope_does_not_expose_values_in_errors() {
+    let payload = oxidize_laravel::queue::driver::rust_payload(r#"{"v":"a secret fixture value"}"#);
+    assert!(!payload.contains("a secret fixture value"));
+    assert!(payload.contains("isn't a valid envelope"));
+}
