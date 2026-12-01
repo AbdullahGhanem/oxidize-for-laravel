@@ -1,7 +1,24 @@
 <?php
 
-// Oxidize for Laravel. Options are added here as the bridge features land.
-
 return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Messages to Rust
+    |--------------------------------------------------------------------------
+    |
+    | Oxidize::toRust() stores messages for the Rust app here, never in a jobs
+    | table. "database" uses the table below on the given connection, "redis"
+    | uses the list "oxidize:messages:{queue}" on the given Redis connection.
+    | The Rust app reads them with its "oxidize" queue connection.
+    |
+    */
+
+    'rust_queue' => [
+        'driver' => env('OXIDIZE_RUST_QUEUE_DRIVER', 'database'),
+        'connection' => env('OXIDIZE_RUST_QUEUE_CONNECTION'),
+        'table' => env('OXIDIZE_RUST_QUEUE_TABLE', 'oxidize_messages'),
+        'queue' => env('OXIDIZE_RUST_QUEUE', 'default'),
+    ],
 
 ];

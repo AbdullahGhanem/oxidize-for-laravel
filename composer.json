@@ -28,7 +28,10 @@
         "laravel": {
             "providers": [
                 "Oxidize\\OxidizeServiceProvider"
-            ]
+            ],
+            "aliases": {
+                "Oxidize": "Oxidize\\Facades\\Oxidize"
+            }
         }
     },
     "scripts": {
