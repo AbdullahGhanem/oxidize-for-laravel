@@ -3,8 +3,8 @@
         "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
         "laravel_version": "13.45.0",
         "php_version": "8.4.28",
-        "generated_at": "2026-12-01T19:08:15+00:00",
-        "generated_at_unix": 1796152095,
+        "generated_at": "2026-12-01T19:45:02+00:00",
+        "generated_at_unix": 1796154302,
         "app_name": "Laravel",
         "keys": {
             "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
@@ -30,26 +30,26 @@
     "driver": "file",
     "serialization": "php",
     "encrypted": false,
-    "session_id": "349rlBsYBmEIbPRdvVRH9IoP7wfvO8WTnVjWvfOY",
+    "session_id": "raFbd9f50xWZc4ndeAwW9xg43kdG8ShL3P88KpcX",
     "session_cookie": {
         "name": "laravel-session",
-        "set_cookie": "laravel-session=eyJpdiI6Ikg3anNIdWw3VzhVc1VpYWpidFpCVFE9PSIsInZhbHVlIjoidVNYa3RwdW90Qm83ekM0S0lmQ2NEdkxzR1lBcWtTcjhHRHFSTzdvYy9UWGpYcWw2ZmZack0yV09vWlkxbnNDQlRueDhQR2l6Wm5WVGtjSWRZalZUeVlaaGJtaytYeE9rTUc1NnNITTNOZ1JTc3JBV3p1UllwSUlCbVBsa2xWT2IiLCJtYWMiOiJlNTliOTVkOTdjNDQ5ZmU2OTExYTQzOGE2NmJlZWE1ODdiNzYxNzgyN2Q4NmQ1ZWZhNmEwNzRmYWI0OGFhNGE1IiwidGFnIjoiIn0%3D; expires=Tue, 01 Dec 2026 21:08:15 GMT; Max-Age=7200; path=/; httponly; samesite=lax",
-        "value": "eyJpdiI6Ikg3anNIdWw3VzhVc1VpYWpidFpCVFE9PSIsInZhbHVlIjoidVNYa3RwdW90Qm83ekM0S0lmQ2NEdkxzR1lBcWtTcjhHRHFSTzdvYy9UWGpYcWw2ZmZack0yV09vWlkxbnNDQlRueDhQR2l6Wm5WVGtjSWRZalZUeVlaaGJtaytYeE9rTUc1NnNITTNOZ1JTc3JBV3p1UllwSUlCbVBsa2xWT2IiLCJtYWMiOiJlNTliOTVkOTdjNDQ5ZmU2OTExYTQzOGE2NmJlZWE1ODdiNzYxNzgyN2Q4NmQ1ZWZhNmEwNzRmYWI0OGFhNGE1IiwidGFnIjoiIn0=",
-        "decrypted": "f893670b687ad58b35ee73e40bc9943a6c855729|349rlBsYBmEIbPRdvVRH9IoP7wfvO8WTnVjWvfOY",
+        "set_cookie": "laravel-session=eyJpdiI6IkEzeWVzMlB2bHNLVjlpcXpQSmowL1E9PSIsInZhbHVlIjoiVHJNRjRMVTh5UWZsbGlGaUNEZndyN1ZnUzdxaXo2MFNrN0t3aDdIeTNJd09ZamZKbjJ3b1BRbGJ0bGlTY2ZseDRjdnFpbjVMMjhIa3lhVk1hZDBIWWd2LzR5QjF6Yis2RVEycDlKeWFMNnZtK0FPWVJjSDI5cGZDQjZWcW13MnEiLCJtYWMiOiI5OWUxODdhYWRmNjZmOTMwYWMzNThiYjY0ZmIwMmNiN2I5NTBjNzBmYWRlNzRlODlkN2VkZmNlMmE3MGQ4NGMzIiwidGFnIjoiIn0%3D; expires=Tue, 01 Dec 2026 21:45:02 GMT; Max-Age=7200; path=/; httponly; samesite=lax",
+        "value": "eyJpdiI6IkEzeWVzMlB2bHNLVjlpcXpQSmowL1E9PSIsInZhbHVlIjoiVHJNRjRMVTh5UWZsbGlGaUNEZndyN1ZnUzdxaXo2MFNrN0t3aDdIeTNJd09ZamZKbjJ3b1BRbGJ0bGlTY2ZseDRjdnFpbjVMMjhIa3lhVk1hZDBIWWd2LzR5QjF6Yis2RVEycDlKeWFMNnZtK0FPWVJjSDI5cGZDQjZWcW13MnEiLCJtYWMiOiI5OWUxODdhYWRmNjZmOTMwYWMzNThiYjY0ZmIwMmNiN2I5NTBjNzBmYWRlNzRlODlkN2VkZmNlMmE3MGQ4NGMzIiwidGFnIjoiIn0=",
+        "decrypted": "f893670b687ad58b35ee73e40bc9943a6c855729|raFbd9f50xWZc4ndeAwW9xg43kdG8ShL3P88KpcX",
         "prefix": "f893670b687ad58b35ee73e40bc9943a6c855729|",
-        "plaintext": "349rlBsYBmEIbPRdvVRH9IoP7wfvO8WTnVjWvfOY",
-        "expires_unix": 1796159295
+        "plaintext": "raFbd9f50xWZc4ndeAwW9xg43kdG8ShL3P88KpcX",
+        "expires_unix": 1796161502
     },
     "storage": {
-        "file_name": "349rlBsYBmEIbPRdvVRH9IoP7wfvO8WTnVjWvfOY",
-        "contents": "a:14:{s:6:\"_token\";s:40:\"GVkEbXapDQyhbvCnfv66gCMUziRrbUqRSrkfoS7T\";s:50:\"login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d\";i:1;s:17:\"password_hash_web\";s:64:\"f5ca519574e9b53eca18797e1d4ac83937d00141b665aa04186fdd520cae3ead\";s:6:\"_flash\";a:2:{s:3:\"old\";a:3:{i:0;s:6:\"errors\";i:1;s:10:\"_old_input\";i:2;s:6:\"status\";}s:3:\"new\";a:0:{}}s:4:\"cart\";a:3:{s:5:\"items\";a:2:{i:0;a:3:{s:3:\"sku\";s:12:\"TSHIRT-RED-M\";s:3:\"qty\";i:2;s:5:\"price\";d:19.99;}i:1;a:3:{s:3:\"sku\";s:8:\"MUG-CRAB\";s:3:\"qty\";i:1;s:5:\"price\";d:12.5;}}s:6:\"coupon\";N;s:8:\"currency\";s:3:\"PLN\";}s:6:\"visits\";i:42;s:13:\"discount_rate\";d:0.15;s:10:\"newsletter\";b:1;s:9:\"gift_wrap\";b:0;s:8:\"referrer\";N;s:6:\"errors\";O:31:\"Illuminate\\Support\\ViewErrorBag\":1:{s:7:\"\u0000*\u0000bags\";a:1:{s:7:\"default\";O:29:\"Illuminate\\Support\\MessageBag\":2:{s:11:\"\u0000*\u0000messages\";a:2:{s:5:\"email\";a:1:{i:0;s:28:\"The email field is required.\";}s:8:\"quantity\";a:2:{i:0;s:32:\"The quantity must be at least 1.\";i:1;s:32:\"The quantity must be an integer.\";}}s:9:\"\u0000*\u0000format\";s:8:\":message\";}}}s:10:\"_old_input\";a:2:{s:5:\"email\";s:0:\"\";s:8:\"quantity\";s:1:\"0\";}s:6:\"status\";s:28:\"Please fix the errors below.\";s:9:\"_previous\";a:2:{s:3:\"url\";s:21:\"http://localhost/cart\";s:5:\"route\";s:4:\"cart\";}}"
+        "file_name": "raFbd9f50xWZc4ndeAwW9xg43kdG8ShL3P88KpcX",
+        "contents": "a:14:{s:6:\"_token\";s:40:\"IMDoMjIHNzQIhwtscRyaL0EBesd8DcvHl7KN8Ent\";s:50:\"login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d\";i:1;s:17:\"password_hash_web\";s:64:\"61115e7c6bb80947895f5354da429956ffa17d5b38693517c56e920a50eef131\";s:6:\"_flash\";a:2:{s:3:\"old\";a:3:{i:0;s:6:\"errors\";i:1;s:10:\"_old_input\";i:2;s:6:\"status\";}s:3:\"new\";a:0:{}}s:4:\"cart\";a:3:{s:5:\"items\";a:2:{i:0;a:3:{s:3:\"sku\";s:12:\"TSHIRT-RED-M\";s:3:\"qty\";i:2;s:5:\"price\";d:19.99;}i:1;a:3:{s:3:\"sku\";s:8:\"MUG-CRAB\";s:3:\"qty\";i:1;s:5:\"price\";d:12.5;}}s:6:\"coupon\";N;s:8:\"currency\";s:3:\"PLN\";}s:6:\"visits\";i:42;s:13:\"discount_rate\";d:0.15;s:10:\"newsletter\";b:1;s:9:\"gift_wrap\";b:0;s:8:\"referrer\";N;s:6:\"errors\";O:31:\"Illuminate\\Support\\ViewErrorBag\":1:{s:7:\"\u0000*\u0000bags\";a:1:{s:7:\"default\";O:29:\"Illuminate\\Support\\MessageBag\":2:{s:11:\"\u0000*\u0000messages\";a:2:{s:5:\"email\";a:1:{i:0;s:28:\"The email field is required.\";}s:8:\"quantity\";a:2:{i:0;s:32:\"The quantity must be at least 1.\";i:1;s:32:\"The quantity must be an integer.\";}}s:9:\"\u0000*\u0000format\";s:8:\":message\";}}}s:10:\"_old_input\";a:2:{s:5:\"email\";s:0:\"\";s:8:\"quantity\";s:1:\"0\";}s:6:\"status\";s:28:\"Please fix the errors below.\";s:9:\"_previous\";a:2:{s:3:\"url\";s:21:\"http://localhost/cart\";s:5:\"route\";s:4:\"cart\";}}"
     },
-    "payload": "a:14:{s:6:\"_token\";s:40:\"GVkEbXapDQyhbvCnfv66gCMUziRrbUqRSrkfoS7T\";s:50:\"login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d\";i:1;s:17:\"password_hash_web\";s:64:\"f5ca519574e9b53eca18797e1d4ac83937d00141b665aa04186fdd520cae3ead\";s:6:\"_flash\";a:2:{s:3:\"old\";a:3:{i:0;s:6:\"errors\";i:1;s:10:\"_old_input\";i:2;s:6:\"status\";}s:3:\"new\";a:0:{}}s:4:\"cart\";a:3:{s:5:\"items\";a:2:{i:0;a:3:{s:3:\"sku\";s:12:\"TSHIRT-RED-M\";s:3:\"qty\";i:2;s:5:\"price\";d:19.99;}i:1;a:3:{s:3:\"sku\";s:8:\"MUG-CRAB\";s:3:\"qty\";i:1;s:5:\"price\";d:12.5;}}s:6:\"coupon\";N;s:8:\"currency\";s:3:\"PLN\";}s:6:\"visits\";i:42;s:13:\"discount_rate\";d:0.15;s:10:\"newsletter\";b:1;s:9:\"gift_wrap\";b:0;s:8:\"referrer\";N;s:6:\"errors\";O:31:\"Illuminate\\Support\\ViewErrorBag\":1:{s:7:\"\u0000*\u0000bags\";a:1:{s:7:\"default\";O:29:\"Illuminate\\Support\\MessageBag\":2:{s:11:\"\u0000*\u0000messages\";a:2:{s:5:\"email\";a:1:{i:0;s:28:\"The email field is required.\";}s:8:\"quantity\";a:2:{i:0;s:32:\"The quantity must be at least 1.\";i:1;s:32:\"The quantity must be an integer.\";}}s:9:\"\u0000*\u0000format\";s:8:\":message\";}}}s:10:\"_old_input\";a:2:{s:5:\"email\";s:0:\"\";s:8:\"quantity\";s:1:\"0\";}s:6:\"status\";s:28:\"Please fix the errors below.\";s:9:\"_previous\";a:2:{s:3:\"url\";s:21:\"http://localhost/cart\";s:5:\"route\";s:4:\"cart\";}}",
+    "payload": "a:14:{s:6:\"_token\";s:40:\"IMDoMjIHNzQIhwtscRyaL0EBesd8DcvHl7KN8Ent\";s:50:\"login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d\";i:1;s:17:\"password_hash_web\";s:64:\"61115e7c6bb80947895f5354da429956ffa17d5b38693517c56e920a50eef131\";s:6:\"_flash\";a:2:{s:3:\"old\";a:3:{i:0;s:6:\"errors\";i:1;s:10:\"_old_input\";i:2;s:6:\"status\";}s:3:\"new\";a:0:{}}s:4:\"cart\";a:3:{s:5:\"items\";a:2:{i:0;a:3:{s:3:\"sku\";s:12:\"TSHIRT-RED-M\";s:3:\"qty\";i:2;s:5:\"price\";d:19.99;}i:1;a:3:{s:3:\"sku\";s:8:\"MUG-CRAB\";s:3:\"qty\";i:1;s:5:\"price\";d:12.5;}}s:6:\"coupon\";N;s:8:\"currency\";s:3:\"PLN\";}s:6:\"visits\";i:42;s:13:\"discount_rate\";d:0.15;s:10:\"newsletter\";b:1;s:9:\"gift_wrap\";b:0;s:8:\"referrer\";N;s:6:\"errors\";O:31:\"Illuminate\\Support\\ViewErrorBag\":1:{s:7:\"\u0000*\u0000bags\";a:1:{s:7:\"default\";O:29:\"Illuminate\\Support\\MessageBag\":2:{s:11:\"\u0000*\u0000messages\";a:2:{s:5:\"email\";a:1:{i:0;s:28:\"The email field is required.\";}s:8:\"quantity\";a:2:{i:0;s:32:\"The quantity must be at least 1.\";i:1;s:32:\"The quantity must be an integer.\";}}s:9:\"\u0000*\u0000format\";s:8:\":message\";}}}s:10:\"_old_input\";a:2:{s:5:\"email\";s:0:\"\";s:8:\"quantity\";s:1:\"0\";}s:6:\"status\";s:28:\"Please fix the errors below.\";s:9:\"_previous\";a:2:{s:3:\"url\";s:21:\"http://localhost/cart\";s:5:\"route\";s:4:\"cart\";}}",
     "decrypted_payload": null,
     "attributes": {
-        "_token": "GVkEbXapDQyhbvCnfv66gCMUziRrbUqRSrkfoS7T",
+        "_token": "IMDoMjIHNzQIhwtscRyaL0EBesd8DcvHl7KN8Ent",
         "login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d": 1,
-        "password_hash_web": "f5ca519574e9b53eca18797e1d4ac83937d00141b665aa04186fdd520cae3ead",
+        "password_hash_web": "61115e7c6bb80947895f5354da429956ffa17d5b38693517c56e920a50eef131",
         "_flash": {
             "old": [
                 "errors",
