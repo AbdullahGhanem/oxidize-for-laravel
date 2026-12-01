@@ -3,6 +3,7 @@
 namespace Oxidize;
 
 use Illuminate\Support\ServiceProvider;
+use Oxidize\Console\FixturesCommand;
 
 class OxidizeServiceProvider extends ServiceProvider
 {
@@ -17,6 +18,8 @@ class OxidizeServiceProvider extends ServiceProvider
             $this->publishes([
                 __DIR__.'/../config/oxidize.php' => config_path('oxidize.php'),
             ], 'oxidize-config');
+
+            $this->commands([FixturesCommand::class]);
         }
     }
 }
