@@ -1,0 +1,13 @@
+.DS_Store
+
+# Rust
+/target
+
+# PHP package
+/vendor
+/composer.lock
+/.phpunit.cache
+/.phpunit.result.cache
+
+# Version-matched framework docs fetched by scripts/framework-docs.sh
+/.cache
