@@ -28,6 +28,7 @@ if (app()->environment('local', 'testing')) {
             ],
             'currency' => 'PLN',
         ]);
+        session()->put('visits', 3);
 
         return [
             'session_id' => session()->getId(),
@@ -35,6 +36,36 @@ if (app()->environment('local', 'testing')) {
             'cart' => session('cart'),
             'driver' => config('session.driver'),
             'cookie' => config('session.cookie'),
+            'csrf_token' => session()->token(),
         ];
+    });
+
+    // What PHP sees in the session now, after Rust may have written to it...
+    Route::get('/e2e/session', function () {
+        return [
+            'user_id' => Auth::id(),
+            'cart' => session('cart'),
+            'status' => session('status'),
+            'flash_new' => session('_flash.new'),
+            'visits' => session('visits'),
+            'intended' => session('url.intended'),
+        ];
+    });
+
+    Route::get('/e2e/logout', function () {
+        Auth::logout();
+        session()->invalidate();
+        session()->regenerateToken();
+
+        return ['logged_out' => true];
+    });
+
+    // Changes the password behind the session's back, as another device would...
+    Route::get('/e2e/password', function () {
+        User::where('email', 'e2e@example.com')->firstOrFail()
+            ->forceFill(['password' => Hash::make('a-new-password')])
+            ->save();
+
+        return ['password_changed' => true];
     });
 }

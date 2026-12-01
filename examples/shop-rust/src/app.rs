@@ -9,6 +9,7 @@ pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_providers(|providers| {
             providers.add(oxidize_laravel::OxidizeServiceProvider);
+            providers.add(oxidize_laravel::PhpAuthServiceProvider::<User>::new());
         })
         .with_migrations(laravel::db::migrations!("database/migrations"))
         .with_schema(laravel::db::schema!("database/schema"))
