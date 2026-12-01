@@ -12,6 +12,8 @@ pub fn configure() -> ApplicationBuilder {
         .with_envs([
             // Never refresh the database shared with shop-php...
             ("DATABASE_URL", "sqlite::memory:"),
+            // The PHP app's session driver; SESSION_DRIVER below is this app's own...
+            ("OXIDIZE_SESSION_DRIVER", "cookie"),
             ("APP_ENV", "testing"),
             ("APP_DEBUG", "true"),
             ("BCRYPT_ROUNDS", "4"),
