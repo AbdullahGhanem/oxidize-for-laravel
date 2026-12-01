@@ -93,6 +93,9 @@ Examples:
 - `php_serde`: `PhpValue`, `serialize`, `unserialize` / `unserialize_with_limits` (defaults: depth 128, 8 MiB), and `PhpValue::to_json` / `from_json`.
 - `session`: `PhpSessionConfig` (env with `OXIDIZE_` overrides; the table of variables is in the module docs, `src/session/mod.rs`), the `PhpSessionStore` trait with database, redis, file and cookie drivers, `PhpSessions` (the singleton) and the `PhpSession` extractor. Read-only.
 - `OxidizeServiceProvider` registers the `PhpSessionConfig` section, the `PhpSessions` singleton (resolved at boot so a bad config stops the app), the global `keep_php_cookies` middleware, and for the redis driver a Redis connection named `oxidize.php-sessions`.
+- `auth` (needs a database feature): `PhpAuth<U, P = model::Users<U>>`, a `RequestGuard` mirroring `SessionGuard::user()` (session key, then the remember-me cookie, then the `AuthenticateSession` password fingerprint), and `PhpAuthServiceProvider::<User>::new().guard(..)`, which registers it. Routes use `route.middleware(Authenticate::via::<PhpAuth<User>>())` and handlers take `Authenticated<User>`.
+- `csrf`: `PhpCsrf` middleware checking `_token`, `X-CSRF-TOKEN` or `X-XSRF-TOKEN` against the PHP session's `_token` in constant time (419 on mismatch). Routes using it need `.without_middleware::<PreventRequestForgery>()`.
+- Session writes (opt-in, `OXIDIZE_SESSION_WRITES=true`): `PhpSession::put`, `put_value`, `forget`, `flash`. The global `track_php_session` middleware saves after the response by reading the stored session again and replaying only Rust's changes; it never creates a session. The concurrency warning is in the `session` module docs.
 - Features: `redis` (default), and `database-sqlite`, `database-mysql` or `database-postgres` for the database driver. shop-rust enables `database-sqlite`.
 - Tests in `crates/oxidize-laravel/tests/` load `fixtures/` through `tests/common/mod.rs`.
 
@@ -124,6 +127,12 @@ shop-rust uses `examples/shop-php/database/database.sqlite` (`DATABASE_URL` in i
 - `Str::ascii()` (deunicode) transliterates Latin and Cyrillic like PHP's voku/portable-ascii for every example in `fixtures/cookies.json`, but not Greek ("Αθήνα" is "athina" in PHP, "athena" in Rust). `php_slug` refuses other scripts.
 - `laravel::Error` doesn't implement `std::error::Error`, so error enums wrap it in a variant of their own (`StoreError::Framework`).
 - The framework widens `INT4` and `INT2` columns to `i64` for every driver (`laravel-rust-database/src/db/neutral/row.rs`), so `last_activity` decodes as `i64` on PostgreSQL and MySQL too.
+- `Authenticate::via::<G>()` resolves `G` from the container (`services.resolve::<G>()`), and the container never builds an unregistered type. A generic guard therefore needs registering per user type: `PhpAuthServiceProvider::<User>`.
+- `model::Users<M>` has no public constructor. `PhpAuth` builds its provider with `UserProvider::__resolve(container)`, the `#[doc(hidden)]` method the framework itself uses for `auth.session::<P>()` (`laravel-rust-http/src/auth/mod.rs`, `provider`). A framework upgrade may move it; the compiler will say so.
+- Guests of `Authenticate` are redirected only to a handler marked `#[laravel::auth::page(login)]`, or get a 401. For `OXIDIZE_LOGIN_URL`, `PhpAuth` returns its own `PhpLoginRequired` error (401, "Unauthenticated.") and the provider renders it as a redirect for browsers with `errors().render(..)`. JSON clients get the same 401 as before.
+- `Request::parts()` is `pub(crate)`. Use `request.extension::<T>()` and `request.headers()`.
+- The Rust app's `PreventRequestForgery` checks the Rust session's token, so it rejects PHP tokens. Routes with `PhpCsrf` skip it with `without_middleware::<PreventRequestForgery>()`. Laravel 13's PHP `PreventRequestForgery` also accepts `Sec-Fetch-Site: same-origin` without a token; `PhpCsrf` deliberately doesn't.
+- `TestResponse::headers()` gives every `Set-Cookie`; `header()` only the first.
 - `[profile.*]` in a workspace member's `Cargo.toml` is ignored, so the dev profile from the development guide lives in the root `.cargo/config.toml`. shop-rust's generated `.cargo/config.toml`, `Cargo.lock`, `.github/` and `[profile]` section were removed in favor of the root ones.
 
 ## Status
@@ -152,4 +161,13 @@ shop-rust uses `examples/shop-php/database/database.sqlite` (`DATABASE_URL` in i
   - shop-rust has a `/php-session` route that shows the extractor.
   - `scripts/e2e.sh` passes for database (SQLite), redis, file and cookie.
   - Not done: writing sessions (read-only by design for now), MySQL and PostgreSQL drivers only compile and aren't tested against a server, array cookies, `SESSION_STORE` other than `redis`, and the `AuthenticateSession` password-hash check (Rust trusts `login_web_*` as it is).
-- Tests: Rust 48/48 in the workspace (46/46 for the crate with `database-sqlite`, 43/43 without default features), PHP package 5/5, shop-php 2/2, e2e 4/4 drivers. clippy and fmt are clean. CI has not run yet.
+- Tests: Rust 48/48 in the workspace (46/46 for the crate with `database-sqlite`, 43/43 without default features), PHP package 5/5, shop-php 2/2, e2e 4/4 drivers. clippy and fmt are clean.
+- CI's first run: e2e and PHP passed, Rust failed because shop-rust's tests had no `.env` and read the test environment's `SESSION_DRIVER=memory` as the PHP driver. Fixed by setting `OXIDIZE_SESSION_DRIVER` in `src/testing.rs`.
+- Auth on top of the PHP session done.
+  - `PhpAuth` with custom guards, the remember-me fallback (`Recaller::valid()`, `retrieveByToken`'s token check and the cookie's password fingerprint), and the `AuthenticateSession` check (`OXIDIZE_AUTHENTICATE_SESSION`, default on).
+  - Guests: the framework's 401, or with `OXIDIZE_LOGIN_URL` a redirect that keeps the intended page in `url.intended` when writes are on and the session exists, else as `?redirect=`. Only `GET` requests remember the page, like `Redirector::guest()`.
+  - `PhpCsrf`, and opt-in session writes for all four drivers (database `UPDATE` only, Redis `SET .. XX`, file only when it exists, cookie as a `Set-Cookie` sent outside the Rust `EncryptCookies`).
+  - shop-rust has an `/account` route behind `PhpAuth`.
+  - e2e for all four drivers: login in PHP then a protected Rust route (200, also with only the remember-me cookie), CSRF valid and invalid, PHP reading Rust's writes, a password change in PHP then rejection, logout in PHP then rejection, and PHP reading `url.intended` from Rust's guest redirect.
+  - Not done: the remember-me path doesn't log the user back into the PHP session (PHP's guard would write a new session; Rust stays read-only unless writes are on and even then doesn't), `Redirector::guest()`'s fallback to the previous URL for non-GET requests, and array cookies.
+- Tests: Rust 64/64 in the workspace (62/62 for the crate with `database-sqlite`, 44/44 without default features), PHP package 5/5, shop-php 2/2, e2e 4/4 drivers with every scenario. clippy (three feature sets), fmt and rustdoc with `-D warnings` are clean.
