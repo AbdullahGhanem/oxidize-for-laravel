@@ -96,7 +96,12 @@ Examples:
 - `auth` (needs a database feature): `PhpAuth<U, P = model::Users<U>>`, a `RequestGuard` mirroring `SessionGuard::user()` (session key, then the remember-me cookie, then the `AuthenticateSession` password fingerprint), and `PhpAuthServiceProvider::<User>::new().guard(..)`, which registers it. Routes use `route.middleware(Authenticate::via::<PhpAuth<User>>())` and handlers take `Authenticated<User>`.
 - `csrf`: `PhpCsrf` middleware checking `_token`, `X-CSRF-TOKEN` or `X-XSRF-TOKEN` against the PHP session's `_token` in constant time (419 on mismatch). Routes using it need `.without_middleware::<PreventRequestForgery>()`.
 - Session writes (opt-in, `OXIDIZE_SESSION_WRITES=true`): `PhpSession::put`, `put_value`, `forget`, `flash`. The global `track_php_session` middleware saves after the response by reading the stored session again and replaying only Rust's changes; it never creates a session. The concurrency warning is in the `session` module docs.
-- Features: `redis` (default), and `database-sqlite`, `database-mysql` or `database-postgres` for the database driver. shop-rust enables `database-sqlite`.
+- `queue`: the message bridge, with a neutral envelope `{"v":1,"id","name","payload","attempts","created_at"}`.
+  - Rust → PHP: `to_php(name, payload).on_queue(..).delay(..).tries(..).backoff(..).dispatch().await` writes a genuine PHP job for `Oxidize\Jobs\HandleRustMessage` (`queue/php.rs`) into the PHP `jobs` table or Redis queue (`OXIDIZE_PHP_QUEUE_CONNECTION`), byte for byte as PHP would. PHP's `queue:work` or Horizon runs it.
+  - PHP → Rust: `providers.add(from_php::<Job>("name"))` routes a message name to an ordinary Rust job. The provider adds an `oxidize` queue connection whose driver (`queue/driver.rs`) reads `oxidize_messages` or the `oxidize:messages:{queue}` Redis list (`OXIDIZE_RUST_QUEUE_DRIVER`) and hands the worker a Rust payload for that job, so `laravel queue:work oxidize` applies the job's own `tries`, `backoff` and failed-job handling. Unknown names and envelope versions fail as `oxidize.unhandled-php-message` with the reason.
+  - Why the two apps never share `jobs` or `failed_jobs`: see the `queue` module docs. The Rust app sets `DB_QUEUE_FAILED_TABLE=oxidize_failed_jobs`.
+- PHP package: `Oxidize\Oxidize` (facade `Oxidize`) with `handle(name, Handler::class)` and `toRust(name, payload, queue, delay)`, the `HandleRustMessage` job, `UnknownRustMessage`, and a migration for `oxidize_messages` and `oxidize_failed_jobs` (Laravel for Rust's failed-jobs columns). Handlers receive `array $payload`, `array $message` and `HandleRustMessage $job` by method injection.
+- Features: `redis` (default), and `database-sqlite`, `database-mysql` or `database-postgres` for the database driver. shop-rust enables `database-sqlite`. The `oxidize` queue connection needs at least one of them.
 - Tests in `crates/oxidize-laravel/tests/` load `fixtures/` through `tests/common/mod.rs`.
 
 ## Decision: encryption on RustCrypto, not a crypto crate
@@ -133,6 +138,10 @@ shop-rust uses `examples/shop-php/database/database.sqlite` (`DATABASE_URL` in i
 - `Request::parts()` is `pub(crate)`. Use `request.extension::<T>()` and `request.headers()`.
 - The Rust app's `PreventRequestForgery` checks the Rust session's token, so it rejects PHP tokens. Routes with `PhpCsrf` skip it with `without_middleware::<PreventRequestForgery>()`. Laravel 13's PHP `PreventRequestForgery` also accepts `Sec-Fetch-Site: same-origin` without a token; `PhpCsrf` deliberately doesn't.
 - `TestResponse::headers()` gives every `Set-Cookie`; `header()` only the first.
+- A queue `Driver` hands the worker payload strings in laravel-rust-queue's own format, whose `Payload` type isn't public. The `oxidize` driver writes version 1 by hand (`version`, `id`, `job`, `data`, `dispatched_at`), which `tests/queue.rs` proves by running the real worker on it. A framework upgrade that changes the format makes those tests fail.
+- In tests, the framework routes every dispatched job to `sync`, whatever connection it names, so the driver is tested with `app.command("queue:work oxidize --stop-when-empty")` on rows stored as PHP stores them.
+- `Config` exposes the built-in sections as public fields, so a provider's `config()` can add a queue connection with `config.queue.add_connection(..)`.
+- `#[job]` and `#[derive(Queueable)]` work in a library crate: the job registers itself in the application that links it.
 - `[profile.*]` in a workspace member's `Cargo.toml` is ignored, so the dev profile from the development guide lives in the root `.cargo/config.toml`. shop-rust's generated `.cargo/config.toml`, `Cargo.lock`, `.github/` and `[profile]` section were removed in favor of the root ones.
 
 ## Status
@@ -170,4 +179,11 @@ shop-rust uses `examples/shop-php/database/database.sqlite` (`DATABASE_URL` in i
   - shop-rust has an `/account` route behind `PhpAuth`.
   - e2e for all four drivers: login in PHP then a protected Rust route (200, also with only the remember-me cookie), CSRF valid and invalid, PHP reading Rust's writes, a password change in PHP then rejection, logout in PHP then rejection, and PHP reading `url.intended` from Rust's guest redirect.
   - Not done: the remember-me path doesn't log the user back into the PHP session (PHP's guard would write a new session; Rust stays read-only unless writes are on and even then doesn't), `Redirector::guest()`'s fallback to the previous URL for non-GET requests, and array cookies.
-- Tests: Rust 64/64 in the workspace (62/62 for the crate with `database-sqlite`, 44/44 without default features), PHP package 5/5, shop-php 2/2, e2e 4/4 drivers with every scenario. clippy (three feature sets), fmt and rustdoc with `-D warnings` are clean.
+- Tests: Rust 64/64 in the workspace (62/62 for the crate with `database-sqlite`, 44/44 without default features), PHP package 5/5, shop-php 2/2, e2e 4/4 drivers with every scenario. clippy (three feature sets), fmt and rustdoc with `-D warnings` are clean. CI passed for this state.
+- Queue bridge done.
+  - Rust → PHP over the database and Redis queues, with delay, tries and backoff, verified byte for byte against PHP-generated fixtures (`queue/rust-message-*.json`).
+  - PHP → Rust over `oxidize_messages` and Redis, with leases, releases, delayed messages and the routed job's retries and failed jobs.
+  - shop-php has a `SendOrderConfirmation` handler and the example tables; shop-rust has a `ReindexProducts` job routed from `search.reindex`.
+  - e2e over both transports: Rust dispatch → PHP worker writes a row; a message that fails once succeeds on retry; one that keeps failing lands in PHP's `failed_jobs`; an unknown name fails with a clear message. And PHP dispatch → Rust worker writes a row, with the same retry, failure (`oxidize_failed_jobs`) and unknown-name cases.
+  - Not done: batches, chains and job middleware across the bridge, Horizon-specific tags, `toRust` inside PHP database transactions waiting for commit, and replies or results flowing back.
+- Tests: Rust 72/72 in the workspace (70/70 for the crate with `database-sqlite`, 46/46 without default features or with only `redis`), PHP package 10/10, shop-php 2/2, e2e 4/4 session drivers plus 2/2 queue transports. clippy on four feature sets, fmt and rustdoc with `-D warnings` are clean.

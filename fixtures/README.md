@@ -136,6 +136,18 @@ Sources: `Illuminate/Queue/Queue.php` (`createPayload`, `createObjectPayload`), 
 - **redis**: the raw list entry. On top of the common payload it adds `id` and `attempts`.
 - `data.command` is the `serialize()`d job object. Its `connection` and `queue` properties are set by `onConnection()` and `onQueue()`.
 
+### queue/rust-message-database.json and queue/rust-message-redis.json
+
+`Oxidize\Jobs\HandleRustMessage`, the job that carries Rust's messages, queued by PHP's own `Bus::dispatch()` with a fixed envelope: plain, and with a queue, `$tries = 3`, `$backoff = [1, 5]` and a 30-second delay. Rust's `to_php()` must write the same bytes: `crates/oxidize-laravel/tests/queue.rs` compares the whole payload, with the random `uuid`, Redis `id` and `createdAt` copied from the fixture.
+
+Sources: `Illuminate/Queue/Queue.php` (`createPayload`, `createObjectPayload`, `getJobTries`, `getJobBackoff`), `Illuminate/Queue/SerializesModels.php` (`__serialize`), `Illuminate/Support/Traits/ReadsClassAttributes.php` (`getAttributeValue`), `Illuminate/Queue/DatabaseQueue.php`, `Illuminate/Queue/RedisQueue.php` and `Illuminate/Queue/LuaScripts.php`.
+
+- `serialize()` of the job lists the declared properties in order (`tries`, `backoff`, `message`, then the `Queueable` trait's `connection`, `queue`, `delay`) and leaves out those still at their declared default.
+- `maxTries` and `backoff` come from the properties when they differ from their defaults (`getAttributeValue`). `backoff` becomes a comma-separated string such as `"1,5"`.
+- The payload is `json_encode($value, JSON_UNESCAPED_UNICODE)`: `/` is written as `\/`, non-ASCII stays as it is. `delay` is the last key, `null` without a delay.
+- Redis payloads add `id` (32 random alphanumeric characters) and `attempts` before `delay`. Without a delay the job is pushed with `LuaScripts::push()` (the list and a `1` on `:notify`); with a delay it goes into the `:delayed` sorted set scored by its due time.
+- Database rows have `attempts` 0, `reserved_at` null, and `available_at` = `created_at` + delay.
+
 ## Not covered yet
 
 - Laravel 11 and 12 apps. Their skeleton config may differ, for example the session cookie name or a missing `serialization` key. Verify with fixtures from those versions before relying on the Laravel 13 defaults.
