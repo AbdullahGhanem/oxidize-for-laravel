@@ -24,6 +24,7 @@ shop="$root/examples/shop-php"
 compose="$root/examples/docker-compose.yml"
 drivers=("$@")
 [ ${#drivers[@]} -gt 0 ] || drivers=(database redis file cookie)
+transports=(database redis)
 
 redis_host=${E2E_REDIS_HOST:-127.0.0.1}
 redis_port=${E2E_REDIS_PORT:-6379}
@@ -71,8 +72,9 @@ php_env=(
 log "Migrating a fresh SQLite database for shop-php"
 (cd "$shop" && env "${php_env[@]}" php artisan migrate --force --no-interaction >/dev/null)
 
-log "Building the Rust test"
+log "Building the Rust test and shop-rust"
 (cd "$root" && cargo test -p oxidize-laravel --features database-sqlite --test e2e --no-run --quiet)
+(cd "$root" && cargo build --quiet -p shop-rust)
 
 # Runs crates/oxidize-laravel/tests/e2e.rs in a mode, with the PHP app's settings.
 rust() {
@@ -111,19 +113,29 @@ php_get() {
 # Asserts a PHP expression over the decoded JSON file in $json.
 php_assert() {
     local json=$1 expression=$2 message=$3
-    php -r '$json = json_decode(file_get_contents($argv[1]), true); exit(('"$expression"') ? 0 : 1);' "$json" \
+    # one($list, $text): exactly one entry contains $text, in whatever order the workers ran...
+    php -r 'function one(array $list, string $text): bool { return count(array_filter($list, fn ($entry) => str_contains($entry, $text))) === 1; }
+        $json = json_decode(file_get_contents($argv[1]), true); exit(('"$expression"') ? 0 : 1);' "$json" \
         || { echo "FAILED: $message: $(cat "$json")" >&2; exit 1; }
     echo "PHP: $message"
 }
 
-for driver in "${drivers[@]}"; do
-    log "$driver: starting shop-php"
-
-    # Like `artisan serve`: the built-in server runs from public/ with Laravel's router script...
-    (cd "$shop/public" && exec env "${php_env[@]}" "SESSION_DRIVER=$driver" php -S "127.0.0.1:$php_port" \
+# Starts shop-php with extra environment variables, like `artisan serve`: the built-in server
+# runs from public/ with Laravel's router script.
+start_php() {
+    (cd "$shop/public" && exec env "${php_env[@]}" "$@" php -S "127.0.0.1:$php_port" \
         ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php) >"$work/server.log" 2>&1 &
     server_pid=$!
     for _ in $(seq 1 50); do curl -s -o /dev/null "http://127.0.0.1:$php_port/up" && break; sleep 0.1; done
+}
+
+stop_php() {
+    kill "$server_pid"; wait "$server_pid" 2>/dev/null || true; server_pid=""
+}
+
+for driver in "${drivers[@]}"; do
+    log "$driver: starting shop-php"
+    start_php "SESSION_DRIVER=$driver"
 
     log "$driver: logged in on PHP, checking the Rust side"
     php_get /e2e/login "$work/$driver-login.json" -c "$work/$driver.cookies"
@@ -152,7 +164,60 @@ for driver in "${drivers[@]}"; do
     php_get /e2e/session "$work/$driver-after-logout.json" -H "Cookie: $(cat "$work/$driver-after-logout.cookie")"
     php_assert "$work/$driver-after-logout.json" '$json["user_id"] === null && $json["intended"] === "http://localhost/account"' "logged out, with url.intended from the Rust redirect"
 
-    kill "$server_pid"; wait "$server_pid" 2>/dev/null || true; server_pid=""
+    stop_php
+done
+
+# The queue bridge, over each transport: Rust queues jobs that PHP's own `queue:work` runs, and
+# PHP sends messages that the Rust app's `queue:work oxidize` runs, with retries and failures on
+# both sides.
+for transport in "${transports[@]}"; do
+    log "queue over $transport: Rust → PHP"
+    (cd "$shop" && env "${php_env[@]}" php artisan tinker --execute '
+        foreach (["order_confirmations", "failed_jobs", "jobs", "search_reindexes", "oxidize_failed_jobs", "oxidize_messages"] as $table) {
+            Illuminate\Support\Facades\DB::table($table)->delete();
+        }' >/dev/null)
+
+    (cd "$root" && env \
+        OXIDIZE_E2E_MODE=to-php \
+        OXIDIZE_PHP_QUEUE_CONNECTION="$transport" \
+        OXIDIZE_SESSION_DRIVER=cookie \
+        OXIDIZE_APP_KEY="$app_key" \
+        OXIDIZE_APP_NAME="$app_name" \
+        OXIDIZE_REDIS_HOST="$redis_host" \
+        OXIDIZE_REDIS_PORT="$redis_port" \
+        DATABASE_URL="sqlite://$database" \
+        cargo test -p oxidize-laravel --features database-sqlite --test e2e --quiet -- --ignored --nocapture)
+    (cd "$shop" && env "${php_env[@]}" "QUEUE_CONNECTION=$transport" LOG_CHANNEL=null php artisan queue:work --stop-when-empty --sleep=0 --tries=1 2>/dev/null)
+
+    log "queue over $transport: PHP → Rust"
+    (cd "$shop" && env "${php_env[@]}" "OXIDIZE_RUST_QUEUE_DRIVER=$transport" php artisan tinker --execute '
+        Oxidize\Facades\Oxidize::toRust("search.reindex", ["category" => "mugs"]);
+        Oxidize\Facades\Oxidize::toRust("search.reindex", ["category" => "flaky", "fail_times" => 1]);
+        Oxidize\Facades\Oxidize::toRust("search.reindex", ["category" => "down", "fail_times" => 9]);
+        Oxidize\Facades\Oxidize::toRust("search.unknown", []);' >/dev/null)
+    (cd "$root" && env \
+        APP_KEY="$app_key" \
+        OXIDIZE_APP_KEY="$app_key" \
+        OXIDIZE_APP_NAME="$app_name" \
+        OXIDIZE_SESSION_DRIVER=cookie \
+        OXIDIZE_RUST_QUEUE_DRIVER="$transport" \
+        OXIDIZE_REDIS_HOST="$redis_host" \
+        OXIDIZE_REDIS_PORT="$redis_port" \
+        DB_QUEUE_FAILED_TABLE=oxidize_failed_jobs \
+        DATABASE_URL="sqlite://$database" \
+        cargo run --quiet -p shop-rust -- queue:work oxidize --stop-when-empty --sleep=0)
+
+    start_php
+    php_get /e2e/queue-state "$work/queue-$transport.json"
+    stop_php
+    state="$work/queue-$transport.json"
+    php_assert "$state" '$json["confirmations"] === [["order_id" => 1, "attempt" => 1], ["order_id" => 2, "attempt" => 2]]' "PHP ran Rust's messages, retrying one into success"
+    php_assert "$state" 'count($json["failed"]) === 2 && one($json["failed"], "The mail server is down (attempt 2)")' "a message that kept failing landed in PHP's failed_jobs after its tries"
+    php_assert "$state" 'one($json["failed"], "No handler is registered for the Rust message [orders.unknown]")' "an unknown message failed with a clear message"
+    php_assert "$state" '$json["reindexes"] === [["category" => "mugs", "attempt" => 1], ["category" => "flaky", "attempt" => 2]]' "Rust ran PHP's messages, retrying one into success"
+    php_assert "$state" 'count($json["rust_failed"]) === 2 && one($json["rust_failed"], "the search index is down (attempt 3)")' "a message that kept failing landed in oxidize_failed_jobs after tries = 3"
+    php_assert "$state" 'one($json["rust_failed"], "no Rust job is routed for the PHP message `search.unknown`")' "an unknown message failed with a clear error"
+    php_assert "$state" '$json["messages_left"] === 0' "no messages left behind"
 done
 
 log "All drivers passed: ${drivers[*]}"

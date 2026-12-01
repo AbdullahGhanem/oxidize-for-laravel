@@ -134,6 +134,11 @@ fn required(name: &str) -> String {
 #[laravel::test(app = app)]
 #[ignore = "needs the PHP app; run scripts/e2e.sh"]
 async fn follows_the_php_app(app: Application) {
+    let mode = required("OXIDIZE_E2E_MODE");
+    if mode == "to-php" {
+        return to_php().await;
+    }
+
     let cookies =
         jar_cookies(&std::fs::read_to_string(required("OXIDIZE_E2E_COOKIE_JAR")).unwrap());
     let expected: Value =
@@ -141,11 +146,47 @@ async fn follows_the_php_app(app: Application) {
             .unwrap();
     let driver = required("OXIDIZE_SESSION_DRIVER");
 
-    match required("OXIDIZE_E2E_MODE").as_str() {
+    match mode.as_str() {
         "signed-in" => signed_in(&app, &driver, &cookies, &expected).await,
         "signed-out" => signed_out(&app, &driver, &cookies).await,
         mode => panic!("unknown OXIDIZE_E2E_MODE {mode}"),
     }
+}
+
+/// Queues messages for the PHP app's worker: one that succeeds, one that succeeds on its second
+/// attempt, one that fails for good, and one no PHP handler knows.
+async fn to_php() {
+    let connection = required("OXIDIZE_PHP_QUEUE_CONNECTION");
+
+    oxidize_laravel::to_php(
+        "orders.confirmation",
+        json!({ "order_id": 1, "email": "ada@example.com" }),
+    )
+    .dispatch()
+    .await
+    .unwrap();
+    oxidize_laravel::to_php(
+        "orders.confirmation",
+        json!({ "order_id": 2, "email": "ada@example.com", "fail_times": 1 }),
+    )
+    .tries(2)
+    .dispatch()
+    .await
+    .unwrap();
+    oxidize_laravel::to_php(
+        "orders.confirmation",
+        json!({ "order_id": 3, "email": "ada@example.com", "fail_times": 9 }),
+    )
+    .tries(2)
+    .dispatch()
+    .await
+    .unwrap();
+    oxidize_laravel::to_php("orders.unknown", json!({}))
+        .dispatch()
+        .await
+        .unwrap();
+
+    println!("{connection}: Rust queued 4 messages for the PHP worker");
 }
 
 async fn signed_in(
