@@ -1,0 +1,107 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+    CARGO_TERM_COLOR: always
+    CARGO_INCREMENTAL: 0
+    # Override .cargo/config.toml's shared local build-dir so rust-cache can cache it...
+    CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
+
+jobs:
+    rust:
+        name: Rust
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: dtolnay/rust-toolchain@stable
+              with:
+                  components: rustfmt, clippy
+
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  cache-on-failure: true
+
+            - uses: taiki-e/install-action@v2
+              with:
+                  tool: cargo-nextest
+
+            - name: Check formatting
+              run: cargo fmt --all --check
+
+            - name: Lint the workspace
+              run: cargo clippy --workspace --all-targets -- -D warnings
+
+            - name: Lint the crate without default features and with every database driver
+              run: |
+                  cargo clippy -p oxidize-laravel --all-targets --no-default-features -- -D warnings
+                  cargo clippy -p oxidize-laravel --all-targets --features database-sqlite,database-mysql,database-postgres -- -D warnings
+
+            - name: Test the workspace
+              run: cargo nextest run --workspace
+
+            - name: Test the crate on its own features
+              run: cargo nextest run -p oxidize-laravel --no-default-features
+
+            - name: Doctests
+              run: cargo test --doc --workspace
+
+    php:
+        name: PHP package
+        runs-on: ubuntu-latest
+        services:
+            redis:
+                image: redis:7-alpine
+                ports:
+                    - 6379:6379
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.4'
+                  extensions: redis, pdo_sqlite
+                  coverage: none
+
+            - name: Install dependencies
+              run: composer install --no-interaction --no-progress
+
+            - name: Test
+              run: composer test
+
+    e2e:
+        name: End-to-end sessions
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.4'
+                  extensions: redis, pdo_sqlite
+                  coverage: none
+
+            - uses: dtolnay/rust-toolchain@stable
+
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  cache-on-failure: true
+
+            - name: Install shop-php
+              working-directory: examples/shop-php
+              run: composer install --no-interaction --no-progress
+
+            # No Redis is running, so the script starts examples/docker-compose.yml's...
+            - name: Run scripts/e2e.sh
+              run: scripts/e2e.sh
