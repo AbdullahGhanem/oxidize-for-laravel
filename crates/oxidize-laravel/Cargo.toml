@@ -10,5 +10,24 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 
+# The RustCrypto crates and versions match what laravel-rust-core already compiles,
+# so they add nothing new to an application's build.
 [dependencies]
 laravel-rust.workspace = true
+aes = "0.9"
+aes-gcm = "0.11"
+base64 = "0.23"
+cbc = { version = "0.2", features = ["alloc"] }
+getrandom = "0.4"
+hex = "0.4"
+hmac = "0.13"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha1 = "0.11"
+sha2 = "0.11"
+subtle = "2.6"
+thiserror = "2"
+zeroize = { version = "1.9", default-features = false, features = ["alloc"] }
+
+[dev-dependencies]
+proptest = "1.12.0"
