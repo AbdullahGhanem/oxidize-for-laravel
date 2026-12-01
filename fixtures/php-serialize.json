@@ -3,8 +3,8 @@
         "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
         "laravel_version": "13.45.0",
         "php_version": "8.4.28",
-        "generated_at": "2026-12-01T18:54:20+00:00",
-        "generated_at_unix": 1796151260,
+        "generated_at": "2026-12-01T19:08:15+00:00",
+        "generated_at_unix": 1796152095,
         "app_name": "Laravel",
         "keys": {
             "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",

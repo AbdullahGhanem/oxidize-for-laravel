@@ -3,8 +3,8 @@
         "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
         "laravel_version": "13.45.0",
         "php_version": "8.4.28",
-        "generated_at": "2026-12-01T18:54:20+00:00",
-        "generated_at_unix": 1796151260,
+        "generated_at": "2026-12-01T19:08:15+00:00",
+        "generated_at_unix": 1796152095,
         "app_name": "Laravel",
         "keys": {
             "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
@@ -44,9 +44,9 @@
             "database": 0,
             "connection_prefix": "laravel-database-",
             "cache_prefix": "laravel-cache-",
-            "key": "laravel-database-laravel-cache-tQZO4W7Pe7W0vfoaQvZPIHjDcjgjFxTsxLMqtPP2",
+            "key": "laravel-database-laravel-cache-BadhIZ014eqTxZSKmT3zBxh7uSEwRJ5xyoxSIjiN",
             "keys_found": [
-                "laravel-database-laravel-cache-tQZO4W7Pe7W0vfoaQvZPIHjDcjgjFxTsxLMqtPP2"
+                "laravel-database-laravel-cache-BadhIZ014eqTxZSKmT3zBxh7uSEwRJ5xyoxSIjiN"
             ]
         },
         "json": {
@@ -55,9 +55,9 @@
             "database": 0,
             "connection_prefix": "laravel-database-",
             "cache_prefix": "laravel-cache-",
-            "key": "laravel-database-laravel-cache-87z5rEZaJ0ynlhPn7hotHaiIw3X3PkLiecKhkFnV",
+            "key": "laravel-database-laravel-cache-2a8xEDhQeMdpgDtCb4naEcmnccno9q9Htr6Sats5",
             "keys_found": [
-                "laravel-database-laravel-cache-87z5rEZaJ0ynlhPn7hotHaiIw3X3PkLiecKhkFnV"
+                "laravel-database-laravel-cache-2a8xEDhQeMdpgDtCb4naEcmnccno9q9Htr6Sats5"
             ]
         }
     },

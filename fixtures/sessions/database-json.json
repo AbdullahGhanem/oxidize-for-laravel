@@ -3,8 +3,8 @@
         "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
         "laravel_version": "13.45.0",
         "php_version": "8.4.28",
-        "generated_at": "2026-12-01T18:54:20+00:00",
-        "generated_at_unix": 1796151260,
+        "generated_at": "2026-12-01T19:08:15+00:00",
+        "generated_at_unix": 1796152095,
         "app_name": "Laravel",
         "keys": {
             "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
@@ -29,32 +29,34 @@
     ],
     "driver": "database",
     "serialization": "json",
-    "session_id": "lCD7n0R5R0lAP44U4YoItqhcjZwLwU70JkfJBeLv",
+    "encrypted": false,
+    "session_id": "Uh0zAZXbZwtBxzj4wBTAc62kqJB0wbxgSx9kukYr",
     "session_cookie": {
         "name": "laravel-session",
-        "set_cookie": "laravel-session=eyJpdiI6Im1mN2trdzhad0VQUGRraWltK2xvZFE9PSIsInZhbHVlIjoicFRmbEx1YjgyNDlzS1MvSnhZVlVhVVlzb1ljYW5CSWlxU1lzZ2oyci9zSW56UDltZG90c21kVlY4OXBvZGdmZjluc2xxNFVIQ1VaZGlxU3kzTkdxa2lvR1Q2VU9hbWlIV2lFRW9IUmdXSjFxc2dQYWg1aUxURWd1aS8wV0hQTFYiLCJtYWMiOiIxMDc4ZTAwY2JiMjZkM2M0YWZhZDFiYWIwMjdjYmMzZmZiNWIzNDI1OWNhNDQwODQ3MDNjN2FlOWE1OTViNmVlIiwidGFnIjoiIn0%3D; expires=Tue, 01 Dec 2026 20:54:20 GMT; Max-Age=7200; path=/; httponly; samesite=lax",
-        "value": "eyJpdiI6Im1mN2trdzhad0VQUGRraWltK2xvZFE9PSIsInZhbHVlIjoicFRmbEx1YjgyNDlzS1MvSnhZVlVhVVlzb1ljYW5CSWlxU1lzZ2oyci9zSW56UDltZG90c21kVlY4OXBvZGdmZjluc2xxNFVIQ1VaZGlxU3kzTkdxa2lvR1Q2VU9hbWlIV2lFRW9IUmdXSjFxc2dQYWg1aUxURWd1aS8wV0hQTFYiLCJtYWMiOiIxMDc4ZTAwY2JiMjZkM2M0YWZhZDFiYWIwMjdjYmMzZmZiNWIzNDI1OWNhNDQwODQ3MDNjN2FlOWE1OTViNmVlIiwidGFnIjoiIn0=",
-        "decrypted": "f893670b687ad58b35ee73e40bc9943a6c855729|lCD7n0R5R0lAP44U4YoItqhcjZwLwU70JkfJBeLv",
+        "set_cookie": "laravel-session=eyJpdiI6IjJQeTR0T1NkUDdqNnF2MjJlSVpodlE9PSIsInZhbHVlIjoia3B2M3hzQ3lRMiswQlFwK21BSllwa1B2OXNockJIWGc5Y3VxVzNoY2RFaHJDenpCSHZRUDRIcm8rQk4ybGxTZGh1MUVkSVE1eHNsbW9lcHJUQ2R4RlBMRUxFdDREbHJEb1lPT3R5eU9CUkIvbXh6dktMSnk4K0tRMVE1WHVKQW4iLCJtYWMiOiI4NjU4M2Y1NjlkN2UwMzUzNDA0ZWRmMTZmNjBkM2ZjOTliMzM2Y2IwMmIwYWYxYThlMGUyZDlkZGM2ZDNkN2JmIiwidGFnIjoiIn0%3D; expires=Tue, 01 Dec 2026 21:08:15 GMT; Max-Age=7200; path=/; httponly; samesite=lax",
+        "value": "eyJpdiI6IjJQeTR0T1NkUDdqNnF2MjJlSVpodlE9PSIsInZhbHVlIjoia3B2M3hzQ3lRMiswQlFwK21BSllwa1B2OXNockJIWGc5Y3VxVzNoY2RFaHJDenpCSHZRUDRIcm8rQk4ybGxTZGh1MUVkSVE1eHNsbW9lcHJUQ2R4RlBMRUxFdDREbHJEb1lPT3R5eU9CUkIvbXh6dktMSnk4K0tRMVE1WHVKQW4iLCJtYWMiOiI4NjU4M2Y1NjlkN2UwMzUzNDA0ZWRmMTZmNjBkM2ZjOTliMzM2Y2IwMmIwYWYxYThlMGUyZDlkZGM2ZDNkN2JmIiwidGFnIjoiIn0=",
+        "decrypted": "f893670b687ad58b35ee73e40bc9943a6c855729|Uh0zAZXbZwtBxzj4wBTAc62kqJB0wbxgSx9kukYr",
         "prefix": "f893670b687ad58b35ee73e40bc9943a6c855729|",
-        "plaintext": "lCD7n0R5R0lAP44U4YoItqhcjZwLwU70JkfJBeLv",
-        "expires_unix": 1796158460
+        "plaintext": "Uh0zAZXbZwtBxzj4wBTAc62kqJB0wbxgSx9kukYr",
+        "expires_unix": 1796159295
     },
     "storage": {
         "table": "sessions",
         "row": {
-            "id": "lCD7n0R5R0lAP44U4YoItqhcjZwLwU70JkfJBeLv",
+            "id": "Uh0zAZXbZwtBxzj4wBTAc62kqJB0wbxgSx9kukYr",
             "user_id": 1,
             "ip_address": "127.0.0.1",
             "user_agent": "oxidize-fixtures",
-            "payload": "eyJfdG9rZW4iOiJDWkI0R09MWVZwUVJEa0VOcWVjQ2JOeXdsMzZJNnpkcE10a2RVM1FFIiwibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiOjEsInBhc3N3b3JkX2hhc2hfd2ViIjoiNDRhODRlNTllODM5ZDlkZGRjYjcwOTUwNzllYmUzOGUwMDg2ZjgxZjNiYTRkNzkxMmE0ZGNlYTM5ZTg0N2U2OSIsIl9mbGFzaCI6eyJvbGQiOlsiZXJyb3JzIiwiX29sZF9pbnB1dCIsInN0YXR1cyJdLCJuZXciOltdfSwiY2FydCI6eyJpdGVtcyI6W3sic2t1IjoiVFNISVJULVJFRC1NIiwicXR5IjoyLCJwcmljZSI6MTkuOTl9LHsic2t1IjoiTVVHLUNSQUIiLCJxdHkiOjEsInByaWNlIjoxMi41fV0sImNvdXBvbiI6bnVsbCwiY3VycmVuY3kiOiJQTE4ifSwidmlzaXRzIjo0MiwiZGlzY291bnRfcmF0ZSI6MC4xNSwibmV3c2xldHRlciI6dHJ1ZSwiZ2lmdF93cmFwIjpmYWxzZSwicmVmZXJyZXIiOm51bGwsImVycm9ycyI6eyJkZWZhdWx0Ijp7ImZvcm1hdCI6IjptZXNzYWdlIiwibWVzc2FnZXMiOnsiZW1haWwiOlsiVGhlIGVtYWlsIGZpZWxkIGlzIHJlcXVpcmVkLiJdLCJxdWFudGl0eSI6WyJUaGUgcXVhbnRpdHkgbXVzdCBiZSBhdCBsZWFzdCAxLiIsIlRoZSBxdWFudGl0eSBtdXN0IGJlIGFuIGludGVnZXIuIl19fX0sIl9vbGRfaW5wdXQiOnsiZW1haWwiOiIiLCJxdWFudGl0eSI6IjAifSwic3RhdHVzIjoiUGxlYXNlIGZpeCB0aGUgZXJyb3JzIGJlbG93LiIsIl9wcmV2aW91cyI6eyJ1cmwiOiJodHRwOlwvXC9sb2NhbGhvc3RcL2NhcnQiLCJyb3V0ZSI6ImNhcnQifX0=",
-            "last_activity": 1796151260
+            "payload": "eyJfdG9rZW4iOiJuUTg0Z0JGOXlBZ3h1TmlBWTE1SHIzRVFIZ0RHdkVzV2c0Y1Y0UkNLIiwibG9naW5fd2ViXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiOjEsInBhc3N3b3JkX2hhc2hfd2ViIjoiZjVjYTUxOTU3NGU5YjUzZWNhMTg3OTdlMWQ0YWM4MzkzN2QwMDE0MWI2NjVhYTA0MTg2ZmRkNTIwY2FlM2VhZCIsIl9mbGFzaCI6eyJvbGQiOlsiZXJyb3JzIiwiX29sZF9pbnB1dCIsInN0YXR1cyJdLCJuZXciOltdfSwiY2FydCI6eyJpdGVtcyI6W3sic2t1IjoiVFNISVJULVJFRC1NIiwicXR5IjoyLCJwcmljZSI6MTkuOTl9LHsic2t1IjoiTVVHLUNSQUIiLCJxdHkiOjEsInByaWNlIjoxMi41fV0sImNvdXBvbiI6bnVsbCwiY3VycmVuY3kiOiJQTE4ifSwidmlzaXRzIjo0MiwiZGlzY291bnRfcmF0ZSI6MC4xNSwibmV3c2xldHRlciI6dHJ1ZSwiZ2lmdF93cmFwIjpmYWxzZSwicmVmZXJyZXIiOm51bGwsImVycm9ycyI6eyJkZWZhdWx0Ijp7ImZvcm1hdCI6IjptZXNzYWdlIiwibWVzc2FnZXMiOnsiZW1haWwiOlsiVGhlIGVtYWlsIGZpZWxkIGlzIHJlcXVpcmVkLiJdLCJxdWFudGl0eSI6WyJUaGUgcXVhbnRpdHkgbXVzdCBiZSBhdCBsZWFzdCAxLiIsIlRoZSBxdWFudGl0eSBtdXN0IGJlIGFuIGludGVnZXIuIl19fX0sIl9vbGRfaW5wdXQiOnsiZW1haWwiOiIiLCJxdWFudGl0eSI6IjAifSwic3RhdHVzIjoiUGxlYXNlIGZpeCB0aGUgZXJyb3JzIGJlbG93LiIsIl9wcmV2aW91cyI6eyJ1cmwiOiJodHRwOlwvXC9sb2NhbGhvc3RcL2NhcnQiLCJyb3V0ZSI6ImNhcnQifX0=",
+            "last_activity": 1796152095
         }
     },
-    "payload": "{\"_token\":\"CZB4GOLYVpQRDkENqecCbNywl36I6zdpMtkdU3QE\",\"login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d\":1,\"password_hash_web\":\"44a84e59e839d9dddcb7095079ebe38e0086f81f3ba4d7912a4dcea39e847e69\",\"_flash\":{\"old\":[\"errors\",\"_old_input\",\"status\"],\"new\":[]},\"cart\":{\"items\":[{\"sku\":\"TSHIRT-RED-M\",\"qty\":2,\"price\":19.99},{\"sku\":\"MUG-CRAB\",\"qty\":1,\"price\":12.5}],\"coupon\":null,\"currency\":\"PLN\"},\"visits\":42,\"discount_rate\":0.15,\"newsletter\":true,\"gift_wrap\":false,\"referrer\":null,\"errors\":{\"default\":{\"format\":\":message\",\"messages\":{\"email\":[\"The email field is required.\"],\"quantity\":[\"The quantity must be at least 1.\",\"The quantity must be an integer.\"]}}},\"_old_input\":{\"email\":\"\",\"quantity\":\"0\"},\"status\":\"Please fix the errors below.\",\"_previous\":{\"url\":\"http:\\/\\/localhost\\/cart\",\"route\":\"cart\"}}",
+    "payload": "{\"_token\":\"nQ84gBF9yAgxuNiAY15Hr3EQHgDGvEsWg4cV4RCK\",\"login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d\":1,\"password_hash_web\":\"f5ca519574e9b53eca18797e1d4ac83937d00141b665aa04186fdd520cae3ead\",\"_flash\":{\"old\":[\"errors\",\"_old_input\",\"status\"],\"new\":[]},\"cart\":{\"items\":[{\"sku\":\"TSHIRT-RED-M\",\"qty\":2,\"price\":19.99},{\"sku\":\"MUG-CRAB\",\"qty\":1,\"price\":12.5}],\"coupon\":null,\"currency\":\"PLN\"},\"visits\":42,\"discount_rate\":0.15,\"newsletter\":true,\"gift_wrap\":false,\"referrer\":null,\"errors\":{\"default\":{\"format\":\":message\",\"messages\":{\"email\":[\"The email field is required.\"],\"quantity\":[\"The quantity must be at least 1.\",\"The quantity must be an integer.\"]}}},\"_old_input\":{\"email\":\"\",\"quantity\":\"0\"},\"status\":\"Please fix the errors below.\",\"_previous\":{\"url\":\"http:\\/\\/localhost\\/cart\",\"route\":\"cart\"}}",
+    "decrypted_payload": null,
     "attributes": {
-        "_token": "CZB4GOLYVpQRDkENqecCbNywl36I6zdpMtkdU3QE",
+        "_token": "nQ84gBF9yAgxuNiAY15Hr3EQHgDGvEsWg4cV4RCK",
         "login_web_59ba36addc2b2f9401580f014c7f58ea4e30989d": 1,
-        "password_hash_web": "44a84e59e839d9dddcb7095079ebe38e0086f81f3ba4d7912a4dcea39e847e69",
+        "password_hash_web": "f5ca519574e9b53eca18797e1d4ac83937d00141b665aa04186fdd520cae3ead",
         "_flash": {
             "old": [
                 "errors",

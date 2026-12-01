@@ -3,8 +3,8 @@
         "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
         "laravel_version": "13.45.0",
         "php_version": "8.4.28",
-        "generated_at": "2026-12-01T18:54:20+00:00",
-        "generated_at_unix": 1796151260,
+        "generated_at": "2026-12-01T19:08:15+00:00",
+        "generated_at_unix": 1796152095,
         "app_name": "Laravel",
         "keys": {
             "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
@@ -56,6 +56,111 @@
                 "app_name": "Shop.PL 2",
                 "slug": "shoppl-2",
                 "session_cookie": "shoppl-2-session"
+            },
+            {
+                "app_name": "Café & Bar",
+                "slug": "cafe-bar",
+                "session_cookie": "cafe-bar-session"
+            },
+            {
+                "app_name": "Straße",
+                "slug": "strasse",
+                "session_cookie": "strasse-session"
+            },
+            {
+                "app_name": "Ærøskøbing",
+                "slug": "aeroskobing",
+                "session_cookie": "aeroskobing-session"
+            },
+            {
+                "app_name": "shop@home",
+                "slug": "shop-at-home",
+                "session_cookie": "shop-at-home-session"
+            },
+            {
+                "app_name": "Größe-Ünïcödé",
+                "slug": "grosse-unicode",
+                "session_cookie": "grosse-unicode-session"
+            },
+            {
+                "app_name": "Łódź Ślęża",
+                "slug": "lodz-sleza",
+                "session_cookie": "lodz-sleza-session"
+            },
+            {
+                "app_name": "naïve façade",
+                "slug": "naive-facade",
+                "session_cookie": "naive-facade-session"
+            },
+            {
+                "app_name": "ÅÄÖ åäö",
+                "slug": "aao-aao",
+                "session_cookie": "aao-aao-session"
+            },
+            {
+                "app_name": "İstanbul",
+                "slug": "istanbul",
+                "session_cookie": "istanbul-session"
+            },
+            {
+                "app_name": "Đà Nẵng",
+                "slug": "da-nang",
+                "session_cookie": "da-nang-session"
+            },
+            {
+                "app_name": "Crème Brûlée",
+                "slug": "creme-brulee",
+                "session_cookie": "creme-brulee-session"
+            },
+            {
+                "app_name": "Москва",
+                "slug": "moskva",
+                "session_cookie": "moskva-session"
+            },
+            {
+                "app_name": "Київ",
+                "slug": "kiyiv",
+                "session_cookie": "kiyiv-session"
+            },
+            {
+                "app_name": "Αθήνα",
+                "slug": "athina",
+                "session_cookie": "athina-session"
+            },
+            {
+                "app_name": "Ελληνικά",
+                "slug": "ellinika",
+                "session_cookie": "ellinika-session"
+            },
+            {
+                "app_name": "  --A__b--  ",
+                "slug": "a-b",
+                "session_cookie": "a-b-session"
+            },
+            {
+                "app_name": "dollar $ sign",
+                "slug": "dollar-sign",
+                "session_cookie": "dollar-sign-session"
+            },
+            {
+                "app_name": "C++ & C#",
+                "slug": "c-c",
+                "session_cookie": "c-c-session"
+            },
+            {
+                "app_name": "über_cool",
+                "slug": "uber-cool",
+                "session_cookie": "uber-cool-session"
+            },
+            {
+                "app_name": "Tab\tNew\nLine",
+                "slug": "tab-new-line",
+                "session_cookie": "tab-new-line-session"
+            },
+            {
+                "app_name": "日本語 App",
+                "slug": "app",
+                "session_cookie": "app-session"
             }
         ]
     },
@@ -63,30 +168,30 @@
         "AES-256-CBC": {
             "session_cookie": {
                 "name": "laravel-session",
-                "set_cookie": "laravel-session=eyJpdiI6Ikt0cTZydkNacVJRMVU1UUpaWlh5SXc9PSIsInZhbHVlIjoiWHhNOXVCMEJ1ZTk5K1RKalFLOCtmVDB0Q1loTU90MWdLdE42S2Z3S2FSMlpYdE1vRTZDd1NndVJWSXJOMU1wYjdRTWpHR3hTMHdTSjhiVWt3M2RNbEZuQmtleHE1bHNJMmUvaDJVWDVCZVZ3Q2ZSVjVsR3lRYzlhVEwzOGEwTSsiLCJtYWMiOiIzMGJiZjhkNjdmN2VhNjE3Yzc5ZmEyYTg5NmIzNTEyNTUxNTVlNmRjMzcwMGYzNWU1ZGVhNzU5MzlmYzM4ZTMxIiwidGFnIjoiIn0%3D; expires=Tue, 01 Dec 2026 20:54:20 GMT; Max-Age=7200; path=/; httponly; samesite=lax",
-                "value": "eyJpdiI6Ikt0cTZydkNacVJRMVU1UUpaWlh5SXc9PSIsInZhbHVlIjoiWHhNOXVCMEJ1ZTk5K1RKalFLOCtmVDB0Q1loTU90MWdLdE42S2Z3S2FSMlpYdE1vRTZDd1NndVJWSXJOMU1wYjdRTWpHR3hTMHdTSjhiVWt3M2RNbEZuQmtleHE1bHNJMmUvaDJVWDVCZVZ3Q2ZSVjVsR3lRYzlhVEwzOGEwTSsiLCJtYWMiOiIzMGJiZjhkNjdmN2VhNjE3Yzc5ZmEyYTg5NmIzNTEyNTUxNTVlNmRjMzcwMGYzNWU1ZGVhNzU5MzlmYzM4ZTMxIiwidGFnIjoiIn0=",
-                "decrypted": "f893670b687ad58b35ee73e40bc9943a6c855729|xMeW1NFpX2PZkREIRxaZSt8ERfOhVsfFUfytTeG2",
+                "set_cookie": "laravel-session=eyJpdiI6IlgxWFdNdFlGV1V6VE9CNWdLZSt2Z3c9PSIsInZhbHVlIjoiL242dVp5cnhGQjBCVGNkRTkyekdGRGZwT1RycEVzN3pscU1kbmg2dTJhYmF1OXVrNWd2Z21YODdtZEVwZmFVNGt0ZHBZUlY2MHVNbTZFOENqSGtYL01IV3RiMkF4Y1B5a1BlZGJuNmRIcDhmb3VhUEpyWC9FblhBSWRYVGdaUy8iLCJtYWMiOiIxMmRhYjJhNzI4NjZhODIzYzczZTg5YmE2NTUyMzMxNjFlZmE2OTcyMzUyZDRjNDQ4YzA4YzJlNTJlNjRhZjg1IiwidGFnIjoiIn0%3D; expires=Tue, 01 Dec 2026 21:08:15 GMT; Max-Age=7200; path=/; httponly; samesite=lax",
+                "value": "eyJpdiI6IlgxWFdNdFlGV1V6VE9CNWdLZSt2Z3c9PSIsInZhbHVlIjoiL242dVp5cnhGQjBCVGNkRTkyekdGRGZwT1RycEVzN3pscU1kbmg2dTJhYmF1OXVrNWd2Z21YODdtZEVwZmFVNGt0ZHBZUlY2MHVNbTZFOENqSGtYL01IV3RiMkF4Y1B5a1BlZGJuNmRIcDhmb3VhUEpyWC9FblhBSWRYVGdaUy8iLCJtYWMiOiIxMmRhYjJhNzI4NjZhODIzYzczZTg5YmE2NTUyMzMxNjFlZmE2OTcyMzUyZDRjNDQ4YzA4YzJlNTJlNjRhZjg1IiwidGFnIjoiIn0=",
+                "decrypted": "f893670b687ad58b35ee73e40bc9943a6c855729|ziNJiINCbsHPg4KsI8LhCjWxUtYXyFoiq3A7vmFE",
                 "prefix": "f893670b687ad58b35ee73e40bc9943a6c855729|",
-                "plaintext": "xMeW1NFpX2PZkREIRxaZSt8ERfOhVsfFUfytTeG2",
-                "expires_unix": 1796158460
+                "plaintext": "ziNJiINCbsHPg4KsI8LhCjWxUtYXyFoiq3A7vmFE",
+                "expires_unix": 1796159295
             },
             "normal_cookie": {
                 "name": "locale",
-                "set_cookie": "locale=eyJpdiI6IkRNL1Zvend5U1J1K2tWNXQvQWpZVVE9PSIsInZhbHVlIjoiRE1DZWtIa3J1YVRkd05LMGg3bC9RT3NDdlo3QzZ4dHQwL0I4UGlvNzNWQmdPQ0tFQlNMVFdadkZoUXl2RGNmTiIsIm1hYyI6IjQzMjU1N2UzOTQwOTc4Mzg2Y2E0ZmNlNWM3ZjJkYWQ4YTg0ODJiYzVmOGM0M2VkYmQ3MTk0MDNmNzg3ODkxOTciLCJ0YWciOiIifQ%3D%3D; expires=Wed, 01 Dec 2027 18:54:20 GMT; Max-Age=31536000; path=/; httponly; samesite=lax",
-                "value": "eyJpdiI6IkRNL1Zvend5U1J1K2tWNXQvQWpZVVE9PSIsInZhbHVlIjoiRE1DZWtIa3J1YVRkd05LMGg3bC9RT3NDdlo3QzZ4dHQwL0I4UGlvNzNWQmdPQ0tFQlNMVFdadkZoUXl2RGNmTiIsIm1hYyI6IjQzMjU1N2UzOTQwOTc4Mzg2Y2E0ZmNlNWM3ZjJkYWQ4YTg0ODJiYzVmOGM0M2VkYmQ3MTk0MDNmNzg3ODkxOTciLCJ0YWciOiIifQ==",
+                "set_cookie": "locale=eyJpdiI6ImRuOXFvdldMMXF5WmwvT05IMVpzaFE9PSIsInZhbHVlIjoiUkJ1QmRSdUltUVVYdjdFbmlnNTA2OE5qWmszWVNSVzc4RWhaUnRnNU5wc1hPL25YbEU5MWRJbXNuWTRqVlBPciIsIm1hYyI6ImFhOGEyMDA2N2ZkNGMzMTk0MmYxZDY0MzAwMzVmNzdmY2I0MTRhMGVjMWU3ZWZhZTg4ZGQzNTBjOTFlZmJmODciLCJ0YWciOiIifQ%3D%3D; expires=Wed, 01 Dec 2027 19:08:15 GMT; Max-Age=31536000; path=/; httponly; samesite=lax",
+                "value": "eyJpdiI6ImRuOXFvdldMMXF5WmwvT05IMVpzaFE9PSIsInZhbHVlIjoiUkJ1QmRSdUltUVVYdjdFbmlnNTA2OE5qWmszWVNSVzc4RWhaUnRnNU5wc1hPL25YbEU5MWRJbXNuWTRqVlBPciIsIm1hYyI6ImFhOGEyMDA2N2ZkNGMzMTk0MmYxZDY0MzAwMzVmNzdmY2I0MTRhMGVjMWU3ZWZhZTg4ZGQzNTBjOTFlZmJmODciLCJ0YWciOiIifQ==",
                 "decrypted": "5725f8704108a90ec679a6c719bb90deadb21181|pl",
                 "prefix": "5725f8704108a90ec679a6c719bb90deadb21181|",
                 "plaintext": "pl",
-                "expires_unix": 1827687260
+                "expires_unix": 1827688095
             },
             "previous_key_cookie": {
                 "name": "locale",
-                "set_cookie": "locale=eyJpdiI6Ii92Zjdscjl0dG5SeGc5VklwMkg4a0E9PSIsInZhbHVlIjoiU0RMTTNlK2owcFRXUEtVRVRsR1hmcXFWdTFCeUhVa3ZLOExZSjZ1WTZZaWllZkh5Z0VXWWFNc1JheVhKSXU2cCIsIm1hYyI6IjU5MzZhOWRiMGEzMDkyYzgwOTczZDJhYzFhNDQwNjYwNzhiYzhkZDhjNDQ4ZjU1NjcxYjhmNGRlMTY2NDc2NzIiLCJ0YWciOiIifQ%3D%3D; expires=Tue, 01 Dec 2026 19:54:20 GMT; Max-Age=3600; path=/; httponly; samesite=lax",
-                "value": "eyJpdiI6Ii92Zjdscjl0dG5SeGc5VklwMkg4a0E9PSIsInZhbHVlIjoiU0RMTTNlK2owcFRXUEtVRVRsR1hmcXFWdTFCeUhVa3ZLOExZSjZ1WTZZaWllZkh5Z0VXWWFNc1JheVhKSXU2cCIsIm1hYyI6IjU5MzZhOWRiMGEzMDkyYzgwOTczZDJhYzFhNDQwNjYwNzhiYzhkZDhjNDQ4ZjU1NjcxYjhmNGRlMTY2NDc2NzIiLCJ0YWciOiIifQ==",
+                "set_cookie": "locale=eyJpdiI6IjZ6UDY1OXZtNDVhemNub0w5Wkk1OWc9PSIsInZhbHVlIjoib0xzVWJjV01jQzIwTDdIMDR5K1VROWtPOUNKSDFvVU1rKzFvQit1MlRxNmpyTC9ucC8xa3BocVhaTjV3TTd6YyIsIm1hYyI6IjdlOWJjZmFlMDAxMjUyYTNlY2NhZWRhZWQ0ODQ3OGZmNjMyNTY2YzY5ZjEzMTY1Zjk2NjVjNzE2NzhjMDE4ZjgiLCJ0YWciOiIifQ%3D%3D; expires=Tue, 01 Dec 2026 20:08:15 GMT; Max-Age=3600; path=/; httponly; samesite=lax",
+                "value": "eyJpdiI6IjZ6UDY1OXZtNDVhemNub0w5Wkk1OWc9PSIsInZhbHVlIjoib0xzVWJjV01jQzIwTDdIMDR5K1VROWtPOUNKSDFvVU1rKzFvQit1MlRxNmpyTC9ucC8xa3BocVhaTjV3TTd6YyIsIm1hYyI6IjdlOWJjZmFlMDAxMjUyYTNlY2NhZWRhZWQ0ODQ3OGZmNjMyNTY2YzY5ZjEzMTY1Zjk2NjVjNzE2NzhjMDE4ZjgiLCJ0YWciOiIifQ==",
                 "decrypted": "44ab50604fb02935ef230b287bb73ca132bbbbff|de",
                 "prefix": "44ab50604fb02935ef230b287bb73ca132bbbbff|",
                 "plaintext": "de",
-                "expires_unix": 1796154860,
+                "expires_unix": 1796155695,
                 "encrypted_with": "previous",
                 "value_seen_by_app_after_rotation": "de"
             }
@@ -94,30 +199,30 @@
         "AES-256-GCM": {
             "session_cookie": {
                 "name": "laravel-session",
-                "set_cookie": "laravel-session=eyJpdiI6Iml3VnJxNjZpR1VXYVljbmciLCJ2YWx1ZSI6IjhGYlRNMUNQTERLVkRKTEZ5c3NVOGpVRnoxeGE4Zm12eitIQnluaWo2NkZVeGFBZ29POEZzUXJRUkNFRHEzdEFBcTAwK0lNV0NoczZuRFNmZ1NxMmo1Y3NhdGoxc1d4L0tlMkZpZEcweXdBaCIsIm1hYyI6IiIsInRhZyI6ImFIVTcyd2lPYzhQNHZXQTVDQ1BoSWc9PSJ9; expires=Tue, 01 Dec 2026 20:54:20 GMT; Max-Age=7200; path=/; httponly; samesite=lax",
-                "value": "eyJpdiI6Iml3VnJxNjZpR1VXYVljbmciLCJ2YWx1ZSI6IjhGYlRNMUNQTERLVkRKTEZ5c3NVOGpVRnoxeGE4Zm12eitIQnluaWo2NkZVeGFBZ29POEZzUXJRUkNFRHEzdEFBcTAwK0lNV0NoczZuRFNmZ1NxMmo1Y3NhdGoxc1d4L0tlMkZpZEcweXdBaCIsIm1hYyI6IiIsInRhZyI6ImFIVTcyd2lPYzhQNHZXQTVDQ1BoSWc9PSJ9",
-                "decrypted": "f893670b687ad58b35ee73e40bc9943a6c855729|rLbEVYrFzUav1QW5wUPIM50bMrcXmVwK0bZuCyod",
+                "set_cookie": "laravel-session=eyJpdiI6IjZZRDNkaHduendaTWFaTG4iLCJ2YWx1ZSI6ImNZMlFyL0xUQ2xwQk54aUQrOUY1MmpJOXl2Ky9lczliQTlRUkJoL0pnY3kveWFIZ2NFM0NmWGZuNGllOVVPTkZ1UW0wNTU2blM5eFhGZzUxd2hpOTRJYUlDMjZpc3JBckxUOE5PL3lGc2pwMCIsIm1hYyI6IiIsInRhZyI6Iis2UXA2MFY3NTJhSjVJMENvYlRjc0E9PSJ9; expires=Tue, 01 Dec 2026 21:08:15 GMT; Max-Age=7200; path=/; httponly; samesite=lax",
+                "value": "eyJpdiI6IjZZRDNkaHduendaTWFaTG4iLCJ2YWx1ZSI6ImNZMlFyL0xUQ2xwQk54aUQrOUY1MmpJOXl2Ky9lczliQTlRUkJoL0pnY3kveWFIZ2NFM0NmWGZuNGllOVVPTkZ1UW0wNTU2blM5eFhGZzUxd2hpOTRJYUlDMjZpc3JBckxUOE5PL3lGc2pwMCIsIm1hYyI6IiIsInRhZyI6Iis2UXA2MFY3NTJhSjVJMENvYlRjc0E9PSJ9",
+                "decrypted": "f893670b687ad58b35ee73e40bc9943a6c855729|uV3moFcIboO3CWG9ubTQGk9QfR4Q7VW2RSI6Wwyr",
                 "prefix": "f893670b687ad58b35ee73e40bc9943a6c855729|",
-                "plaintext": "rLbEVYrFzUav1QW5wUPIM50bMrcXmVwK0bZuCyod",
-                "expires_unix": 1796158460
+                "plaintext": "uV3moFcIboO3CWG9ubTQGk9QfR4Q7VW2RSI6Wwyr",
+                "expires_unix": 1796159295
             },
             "normal_cookie": {
                 "name": "locale",
-                "set_cookie": "locale=eyJpdiI6ImVIdjI3d0djcFQvSXdPcG4iLCJ2YWx1ZSI6IllrT1dwMmFMV2p3VlRDODFCbG5PeEV0a0hFKzBlcU5VTDd0SXBmQmxUdVZxc25BWnR0NTBYQVQxSUE9PSIsIm1hYyI6IiIsInRhZyI6IldsSDFsVHZGRTFzd0YwNGtTMzVBMHc9PSJ9; expires=Wed, 01 Dec 2027 18:54:20 GMT; Max-Age=31536000; path=/; httponly; samesite=lax",
-                "value": "eyJpdiI6ImVIdjI3d0djcFQvSXdPcG4iLCJ2YWx1ZSI6IllrT1dwMmFMV2p3VlRDODFCbG5PeEV0a0hFKzBlcU5VTDd0SXBmQmxUdVZxc25BWnR0NTBYQVQxSUE9PSIsIm1hYyI6IiIsInRhZyI6IldsSDFsVHZGRTFzd0YwNGtTMzVBMHc9PSJ9",
+                "set_cookie": "locale=eyJpdiI6Ilk4SzRZb1RwemZUSHN5Sm4iLCJ2YWx1ZSI6Ik03S1FkUkROOGdvaTFNWXBhL1JUb0FNRFNiR0J4QndRc0Y0VUdDQllxaCtlM2xaQWN2S1dCODlONUE9PSIsIm1hYyI6IiIsInRhZyI6InZNbWNML2czZjNyNUxoRDJUVU9hc3c9PSJ9; expires=Wed, 01 Dec 2027 19:08:15 GMT; Max-Age=31536000; path=/; httponly; samesite=lax",
+                "value": "eyJpdiI6Ilk4SzRZb1RwemZUSHN5Sm4iLCJ2YWx1ZSI6Ik03S1FkUkROOGdvaTFNWXBhL1JUb0FNRFNiR0J4QndRc0Y0VUdDQllxaCtlM2xaQWN2S1dCODlONUE9PSIsIm1hYyI6IiIsInRhZyI6InZNbWNML2czZjNyNUxoRDJUVU9hc3c9PSJ9",
                 "decrypted": "5725f8704108a90ec679a6c719bb90deadb21181|pl",
                 "prefix": "5725f8704108a90ec679a6c719bb90deadb21181|",
                 "plaintext": "pl",
-                "expires_unix": 1827687260
+                "expires_unix": 1827688095
             },
             "previous_key_cookie": {
                 "name": "locale",
-                "set_cookie": "locale=eyJpdiI6IkQyeTZyZzNyN3RCSHFJY2UiLCJ2YWx1ZSI6IjJVeHlEUDU3clRQZVJJaFJBMXllUGRubkYzdmZ0djQzTWRXbXpZR05JUE42Ykh3R0F0NWNxa281b0E9PSIsIm1hYyI6IiIsInRhZyI6Imc1QWZLTFp1Q1hNTk00bEFzRm9rM1E9PSJ9; expires=Tue, 01 Dec 2026 19:54:20 GMT; Max-Age=3600; path=/; httponly; samesite=lax",
-                "value": "eyJpdiI6IkQyeTZyZzNyN3RCSHFJY2UiLCJ2YWx1ZSI6IjJVeHlEUDU3clRQZVJJaFJBMXllUGRubkYzdmZ0djQzTWRXbXpZR05JUE42Ykh3R0F0NWNxa281b0E9PSIsIm1hYyI6IiIsInRhZyI6Imc1QWZLTFp1Q1hNTk00bEFzRm9rM1E9PSJ9",
+                "set_cookie": "locale=eyJpdiI6ImZSVUd3M2xzZUljdnQxb24iLCJ2YWx1ZSI6IklUN0R6eU80Sk5zNlJ5WUZlVTFpVVAzU05pUWErV2YwNjY4cW05Q3dFRlNnZjBhUERYZUEzL3k4cEE9PSIsIm1hYyI6IiIsInRhZyI6Im91M2hQeWdDYWNYakdGcW9FbEFDa1E9PSJ9; expires=Tue, 01 Dec 2026 20:08:15 GMT; Max-Age=3600; path=/; httponly; samesite=lax",
+                "value": "eyJpdiI6ImZSVUd3M2xzZUljdnQxb24iLCJ2YWx1ZSI6IklUN0R6eU80Sk5zNlJ5WUZlVTFpVVAzU05pUWErV2YwNjY4cW05Q3dFRlNnZjBhUERYZUEzL3k4cEE9PSIsIm1hYyI6IiIsInRhZyI6Im91M2hQeWdDYWNYakdGcW9FbEFDa1E9PSJ9",
                 "decrypted": "44ab50604fb02935ef230b287bb73ca132bbbbff|de",
                 "prefix": "44ab50604fb02935ef230b287bb73ca132bbbbff|",
                 "plaintext": "de",
-                "expires_unix": 1796154860,
+                "expires_unix": 1796155695,
                 "encrypted_with": "previous",
                 "value_seen_by_app_after_rotation": "de"
             }

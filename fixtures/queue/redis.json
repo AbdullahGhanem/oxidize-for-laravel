@@ -3,8 +3,8 @@
         "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
         "laravel_version": "13.45.0",
         "php_version": "8.4.28",
-        "generated_at": "2026-12-01T18:54:20+00:00",
-        "generated_at_unix": 1796151260,
+        "generated_at": "2026-12-01T19:08:15+00:00",
+        "generated_at_unix": 1796152095,
         "app_name": "Laravel",
         "keys": {
             "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
@@ -33,9 +33,9 @@
     "notify_list": [
         "1"
     ],
-    "raw": "{\"uuid\":\"34fd241d-d49c-43cd-99ef-1ee6331a050f\",\"displayName\":\"Oxidize\\\\Fixtures\\\\ProcessOrder\",\"job\":\"Illuminate\\\\Queue\\\\CallQueuedHandler@call\",\"maxTries\":3,\"maxExceptions\":null,\"failOnTimeout\":false,\"countCrashesAsExceptions\":false,\"backoff\":null,\"timeout\":null,\"retryUntil\":null,\"deleteWhenMissingModels\":false,\"data\":{\"commandName\":\"Oxidize\\\\Fixtures\\\\ProcessOrder\",\"command\":\"O:29:\\\"Oxidize\\\\Fixtures\\\\ProcessOrder\\\":8:{s:4:\\\"user\\\";O:45:\\\"Illuminate\\\\Contracts\\\\Database\\\\ModelIdentifier\\\":5:{s:5:\\\"class\\\";s:15:\\\"App\\\\Models\\\\User\\\";s:2:\\\"id\\\";i:1;s:9:\\\"relations\\\";a:0:{}s:10:\\\"connection\\\";s:6:\\\"sqlite\\\";s:15:\\\"collectionClass\\\";N;}s:7:\\\"orderId\\\";i:1001;s:5:\\\"items\\\";a:2:{i:0;a:2:{s:3:\\\"sku\\\";s:12:\\\"TSHIRT-RED-M\\\";s:3:\\\"qty\\\";i:2;}i:1;a:2:{s:3:\\\"sku\\\";s:8:\\\"MUG-CRAB\\\";s:3:\\\"qty\\\";i:1;}}s:5:\\\"total\\\";d:52.48;s:6:\\\"status\\\";E:33:\\\"Oxidize\\\\Fixtures\\\\OrderStatus:Paid\\\";s:4:\\\"note\\\";N;s:10:\\\"connection\\\";s:5:\\\"redis\\\";s:5:\\\"queue\\\";s:16:\\\"oxidize-fixtures\\\";}\",\"batchId\":null},\"createdAt\":1796151260,\"id\":\"1thsi5XwNpuMzh6kbr9lSMbz5w59XKFP\",\"attempts\":0,\"delay\":null}",
+    "raw": "{\"uuid\":\"0c615474-ff17-49c4-84c4-c3e01ba6b0df\",\"displayName\":\"Oxidize\\\\Fixtures\\\\ProcessOrder\",\"job\":\"Illuminate\\\\Queue\\\\CallQueuedHandler@call\",\"maxTries\":3,\"maxExceptions\":null,\"failOnTimeout\":false,\"countCrashesAsExceptions\":false,\"backoff\":null,\"timeout\":null,\"retryUntil\":null,\"deleteWhenMissingModels\":false,\"data\":{\"commandName\":\"Oxidize\\\\Fixtures\\\\ProcessOrder\",\"command\":\"O:29:\\\"Oxidize\\\\Fixtures\\\\ProcessOrder\\\":8:{s:4:\\\"user\\\";O:45:\\\"Illuminate\\\\Contracts\\\\Database\\\\ModelIdentifier\\\":5:{s:5:\\\"class\\\";s:15:\\\"App\\\\Models\\\\User\\\";s:2:\\\"id\\\";i:1;s:9:\\\"relations\\\";a:0:{}s:10:\\\"connection\\\";s:6:\\\"sqlite\\\";s:15:\\\"collectionClass\\\";N;}s:7:\\\"orderId\\\";i:1001;s:5:\\\"items\\\";a:2:{i:0;a:2:{s:3:\\\"sku\\\";s:12:\\\"TSHIRT-RED-M\\\";s:3:\\\"qty\\\";i:2;}i:1;a:2:{s:3:\\\"sku\\\";s:8:\\\"MUG-CRAB\\\";s:3:\\\"qty\\\";i:1;}}s:5:\\\"total\\\";d:52.48;s:6:\\\"status\\\";E:33:\\\"Oxidize\\\\Fixtures\\\\OrderStatus:Paid\\\";s:4:\\\"note\\\";N;s:10:\\\"connection\\\";s:5:\\\"redis\\\";s:5:\\\"queue\\\";s:16:\\\"oxidize-fixtures\\\";}\",\"batchId\":null},\"createdAt\":1796152095,\"id\":\"XB0twPUPDHiTBwRuGy5URFpNtWzUowxs\",\"attempts\":0,\"delay\":null}",
     "payload": {
-        "uuid": "34fd241d-d49c-43cd-99ef-1ee6331a050f",
+        "uuid": "0c615474-ff17-49c4-84c4-c3e01ba6b0df",
         "displayName": "Oxidize\\Fixtures\\ProcessOrder",
         "job": "Illuminate\\Queue\\CallQueuedHandler@call",
         "maxTries": 3,
@@ -51,8 +51,8 @@
             "command": "O:29:\"Oxidize\\Fixtures\\ProcessOrder\":8:{s:4:\"user\";O:45:\"Illuminate\\Contracts\\Database\\ModelIdentifier\":5:{s:5:\"class\";s:15:\"App\\Models\\User\";s:2:\"id\";i:1;s:9:\"relations\";a:0:{}s:10:\"connection\";s:6:\"sqlite\";s:15:\"collectionClass\";N;}s:7:\"orderId\";i:1001;s:5:\"items\";a:2:{i:0;a:2:{s:3:\"sku\";s:12:\"TSHIRT-RED-M\";s:3:\"qty\";i:2;}i:1;a:2:{s:3:\"sku\";s:8:\"MUG-CRAB\";s:3:\"qty\";i:1;}}s:5:\"total\";d:52.48;s:6:\"status\";E:33:\"Oxidize\\Fixtures\\OrderStatus:Paid\";s:4:\"note\";N;s:10:\"connection\";s:5:\"redis\";s:5:\"queue\";s:16:\"oxidize-fixtures\";}",
             "batchId": null
         },
-        "createdAt": 1796151260,
-        "id": "1thsi5XwNpuMzh6kbr9lSMbz5w59XKFP",
+        "createdAt": 1796152095,
+        "id": "XB0twPUPDHiTBwRuGy5URFpNtWzUowxs",
         "attempts": 0,
         "delay": null
     }
