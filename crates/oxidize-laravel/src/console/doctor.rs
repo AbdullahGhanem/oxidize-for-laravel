@@ -38,6 +38,9 @@ struct Handshake {
     rust_queue: Queue,
     php_queues: Vec<Queue>,
     migrations: Option<Vec<String>>,
+    /// The hash of the manifest PHP would write now (Oxidize 0.2 and later).
+    #[serde(default)]
+    manifest_hash: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -72,6 +75,29 @@ pub async fn doctor(console: &mut Console) -> u8 {
             None
         }
     };
+
+    match &sessions.source {
+        crate::session::ConfigSource::Manifest(path) => {
+            let loaded = crate::manifest::Manifest::read(path).ok().map(|manifest| manifest.hash);
+            let fresh = verified.as_ref().and_then(|php| php.manifest_hash.clone());
+            report(
+                console,
+                &mut passed,
+                fresh.is_none() || loaded == fresh,
+                "Manifest (rust/oxidize.json)",
+                "The PHP config changed since the manifest was written. Run php artisan oxidize:manifest in the PHP app, then restart this app.",
+            );
+        }
+        crate::session::ConfigSource::Environment => console.line(
+            "! No rust/oxidize.json: the PHP settings come from environment variables, which is deprecated. Run php artisan oxidize:manifest in the PHP app.",
+        ),
+    }
+    if !sessions.deprecated.is_empty() {
+        console.line(format!(
+            "! {} override rust/oxidize.json and are deprecated.",
+            sessions.deprecated.join(", ")
+        ));
+    }
 
     let session_store = within_timeout(session_reachable(sessions)).await;
     report(

@@ -18,6 +18,7 @@ mod env;
 pub mod front_door;
 pub mod manifest;
 pub mod php_serde;
+pub mod probe;
 pub mod queue;
 pub mod session;
 
@@ -61,6 +62,10 @@ impl ServiceProvider for OxidizeServiceProvider {
     fn register(&self, app: &mut Registrar) {
         queue::register(app);
         app.discover(env!("CARGO_CRATE_NAME"));
+
+        app.routing().routes(|route| {
+            route.get(probe::PATH, probe::probe);
+        });
 
         // Front-door mode: anything the Rust routes don't match goes to PHP, outside the web
         // group's cookies, session and CSRF check, with no body limit or timeout of its own...

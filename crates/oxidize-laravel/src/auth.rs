@@ -328,6 +328,12 @@ where
 {
     fn register(&self, app: &mut Registrar) {
         let guard = self.guard.clone();
+        crate::probe::register_guard(guard.clone().unwrap_or_else(|| {
+            app.config()
+                .section::<PhpSessionConfig>()
+                .auth_guard
+                .clone()
+        }));
 
         app.singleton(move |app| {
             let guard = guard.clone();
