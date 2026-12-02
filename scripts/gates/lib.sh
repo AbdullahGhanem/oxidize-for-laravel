@@ -63,7 +63,8 @@ redis_answers() {
 fresh_app() {
     local app=$1
     log "Creating a fresh Laravel 13 app in $app"
-    composer create-project laravel/laravel "$app" '^13.0' --prefer-dist --no-interaction --no-progress --quiet
+    composer create-project laravel/laravel "$app" '^13.0' --prefer-dist --no-interaction --no-progress \
+        > "$gate_work/create-project.log" 2>&1 || { cat "$gate_work/create-project.log" >&2; fail "composer create-project"; }
     (
         cd "$app"
         # Composer on Windows needs a Windows path, not Git Bash's /d/a/...

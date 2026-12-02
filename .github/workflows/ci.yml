@@ -253,7 +253,7 @@ jobs:
               if: steps.plan.outputs.skip == 'false'
               with:
                   php-version: '8.4'
-                  extensions: redis, pdo_sqlite, pdo_mysql, pdo_pgsql
+                  extensions: redis, pdo_sqlite, pdo_mysql, pdo_pgsql, fileinfo, intl, zip, sodium
                   coverage: none
 
             - uses: dtolnay/rust-toolchain@stable
