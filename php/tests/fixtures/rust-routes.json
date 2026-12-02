@@ -1,0 +1,17 @@
+[
+    {"methods":["GET","HEAD"],"uri":"/","domain":null,"handler":"app::http::handlers::home::show","middleware":[]},
+    {"methods":["GET","HEAD"],"uri":"/search","domain":null,"handler":"app::http::handlers::search::index","middleware":[]},
+    {"methods":["GET","HEAD"],"uri":"/search/{query}","domain":null,"handler":"app::http::handlers::search::show","middleware":[]},
+    {"methods":["GET","HEAD"],"uri":"/api/search","domain":null,"handler":"app::http::handlers::search::api","middleware":[]},
+    {"methods":["GET","HEAD"],"uri":"/api/search/suggestions","domain":null,"handler":"app::http::handlers::search::suggestions","middleware":[]},
+    {"methods":["GET","HEAD"],"uri":"/archive/{year?}/{month?}","domain":null,"handler":"app::http::handlers::archive::index","middleware":[]},
+    {"methods":["GET","HEAD"],"uri":"/files/{*path}","domain":null,"handler":"app::http::handlers::files::show","middleware":[]},
+    {"methods":["GET","HEAD"],"uri":"/users/user-{id}","domain":null,"handler":"app::http::handlers::users::show","middleware":[]},
+    {"methods":["GET","HEAD"],"uri":"/blog/{post:slug}","domain":null,"handler":"app::http::handlers::blog::show","middleware":[]},
+    {"methods":["POST"],"uri":"/search/{product}/quote","domain":null,"handler":"app::http::handlers::quotes::store","middleware":[]},
+    {"methods":["GET","HEAD"],"uri":"/v1.0/price+tax","domain":null,"handler":"app::http::handlers::prices::show","middleware":[]},
+    {"methods":["GET","HEAD"],"uri":"/{{draft}}","domain":null,"handler":"app::http::handlers::drafts::index","middleware":[]},
+    {"methods":["GET","HEAD"],"uri":"/dashboard","domain":"{account}.example.com","handler":"app::http::handlers::dashboard::show","middleware":[]},
+    {"methods":["POST"],"uri":"/broadcasting/auth","domain":null,"handler":"laravel::broadcast::channels::Channels","middleware":[]},
+    {"methods":["ANY"],"uri":"/{fallback}","domain":null,"handler":"oxidize_laravel::front_door::proxy","middleware":[]}
+]

@@ -8,6 +8,7 @@ use Oxidize\Console\DevCommand;
 use Oxidize\Console\FixturesCommand;
 use Oxidize\Console\InstallCommand;
 use Oxidize\Console\ManifestCommand;
+use Oxidize\Console\ProxyCommand;
 use Oxidize\Console\SchemaFixturesCommand;
 use Oxidize\Http\HandshakeController;
 
@@ -40,6 +41,7 @@ class OxidizeServiceProvider extends ServiceProvider
                 InstallCommand::class,
                 ManifestCommand::class,
                 DevCommand::class,
+                ProxyCommand::class,
             ]);
         }
     }
