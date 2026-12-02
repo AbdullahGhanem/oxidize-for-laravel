@@ -13,6 +13,7 @@ source "$(dirname "$0")/lib.sh"
 
 drivers=("$@")
 [ ${#drivers[@]} -gt 0 ] || drivers=(database redis)
+features=database-sqlite,database-mysql,database-postgres
 
 if env | grep -q '^OXIDIZE_'; then
     fail "unset every OXIDIZE_* variable before running this gate: $(env | grep '^OXIDIZE_' | cut -d= -f1 | tr '\n' ' ')"
@@ -23,21 +24,12 @@ fresh_app "$template"
 (cd "$template" && php artisan migrate --force --no-interaction --quiet)
 
 log "Building the Rust end-to-end test"
-(cd "$root" && cargo test -p oxidize-laravel --features database-sqlite --test e2e --no-run --quiet)
+(cd "$root" && cargo test -p oxidize-laravel --features "$features" --test e2e --no-run --quiet)
 
 for driver in "${drivers[@]}"; do
     app="$gate_work/$driver"
     cp -R "$template" "$app"
-    # A copied SQLite path would still point into the template...
-    set_env "$app/.env" SESSION_DRIVER "$driver"
-    if [ "$driver" = redis ]; then
-        redis_answers || fail "the redis gate needs Redis at $GATE_REDIS_HOST:$GATE_REDIS_PORT"
-        set_env "$app/.env" REDIS_CLIENT phpredis
-        set_env "$app/.env" REDIS_HOST "$GATE_REDIS_HOST"
-        set_env "$app/.env" REDIS_PORT "$GATE_REDIS_PORT"
-        # A prefix of its own, so runs never read each other's sessions...
-        set_env "$app/.env" REDIS_PREFIX "gate-$(basename "$gate_work")-"
-    fi
+    configure_sessions "$app" "$driver"
 
     log "$driver: writing the manifest"
     mkdir -p "$app/rust"
@@ -63,8 +55,8 @@ for driver in "${drivers[@]}"; do
         local mode=$1 jar=$2 expected=$3
         (cd "$root" && env "E2E_MODE=$mode" "E2E_DRIVER=$driver" "E2E_COOKIE_JAR=$jar" "E2E_EXPECTED=$expected" \
             "E2E_RUST_APP=$app/rust" "APP_KEY=$app_key" \
-            "DATABASE_URL=sqlite://$app/database/database.sqlite" \
-            cargo test -p oxidize-laravel --features database-sqlite --test e2e --quiet -- --ignored --nocapture) \
+            "DATABASE_URL=$(rust_database_url "$app")" \
+            cargo test -p oxidize-laravel --features "$features" --test e2e --quiet -- --ignored --nocapture) \
             || fail "$driver: Rust e2e ($mode)"
     }
 

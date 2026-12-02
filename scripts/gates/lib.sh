@@ -4,12 +4,28 @@
 #
 # Needs php (pdo_sqlite, and redis for the redis driver), composer, curl and cargo.
 # GATE_KEEP=1 keeps the temporary directory for inspection.
+#
+# GATE_DB picks the fresh app's database: sqlite (default), mysql or pgsql. For mysql and pgsql,
+# GATE_DB_HOST, GATE_DB_PORT, GATE_DB_USERNAME and GATE_DB_PASSWORD reach a server where that user
+# may create databases; each fresh app gets a new, empty one. GATE_SESSION picks the session
+# driver: database (default) or redis, with Redis at GATE_REDIS_HOST:GATE_REDIS_PORT.
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 gate_work=$(mktemp -d "${TMPDIR:-/tmp}/oxidize-gate.XXXXXX")
 gate_pids=()
 GATE_REDIS_HOST=${GATE_REDIS_HOST:-127.0.0.1}
 GATE_REDIS_PORT=${GATE_REDIS_PORT:-6379}
+GATE_DB=${GATE_DB:-sqlite}
+GATE_SESSION=${GATE_SESSION:-database}
+GATE_DB_HOST=${GATE_DB_HOST:-127.0.0.1}
+GATE_DB_USERNAME=${GATE_DB_USERNAME:-root}
+GATE_DB_PASSWORD=${GATE_DB_PASSWORD:-}
+case $GATE_DB in
+    mysql) GATE_DB_PORT=${GATE_DB_PORT:-3306} ;;
+    pgsql) GATE_DB_PORT=${GATE_DB_PORT:-5432} ;;
+    sqlite) ;;
+    *) echo "GATE_DB must be sqlite, mysql or pgsql" >&2; exit 1 ;;
+esac
 
 # Stops a process and its children, such as the PHP server `artisan serve` starts.
 kill_tree() {
@@ -57,6 +73,57 @@ fresh_app() {
         cp "$root/scripts/gates/stubs/oxidize-gate-routes.php" routes/oxidize-gate.php
         printf "\nrequire __DIR__.'/oxidize-gate.php';\n" >> routes/web.php
     )
+    configure_database "$app"
+    configure_sessions "$app" "$GATE_SESSION"
+}
+
+# Points a fresh app at GATE_DB, creating an empty database on a MySQL or PostgreSQL server.
+configure_database() {
+    local app=$1
+    [ "$GATE_DB" = sqlite ] && return 0
+
+    local name="oxidize_gate_$(php -r 'echo bin2hex(random_bytes(5));')"
+    php -r '
+        [$driver, $host, $port, $user, $password, $name] = array_slice($argv, 1);
+        $dsn = $driver === "mysql" ? "mysql:host=$host;port=$port" : "pgsql:host=$host;port=$port;dbname=postgres";
+        (new PDO($dsn, $user, $password))->exec("CREATE DATABASE $name");' \
+        "$GATE_DB" "$GATE_DB_HOST" "$GATE_DB_PORT" "$GATE_DB_USERNAME" "$GATE_DB_PASSWORD" "$name" \
+        || fail "could not create the $GATE_DB database $name"
+
+    set_env "$app/.env" DB_CONNECTION "$GATE_DB"
+    set_env "$app/.env" DB_HOST "$GATE_DB_HOST"
+    set_env "$app/.env" DB_PORT "$GATE_DB_PORT"
+    set_env "$app/.env" DB_DATABASE "$name"
+    set_env "$app/.env" DB_USERNAME "$GATE_DB_USERNAME"
+    set_env "$app/.env" DB_PASSWORD "$GATE_DB_PASSWORD"
+}
+
+# Sets a fresh app's session driver; redis gets GATE_REDIS_* and a prefix of its own.
+configure_sessions() {
+    local app=$1 driver=$2
+    set_env "$app/.env" SESSION_DRIVER "$driver"
+    if [ "$driver" = redis ]; then
+        redis_answers || fail "redis sessions need Redis at $GATE_REDIS_HOST:$GATE_REDIS_PORT"
+        set_env "$app/.env" REDIS_CLIENT phpredis
+        set_env "$app/.env" REDIS_HOST "$GATE_REDIS_HOST"
+        set_env "$app/.env" REDIS_PORT "$GATE_REDIS_PORT"
+        # A prefix of its own, so runs never read each other's sessions...
+        set_env "$app/.env" REDIS_PREFIX "gate-$(basename "$app")-$(php -r 'echo bin2hex(random_bytes(3));')-"
+    fi
+}
+
+# The Rust test's DATABASE_URL and crate features for a fresh app's database.
+rust_database_url() {
+    local app=$1
+    case $GATE_DB in
+        sqlite) echo "sqlite://$app/database/database.sqlite" ;;
+        *)
+            local scheme=mysql
+            [ "$GATE_DB" = pgsql ] && scheme=postgres
+            local credentials=$GATE_DB_USERNAME
+            [ -z "$GATE_DB_PASSWORD" ] || credentials="$credentials:$GATE_DB_PASSWORD"
+            echo "$scheme://$credentials@$GATE_DB_HOST:$GATE_DB_PORT/$(env_value "$app/.env" DB_DATABASE)" ;;
+    esac
 }
 
 # Sets KEY=value in a .env file, replacing an existing line.
