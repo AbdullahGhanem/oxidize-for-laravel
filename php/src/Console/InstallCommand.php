@@ -246,6 +246,10 @@ class InstallCommand extends Command
                 $source = str_replace($line, "    // The PHP app serves this path; oxidize:install left the starter route out:\n    // ".ltrim($line), $source);
                 // The welcome handler and json! are then unused...
                 $source = str_replace(['use crate::http::handlers::welcome;', 'use serde_json::json;'], ['', ''], $source);
+                // An empty route file would warn about the unused parameter...
+                if ($file === 'src/routes/api.rs' && ! preg_match('/^\s*route\./m', $source)) {
+                    $source = str_replace('pub fn routes(route: &mut Router) {', 'pub fn routes(_route: &mut Router) {', $source);
+                }
                 file_put_contents($path, preg_replace("/\n{3,}/", "\n\n", $source));
                 $this->changes[] = "Left the starter route in $file to PHP";
             }
