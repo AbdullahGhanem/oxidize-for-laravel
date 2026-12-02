@@ -412,7 +412,8 @@ class InstallCommand extends Command
         if ($driver === 'sqlite') {
             $path = (string) ($connection['database'] ?? database_path('database.sqlite'));
 
-            return 'sqlite://'.(realpath($path) ?: $path);
+            // sqlx reads sqlite://D:/path on Windows, with forward slashes...
+            return 'sqlite://'.str_replace('\\', '/', realpath($path) ?: $path);
         }
 
         if (! empty($connection['url'])) {
