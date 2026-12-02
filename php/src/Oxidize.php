@@ -20,6 +20,9 @@ class Oxidize
     /** The envelope format this version reads and writes. */
     public const VERSION = 1;
 
+    /** This package's version, released in lockstep with the oxidize-laravel crate. */
+    public const PACKAGE_VERSION = '0.2.0';
+
     /**
      * Handler classes by message name.
      *

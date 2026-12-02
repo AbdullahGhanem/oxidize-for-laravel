@@ -91,6 +91,8 @@ function fixtureFiles(string $directory): array
     return collect(File::allFiles($directory))
         ->map(fn ($file) => $file->getRelativePathname())
         ->filter(fn ($path) => str_ends_with($path, '.json'))
+        // oxidize:manifest writes these, not oxidize:fixtures...
+        ->reject(fn ($path) => str_starts_with($path, 'manifest'.DIRECTORY_SEPARATOR))
         ->sort()
         ->values()
         ->all();

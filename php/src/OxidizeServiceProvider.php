@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Route;
 use Oxidize\Console\FixturesCommand;
 use Oxidize\Console\InstallCommand;
+use Oxidize\Console\ManifestCommand;
 use Oxidize\Console\SchemaFixturesCommand;
 use Oxidize\Http\HandshakeController;
 
@@ -16,6 +17,7 @@ class OxidizeServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/oxidize.php', 'oxidize');
 
         $this->app->singleton(Oxidize::class);
+        $this->app->singleton(Manifest::class);
     }
 
     public function boot(): void
@@ -31,7 +33,12 @@ class OxidizeServiceProvider extends ServiceProvider
                 __DIR__.'/../config/oxidize.php' => config_path('oxidize.php'),
             ], 'oxidize-config');
 
-            $this->commands([FixturesCommand::class, SchemaFixturesCommand::class, InstallCommand::class]);
+            $this->commands([
+                FixturesCommand::class,
+                SchemaFixturesCommand::class,
+                InstallCommand::class,
+                ManifestCommand::class,
+            ]);
         }
     }
 }

@@ -1,0 +1,290 @@
+<?php
+
+namespace Oxidize;
+
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\Facades\File;
+use Throwable;
+
+/**
+ * The PHP app's resolved configuration that the Rust app needs, written to rust/oxidize.json.
+ *
+ * Everything comes from config(), so cached config, config files and env() defaults all count.
+ * The file never holds a secret: the Rust app reads APP_KEY, APP_PREVIOUS_KEYS, DB_PASSWORD and
+ * REDIS_PASSWORD from the same environment variables as this app (see "secrets" below).
+ */
+class Manifest
+{
+    /** The manifest format the Rust crate reads. */
+    public const FORMAT = 1;
+
+    /** Environment variables the Rust app reads for the secrets left out of the manifest. */
+    public const SECRETS = [
+        'app_key' => 'APP_KEY',
+        'app_previous_keys' => 'APP_PREVIOUS_KEYS',
+        'database_password' => 'DB_PASSWORD',
+        'redis_password' => 'REDIS_PASSWORD',
+    ];
+
+    public function __construct(protected Application $app) {}
+
+    /** Where the manifest lives: config('oxidize.manifest'), by default rust/oxidize.json. */
+    public function path(): string
+    {
+        return config('oxidize.manifest') ?: $this->rustPath('oxidize.json');
+    }
+
+    /** A path inside the Rust app's directory, config('oxidize.rust_path') or ./rust. */
+    public function rustPath(string $path = ''): string
+    {
+        $base = rtrim(config('oxidize.rust_path') ?: base_path('rust'), '/\\');
+
+        return $path === '' ? $base : $base.DIRECTORY_SEPARATOR.$path;
+    }
+
+    /**
+     * The manifest as an array, with its hash last.
+     *
+     * @return array<string, mixed>
+     */
+    public function build(): array
+    {
+        $manifest = [
+            'format' => self::FORMAT,
+            'oxidize' => Oxidize::PACKAGE_VERSION,
+            'laravel' => $this->app->version(),
+            'app' => [
+                'name' => (string) config('app.name'),
+                'env' => (string) config('app.env'),
+                'url' => (string) config('app.url'),
+                // Laravel's config/app.php hardcodes it; there is no APP_CIPHER in PHP.
+                'cipher' => (string) config('app.cipher', 'AES-256-CBC'),
+            ],
+            'secrets' => self::SECRETS,
+            'session' => $this->session(),
+            'redis' => $this->redis(),
+            'cache' => [
+                'default' => config('cache.default'),
+                'prefix' => (string) config('cache.prefix', ''),
+            ],
+            'database' => $this->database(),
+            'auth' => $this->auth(),
+            'sanctum' => $this->sanctum(),
+            'queue' => $this->queue(),
+        ];
+
+        $manifest['hash'] = self::hash($manifest);
+
+        return $manifest;
+    }
+
+    /** The JSON the manifest file holds. */
+    public function json(): string
+    {
+        return json_encode($this->build(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
+    }
+
+    /**
+     * Writes the manifest unless the file already holds the same content.
+     *
+     * @return bool Whether the file changed.
+     */
+    public function write(?string $path = null): bool
+    {
+        $path ??= $this->path();
+        $json = $this->json();
+
+        if (is_file($path) && file_get_contents($path) === $json) {
+            return false;
+        }
+
+        File::ensureDirectoryExists(dirname($path));
+        file_put_contents($path, $json);
+
+        return true;
+    }
+
+    /**
+     * The hash of the written manifest, or null when there is none or it can't be read.
+     */
+    public function writtenHash(?string $path = null): ?string
+    {
+        $path ??= $this->path();
+
+        try {
+            $manifest = json_decode((string) @file_get_contents($path), true, 64, JSON_THROW_ON_ERROR);
+        } catch (Throwable) {
+            return null;
+        }
+
+        return is_array($manifest) && is_string($manifest['hash'] ?? null) ? $manifest['hash'] : null;
+    }
+
+    /** "sha256:" and the SHA-256 of the manifest's JSON without its hash. */
+    public static function hash(array $manifest): string
+    {
+        unset($manifest['hash']);
+
+        return 'sha256:'.hash('sha256', json_encode($manifest, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+    }
+
+    /** @return array<string, mixed> */
+    protected function session(): array
+    {
+        $driver = (string) config('session.driver');
+        $store = config('session.store');
+
+        return [
+            'driver' => $driver,
+            'lifetime' => (int) config('session.lifetime'),
+            'expire_on_close' => (bool) config('session.expire_on_close'),
+            'encrypt' => (bool) config('session.encrypt'),
+            // SessionManager reads it with a 'php' default (Illuminate/Session/SessionManager.php).
+            'serialization' => (string) config('session.serialization', 'php'),
+            'files' => $driver === 'file' ? (realpath((string) config('session.files')) ?: config('session.files')) : null,
+            'connection' => config('session.connection'),
+            'table' => (string) config('session.table', 'sessions'),
+            'store' => $store,
+            // SessionManager::createCacheHandler overrides the store's prefix with session.prefix.
+            'cache_prefix' => in_array($driver, ['redis', 'memcached', 'dynamodb', 'apc'], true)
+                ? (string) (config('session.prefix') ?: config('cache.stores.'.($store ?? $driver).'.prefix', config('cache.prefix', '')))
+                : null,
+            'cookie' => (string) config('session.cookie'),
+            'path' => (string) config('session.path', '/'),
+            'domain' => config('session.domain'),
+            'secure' => (bool) config('session.secure'),
+            'http_only' => (bool) config('session.http_only', true),
+            'same_site' => config('session.same_site'),
+            'partitioned' => (bool) config('session.partitioned', false),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    protected function redis(): array
+    {
+        $connection = function (string $name): ?array {
+            $config = config("database.redis.$name");
+            if (! is_array($config)) {
+                return null;
+            }
+
+            return [
+                'url' => isset($config['url']) && $config['url'] !== '' ? self::withoutPassword((string) $config['url']) : null,
+                'scheme' => $config['scheme'] ?? null,
+                'host' => isset($config['host']) ? (string) $config['host'] : null,
+                'port' => isset($config['port']) ? (int) $config['port'] : null,
+                'username' => $config['username'] ?? null,
+                'database' => (int) ($config['database'] ?? 0),
+            ];
+        };
+
+        return [
+            'client' => (string) config('database.redis.client', 'phpredis'),
+            'prefix' => (string) config('database.redis.options.prefix', ''),
+            'connections' => array_filter([
+                'default' => $connection('default'),
+                'cache' => $connection('cache'),
+            ]),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    protected function database(): array
+    {
+        $default = (string) config('database.default');
+        $names = array_unique(array_filter([$default, config('session.connection'), config('queue.connections.database.connection')]));
+
+        $connections = [];
+        foreach ($names as $name) {
+            $config = config("database.connections.$name");
+            if (! is_array($config)) {
+                continue;
+            }
+
+            $connections[$name] = [
+                'driver' => $config['driver'] ?? null,
+                'database' => ($config['driver'] ?? null) === 'sqlite' && is_string($config['database'] ?? null) && $config['database'] !== ':memory:'
+                    ? (realpath($config['database']) ?: $config['database'])
+                    : ($config['database'] ?? null),
+                'host' => $config['host'] ?? null,
+                'port' => isset($config['port']) ? (int) $config['port'] : null,
+                'username' => $config['username'] ?? null,
+                'prefix' => (string) ($config['prefix'] ?? ''),
+            ];
+        }
+
+        return ['default' => $default, 'connections' => $connections];
+    }
+
+    /** @return array<string, mixed> */
+    protected function auth(): array
+    {
+        $guard = (string) config('auth.defaults.guard', 'web');
+        $provider = config("auth.guards.$guard.provider");
+        $providerConfig = config("auth.providers.$provider", []);
+        $model = $providerConfig['model'] ?? null;
+
+        $table = $providerConfig['table'] ?? null;
+        if ($table === null && is_string($model) && class_exists($model)) {
+            try {
+                $table = (new $model)->getTable();
+            } catch (Throwable) {
+                $table = null;
+            }
+        }
+
+        return [
+            'guard' => $guard,
+            'driver' => config("auth.guards.$guard.driver"),
+            'provider' => $provider,
+            'model' => $model,
+            'table' => $table,
+        ];
+    }
+
+    /** @return array<string, mixed>|null */
+    protected function sanctum(): ?array
+    {
+        if (! class_exists(\Laravel\Sanctum\Sanctum::class) || ! is_array(config('sanctum'))) {
+            return null;
+        }
+
+        return [
+            'stateful' => array_values(array_filter((array) config('sanctum.stateful', []))),
+            'guard' => (array) config('sanctum.guard', ['web']),
+            'expiration' => config('sanctum.expiration'),
+            'token_prefix' => (string) config('sanctum.token_prefix', ''),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    protected function queue(): array
+    {
+        $connections = [];
+        foreach ((array) config('queue.connections', []) as $name => $config) {
+            if (! in_array($config['driver'] ?? null, ['database', 'redis'], true)) {
+                continue;
+            }
+
+            $connections[$name] = array_filter([
+                'driver' => $config['driver'],
+                'connection' => $config['connection'] ?? null,
+                'table' => $config['table'] ?? null,
+                'queue' => $config['queue'] ?? 'default',
+            ], fn ($value) => $value !== null);
+        }
+
+        return [
+            'default' => (string) config('queue.default'),
+            'connections' => $connections,
+            'failed_table' => config('queue.failed.table'),
+            'rust' => config('oxidize.rust_queue'),
+        ];
+    }
+
+    /** A URL with its password removed: the Rust app reads REDIS_PASSWORD instead. */
+    protected static function withoutPassword(string $url): string
+    {
+        return preg_replace('#^([a-z][a-z0-9+.-]*://)([^:@/]*):[^@/]*@#i', '$1$2@', $url) ?? $url;
+    }
+}
