@@ -1,6 +1,6 @@
 [package]
 name = "oxidize-laravel"
-version = "0.1.0"
+version = "0.2.0"
 description = "Run a Laravel PHP app and a Laravel for Rust app side by side, and move routes to Rust one at a time."
 keywords = ["laravel", "migration", "php", "session"]
 categories = ["web-programming"]
@@ -16,6 +16,13 @@ repository.workspace = true
 [dependencies]
 laravel-rust.workspace = true
 aes = "0.9"
+# The front door's HTTP plumbing, at the versions laravel-rust already compiles...
+axum = { version = "0.8", default-features = false }
+http = "1"
+hyper = "1"
+hyper-util = { version = "0.1", features = ["tokio"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "stream"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 aes-gcm = "0.11"
 base64 = "0.23"
 cbc = { version = "0.2", features = ["alloc"] }
@@ -30,7 +37,7 @@ sha2 = "0.11"
 subtle = "2.6"
 thiserror = "2"
 tracing = "0.1"
-tokio = { version = "1", features = ["fs", "sync"] }
+tokio = { version = "1", features = ["fs", "io-util", "rt", "sync"] }
 zeroize = { version = "1.9", default-features = false, features = ["alloc"] }
 
 [features]
@@ -49,4 +56,6 @@ redis = ["laravel-rust/redis"]
 features = ["database-sqlite", "redis"]
 
 [dev-dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
 proptest = "1.12.0"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread"] }

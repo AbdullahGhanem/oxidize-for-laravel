@@ -3119,18 +3119,24 @@ checksum = "1a80800c0488c3a21695ea981a54918fbb37abf04f4d0720c453632255e2ff0e"
 
 [[package]]
 name = "oxidize-laravel"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "aes",
  "aes-gcm",
+ "axum",
  "base64 0.23.1",
  "cbc",
  "cookie",
  "getrandom 0.4.3",
  "hex",
  "hmac",
+ "http",
+ "hyper",
+ "hyper-util",
  "laravel-rust",
  "proptest",
+ "reqwest",
+ "rustls",
  "serde",
  "serde_json",
  "sha1 0.11.0",

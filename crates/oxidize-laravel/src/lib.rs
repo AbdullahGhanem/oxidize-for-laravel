@@ -15,6 +15,7 @@ pub mod cookie;
 pub mod csrf;
 pub mod encryption;
 mod env;
+pub mod front_door;
 pub mod manifest;
 pub mod php_serde;
 pub mod queue;
@@ -49,6 +50,10 @@ pub struct OxidizeServiceProvider;
 impl ServiceProvider for OxidizeServiceProvider {
     fn config(&self, config: &mut Config, env: &Env) {
         config.set(PhpSessionConfig::from_env(env));
+        if let Some(front_door) = front_door::FrontDoor::from_lookup(|name| env.get::<String>(name))
+        {
+            config.set(front_door);
+        }
         queue::configure(config, env);
         console::configure(config, env);
     }
@@ -56,6 +61,21 @@ impl ServiceProvider for OxidizeServiceProvider {
     fn register(&self, app: &mut Registrar) {
         queue::register(app);
         app.discover(env!("CARGO_CRATE_NAME"));
+
+        // Front-door mode: anything the Rust routes don't match goes to PHP, outside the web
+        // group's cookies, session and CSRF check, with no body limit or timeout of its own...
+        if app.config().get::<front_door::FrontDoor>().is_some() {
+            use laravel::http::middleware::{LimitBody, LimitUploads, Timeout};
+
+            app.singleton(async |app| Ok(app.config().section::<front_door::FrontDoor>().clone()));
+            app.routing().routes(|route| {
+                route
+                    .fallback(front_door::proxy)
+                    .middleware(LimitBody::none())
+                    .middleware(LimitUploads::none())
+                    .middleware(Timeout::none());
+            });
+        }
 
         // Runs before the web group's EncryptCookies, which drops cookies it can't decrypt...
         app.middleware().prepend(session::track_php_session);
