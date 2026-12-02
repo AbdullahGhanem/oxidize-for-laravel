@@ -94,6 +94,16 @@ for proxy in "${proxies[@]}"; do
         pass "$proxy: $path -> $expected"
     }
 
+    # Traefik can answer before it has applied every router from the file; wait for a Rust path...
+    for _ in $(seq 1 40); do
+        [ "$(runtime /oxidize/health)" = rust ] && break
+        sleep 0.5
+    done
+    if [ "$(runtime /oxidize/health)" != rust ]; then
+        curl -s -i "$url/oxidize/health" >&2 || true
+        docker logs "$container" >&2 || true
+    fi
+
     expect /oxidize/health rust
     expect /oxidize/health/ rust
     expect /oxidize/healthz php
