@@ -1,6 +1,7 @@
 //! The Rust half of `scripts/e2e.sh`. The script drives the real PHP app with curl, then runs
-//! this test with the cookie jar, PHP's account of the session, and the PHP app's settings as
-//! `OXIDIZE_*` variables. `OXIDIZE_E2E_MODE` says what PHP just did:
+//! this test with the cookie jar, PHP's account of the session, and the PHP app's settings (the
+//! manifest or, for Oxidize 0.1 compatibility, `OXIDIZE_*` variables). `E2E_MODE` says what PHP
+//! just did:
 //!
 //! - `signed-in`: a user logged in with "remember me". The Rust app reads the session, the
 //!   protected route lets them in (also with only the remember-me cookie, as after the session
@@ -53,8 +54,12 @@ async fn apply_coupon(session: PhpSession) -> laravel::Result<&'static str> {
 }
 
 fn app() -> Application {
+    // The gate scripts point the test at a Rust app directory holding the PHP app's oxidize.json...
+    let base =
+        std::env::var("E2E_RUST_APP").unwrap_or_else(|_| env!("CARGO_MANIFEST_DIR").to_owned());
+
     Application::configure()
-        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .for_testing(base)
         .with_providers(|providers| {
             providers.add(OxidizeServiceProvider);
             providers.add(PhpAuthServiceProvider::<User>::new());
@@ -134,22 +139,20 @@ fn required(name: &str) -> String {
 #[laravel::test(app = app)]
 #[ignore = "needs the PHP app; run scripts/e2e.sh"]
 async fn follows_the_php_app(app: Application) {
-    let mode = required("OXIDIZE_E2E_MODE");
+    let mode = required("E2E_MODE");
     if mode == "to-php" {
         return to_php().await;
     }
 
-    let cookies =
-        jar_cookies(&std::fs::read_to_string(required("OXIDIZE_E2E_COOKIE_JAR")).unwrap());
+    let cookies = jar_cookies(&std::fs::read_to_string(required("E2E_COOKIE_JAR")).unwrap());
     let expected: Value =
-        serde_json::from_str(&std::fs::read_to_string(required("OXIDIZE_E2E_EXPECTED")).unwrap())
-            .unwrap();
-    let driver = required("OXIDIZE_SESSION_DRIVER");
+        serde_json::from_str(&std::fs::read_to_string(required("E2E_EXPECTED")).unwrap()).unwrap();
+    let driver = required("E2E_DRIVER");
 
     match mode.as_str() {
         "signed-in" => signed_in(&app, &driver, &cookies, &expected).await,
         "signed-out" => signed_out(&app, &driver, &cookies).await,
-        mode => panic!("unknown OXIDIZE_E2E_MODE {mode}"),
+        mode => panic!("unknown E2E_MODE {mode}"),
     }
 }
 
@@ -282,7 +285,7 @@ async fn signed_in(
     );
 
     // Writes, read back by PHP in the script...
-    if let Ok(out) = std::env::var("OXIDIZE_E2E_COOKIE_OUT") {
+    if let Ok(out) = std::env::var("E2E_COOKIE_OUT") {
         let response = app
             .post("/coupon")
             .header("cookie", all.as_str())
@@ -305,7 +308,11 @@ async fn signed_out(app: &Application, driver: &str, cookies: &[(String, String)
         .assert_status(401);
 
     let response = app.get("/account").header("cookie", all.as_str()).await;
-    let login_url = required("OXIDIZE_LOGIN_URL");
+    let Ok(login_url) = std::env::var("OXIDIZE_LOGIN_URL") else {
+        response.assert_status(401);
+        println!("{driver}: PhpAuth turned the user away with a 401");
+        return;
+    };
 
     // With writes on and a PHP session to write to, the page goes into url.intended for the PHP
     // login to send the user back to, and the script checks that PHP reads it...
@@ -316,7 +323,7 @@ async fn signed_out(app: &Application, driver: &str, cookies: &[(String, String)
             "{login_url}?redirect=http%3A%2F%2Flocalhost%2Faccount"
         ));
     }
-    if let Ok(out) = std::env::var("OXIDIZE_E2E_COOKIE_OUT") {
+    if let Ok(out) = std::env::var("E2E_COOKIE_OUT") {
         std::fs::write(out, cookies_after(cookies, &response)).unwrap();
     }
 

@@ -101,11 +101,12 @@ log "Building the Rust test and shop-rust"
 rust() {
     local mode=$1 driver=$2 jar=$3 expected=$4
     local variables=(
-        "OXIDIZE_E2E_MODE=$mode"
-        "OXIDIZE_E2E_COOKIE_JAR=$jar"
-        "OXIDIZE_E2E_EXPECTED=$expected"
+        "E2E_MODE=$mode"
+        "E2E_COOKIE_JAR=$jar"
+        "E2E_EXPECTED=$expected"
         "OXIDIZE_APP_KEY=$app_key"
         "OXIDIZE_APP_NAME=$app_name"
+        "E2E_DRIVER=$driver"
         "OXIDIZE_SESSION_DRIVER=$driver"
         "OXIDIZE_SESSION_FILES=$shop/storage/framework/sessions"
         "OXIDIZE_SESSION_WRITES=true"
@@ -114,7 +115,7 @@ rust() {
         "OXIDIZE_REDIS_PORT=$redis_port"
         "DATABASE_URL=$database_url"
     )
-    [ -z "${E2E_COOKIE_OUT:-}" ] || variables+=("OXIDIZE_E2E_COOKIE_OUT=$E2E_COOKIE_OUT")
+    [ -z "${E2E_COOKIE_OUT:-}" ] || variables+=("E2E_COOKIE_OUT=$E2E_COOKIE_OUT")
 
     (cd "$root" && env "${variables[@]}" \
         cargo test -p oxidize-laravel --features "$features" --test e2e --quiet -- --ignored --nocapture)
@@ -214,7 +215,7 @@ for transport in "${transports[@]}"; do
         }' >/dev/null)
 
     (cd "$root" && env \
-        OXIDIZE_E2E_MODE=to-php \
+        E2E_MODE=to-php \
         OXIDIZE_PHP_QUEUE_CONNECTION="$transport" \
         OXIDIZE_SESSION_DRIVER=cookie \
         OXIDIZE_APP_KEY="$app_key" \
