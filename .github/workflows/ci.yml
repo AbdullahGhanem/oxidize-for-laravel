@@ -190,6 +190,8 @@ jobs:
             GATE_DB_USERNAME: ${{ matrix.db == 'pgsql' && 'postgres' || 'root' }}
             GATE_DB_PASSWORD: gate-password
             GATE_DB_PORT: ${{ matrix.db == 'pgsql' && '5432' || '3306' }}
+            # laravel dev starts Vite, whose Laravel plugin refuses to run when CI is set...
+            LARAVEL_BYPASS_ENV_CHECK: '1'
         defaults:
             run:
                 shell: bash

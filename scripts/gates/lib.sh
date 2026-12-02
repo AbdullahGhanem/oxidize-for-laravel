@@ -66,7 +66,10 @@ fresh_app() {
     composer create-project laravel/laravel "$app" '^13.0' --prefer-dist --no-interaction --no-progress --quiet
     (
         cd "$app"
-        composer config repositories.oxidize path "$root"
+        # Composer on Windows needs a Windows path, not Git Bash's /d/a/...
+        local repository=$root
+        if command -v cygpath >/dev/null; then repository=$(cygpath -m "$root"); fi
+        composer config repositories.oxidize path "$repository"
         composer config minimum-stability dev
         composer config prefer-stable true
         COMPOSER_MIRROR_PATH_REPOS=1 composer require 'jakub-lipinski/oxidize-for-laravel:*@dev' --no-interaction --no-progress --quiet
