@@ -12,6 +12,10 @@ Report suspected vulnerabilities privately through [GitHub Security Advisories](
 - **Key rotation.** Set the same current key and previous keys in PHP and Oxidize. Reading cookies can use previous keys, and new encryption uses the current key. Keep previous keys only for the rotation window. PHP password fingerprints and remember cookies can require users to sign in again after rotating the current key.
 - **Tampering and outages.** Invalid session cookies produce a guest session and do not fall back to remember-me authentication. An invalid remember cookie cannot authenticate a user. A session store read failure emits a warning and defaults to a guest session, with session writes disabled for that request. Set `OXIDIZE_SESSION_FAIL_CLOSED=true` to return HTTP 503 instead. A missing or expired session still supports normal remember-me authentication. Protected write routes should use the PHP CSRF middleware.
 
+- **Diagnostics (0.2).** `GET /_oxidize/probe` answers unsigned requests with the runtime and version only. Session details need an `X-Oxidize-Probe` HMAC-SHA256 signature keyed with the PHP `APP_KEY`, at most 60 seconds old and compared in constant time, and cover only the caller's own session: the cookie name, whether it was found and readable, the doctor's probe value and the user ID. A wrong signature gets a 403. `oxidize:doctor` destroys the probe session it writes.
+- **Manifest (0.2).** `rust/oxidize.json` holds no secrets: Redis URLs lose their password, and keys and database passwords stay in the environment. A manifest that exists but can't be read stops the Rust app at boot instead of falling back to other settings.
+- **Front door (0.2).** Front-door mode forwards requests to PHP unchanged, cookies included, and is meant for development. It runs only when `OXIDIZE_FRONT_DOOR` is set.
+
 ## Wire-format test coverage
 
 LLVM line coverage from the Rust package's automated suite with the SQLite, MySQL and default Redis features enabled. The separate service-backed end-to-end runs are outside this coverage measurement.
