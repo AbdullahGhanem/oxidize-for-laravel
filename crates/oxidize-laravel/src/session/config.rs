@@ -1,18 +1,26 @@
-//! How the PHP application stores its sessions, read from the same environment variables and
-//! with the same defaults as a Laravel 13 app's `config/session.php`, `config/cache.php` and
-//! `config/database.php`.
+//! How the PHP application stores its sessions.
 //!
-//! Every variable can be overridden with an `OXIDIZE_` prefix, which wins over the plain name.
-//! The Rust app reads `SESSION_*`, `APP_NAME` and `REDIS_*` for its own session and Redis, so
-//! whenever the two apps differ, set the PHP app's values as `OXIDIZE_SESSION_DRIVER`,
-//! `OXIDIZE_SESSION_COOKIE`, and so on.
+//! With a [manifest](crate::manifest) (`rust/oxidize.json`, written by
+//! `php artisan oxidize:manifest`), the settings come from the PHP app's resolved `config()`, and
+//! only secrets come from the environment, under the PHP app's own names: `APP_KEY`,
+//! `APP_PREVIOUS_KEYS` and `REDIS_PASSWORD`. `OXIDIZE_*` variables still override the manifest,
+//! with a deprecation notice at boot, except for the ones that describe where a deployment runs:
+//! `OXIDIZE_REDIS_URL`, `OXIDIZE_REDIS_HOST`, `OXIDIZE_REDIS_PORT`, `OXIDIZE_REDIS_DB`,
+//! `OXIDIZE_REDIS_CACHE_DB` and `OXIDIZE_SESSION_FILES`.
+//!
+//! Without a manifest, Oxidize 0.1's behavior remains and is deprecated: the settings come from
+//! the same environment variables and defaults as a Laravel 13 app's `config/session.php`,
+//! `config/cache.php` and `config/database.php`, each overridable with an `OXIDIZE_` prefix.
 
 use std::fmt;
 use std::path::PathBuf;
 
+use std::cell::RefCell;
+
 use laravel::str::Str;
 
-use crate::env::{Vars, php_truthy};
+use crate::env::{Vars, php_int, php_truthy};
+use crate::manifest::{Manifest, ManifestError};
 
 /// Where and how the PHP app stores sessions.
 #[derive(Clone)]
@@ -69,6 +77,21 @@ pub struct PhpSessionConfig {
     /// `OXIDIZE_LOGIN_URL`: where `PhpAuth` sends guests, such as the PHP app's login page.
     /// Without it, guests get the framework's usual unauthenticated response.
     pub login_url: Option<String>,
+    /// Where the settings came from.
+    pub source: ConfigSource,
+    /// Deprecated variables this configuration read, which the provider reports at boot.
+    pub deprecated: Vec<String>,
+    /// A manifest that exists but can't be used, which stops the app at boot.
+    pub manifest_error: Option<ManifestError>,
+}
+
+/// Where a [`PhpSessionConfig`] came from.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ConfigSource {
+    /// The manifest at this path.
+    Manifest(PathBuf),
+    /// Environment variables, as in Oxidize 0.1. Deprecated.
+    Environment,
 }
 
 /// The session cookie attributes from `config/session.php`.
@@ -118,8 +141,147 @@ impl PhpSessionConfig {
         Self::from_lookup(|name| env.get::<String>(name))
     }
 
-    /// Reads the configuration through any variable lookup, such as a map in tests.
+    /// Reads the configuration through any variable lookup, such as a map in tests: from the
+    /// manifest when there is one, or else from the environment.
     pub fn from_lookup(lookup: impl Fn(&str) -> Option<String>) -> Self {
+        match Manifest::locate(&lookup) {
+            Ok(Some(manifest)) => Self::from_manifest(&manifest, lookup),
+            Ok(None) => Self::from_environment(lookup),
+            Err(error) => Self {
+                manifest_error: Some(error),
+                ..Self::from_environment(lookup)
+            },
+        }
+    }
+
+    /// Reads the configuration from a manifest. Secrets and `OXIDIZE_*` overrides come from
+    /// `lookup`.
+    pub fn from_manifest(manifest: &Manifest, lookup: impl Fn(&str) -> Option<String>) -> Self {
+        let vars = Vars(&lookup);
+        let deprecated = RefCell::new(Vec::new());
+        // An OXIDIZE_ variable that overrides a PHP setting the manifest already has...
+        let replaced = |name: &str| {
+            let value = vars.oxidize_only(name)?;
+            deprecated.borrow_mut().push(format!("OXIDIZE_{name}"));
+            Some(value)
+        };
+        let session = &manifest.session;
+        let default_redis = manifest.redis.connections.get("default");
+        let cache_redis = manifest.redis.connections.get("cache");
+        let nonempty = |value: Option<String>| value.filter(|value| !value.is_empty());
+
+        let redis_password =
+            nonempty(vars.get(manifest.secret_variable("redis_password", "REDIS_PASSWORD")));
+        let redis_username = nonempty(vars.oxidize_only("REDIS_USERNAME"))
+            .or_else(|| default_redis.and_then(|redis| redis.username.clone()));
+        let redis_url = nonempty(vars.oxidize_only("REDIS_URL")).or_else(|| {
+            default_redis
+                .and_then(|redis| redis.url.clone())
+                .map(|url| with_password(&url, redis_password.as_deref()))
+        });
+
+        let config = Self {
+            driver: replaced("SESSION_DRIVER").unwrap_or_else(|| session.driver.clone()),
+            lifetime: replaced("SESSION_LIFETIME")
+                .map_or(session.lifetime, |value| php_int(&value)),
+            encrypt: replaced("SESSION_ENCRYPT")
+                .map_or(session.encrypt, |value| php_truthy(&value)),
+            cookie: Some(replaced("SESSION_COOKIE").unwrap_or_else(|| session.cookie.clone())),
+            table: replaced("SESSION_TABLE").unwrap_or_else(|| session.table.clone()),
+            connection: nonempty(replaced("SESSION_CONNECTION"))
+                .or_else(|| session.connection.clone()),
+            store: nonempty(replaced("SESSION_STORE")).or_else(|| session.store.clone()),
+            app_name: replaced("APP_NAME").unwrap_or_else(|| manifest.app.name.clone()),
+            redis_prefix: Some(
+                replaced("REDIS_PREFIX").unwrap_or_else(|| manifest.redis.prefix.clone()),
+            ),
+            cache_prefix: Some(
+                replaced("CACHE_PREFIX")
+                    .or_else(|| session.cache_prefix.clone())
+                    .unwrap_or_else(|| manifest.cache.prefix.clone()),
+            ),
+            redis: PhpRedisConfig {
+                url: redis_url,
+                host: nonempty(vars.oxidize_only("REDIS_HOST"))
+                    .or_else(|| default_redis.and_then(|redis| redis.host.clone()))
+                    .unwrap_or_else(|| "127.0.0.1".to_owned()),
+                port: vars
+                    .oxidize_only("REDIS_PORT")
+                    .and_then(|port| u16::try_from(php_int(&port)).ok())
+                    .or_else(|| default_redis.and_then(|redis| redis.port))
+                    .unwrap_or(6379),
+                username: redis_username,
+                password: redis_password,
+                database: vars
+                    .oxidize_only("REDIS_DB")
+                    .and_then(|db| u32::try_from(php_int(&db)).ok())
+                    .or_else(|| default_redis.map(|redis| redis.database))
+                    .unwrap_or(0),
+                cache_database: vars
+                    .oxidize_only("REDIS_CACHE_DB")
+                    .and_then(|db| u32::try_from(php_int(&db)).ok())
+                    .or_else(|| cache_redis.map(|redis| redis.database))
+                    .unwrap_or(1),
+            },
+            files: vars
+                .oxidize_only("SESSION_FILES")
+                .map(PathBuf::from)
+                .or_else(|| session.files.clone()),
+            serialization: match replaced("SESSION_SERIALIZATION")
+                .unwrap_or_else(|| session.serialization.clone())
+                .as_str()
+            {
+                "php" => Serialization::Php,
+                "json" => Serialization::Json,
+                _ => Serialization::Auto,
+            },
+            app_key: nonempty(vars.get(manifest.secret_variable("app_key", "APP_KEY"))),
+            app_previous_keys: nonempty(
+                vars.get(manifest.secret_variable("app_previous_keys", "APP_PREVIOUS_KEYS")),
+            ),
+            app_cipher: Some(replaced("APP_CIPHER").unwrap_or_else(|| manifest.app.cipher.clone())),
+            cookie_attributes: CookieAttributes {
+                expire_on_close: replaced("SESSION_EXPIRE_ON_CLOSE")
+                    .map_or(session.expire_on_close, |value| php_truthy(&value)),
+                path: replaced("SESSION_PATH").unwrap_or_else(|| session.path.clone()),
+                domain: nonempty(replaced("SESSION_DOMAIN"))
+                    .or_else(|| nonempty(session.domain.clone())),
+                secure: replaced("SESSION_SECURE_COOKIE")
+                    .map_or(session.secure, |value| php_truthy(&value)),
+                http_only: replaced("SESSION_HTTP_ONLY")
+                    .map_or(session.http_only, |value| php_truthy(&value)),
+                same_site: replaced("SESSION_SAME_SITE")
+                    .or_else(|| session.same_site.clone())
+                    .filter(|value| !value.is_empty())
+                    .map(|value| value.to_ascii_lowercase()),
+                partitioned: replaced("SESSION_PARTITIONED_COOKIE")
+                    .map_or(session.partitioned, |value| php_truthy(&value)),
+            },
+            writes: vars
+                .oxidize_only("SESSION_WRITES")
+                .is_some_and(|value| php_truthy(&value)),
+            fail_closed: vars
+                .oxidize_only("SESSION_FAIL_CLOSED")
+                .is_some_and(|value| php_truthy(&value)),
+            auth_guard: replaced("AUTH_GUARD").unwrap_or_else(|| manifest.auth.guard.clone()),
+            authenticate_session: vars
+                .oxidize_only("AUTHENTICATE_SESSION")
+                .is_none_or(|value| php_truthy(&value)),
+            login_url: vars.oxidize_only("LOGIN_URL").filter(|url| !url.is_empty()),
+            source: ConfigSource::Manifest(manifest.path.clone()),
+            deprecated: Vec::new(),
+            manifest_error: None,
+        };
+
+        Self {
+            deprecated: deprecated.into_inner(),
+            ..config
+        }
+    }
+
+    /// Oxidize 0.1's configuration from environment variables, used when there's no manifest.
+    /// Deprecated: write a manifest with `php artisan oxidize:manifest`.
+    pub fn from_environment(lookup: impl Fn(&str) -> Option<String>) -> Self {
         let vars = Vars(&lookup);
         let optional = |name| vars.get(name).filter(|value: &String| !value.is_empty());
 
@@ -182,6 +344,9 @@ impl PhpSessionConfig {
                 .oxidize_only("AUTHENTICATE_SESSION")
                 .is_none_or(|value| php_truthy(&value)),
             login_url: vars.oxidize_only("LOGIN_URL").filter(|url| !url.is_empty()),
+            source: ConfigSource::Environment,
+            deprecated: Vec::new(),
+            manifest_error: None,
         }
     }
 
@@ -233,6 +398,8 @@ impl fmt::Debug for PhpSessionConfig {
             .field("auth_guard", &self.auth_guard)
             .field("authenticate_session", &self.authenticate_session)
             .field("login_url", &self.login_url)
+            .field("source", &self.source)
+            .field("deprecated", &self.deprecated)
             .finish_non_exhaustive()
     }
 }
@@ -287,6 +454,26 @@ impl PhpRedisConfig {
             Some((authority, _)) => Ok((format!("{scheme}://{authority}"), database)),
             None => Ok((url.clone(), database)),
         }
+    }
+}
+
+/// Puts the password the manifest left out back into a Redis URL that has none.
+fn with_password(url: &str, password: Option<&str>) -> String {
+    let Some(password) = password else {
+        return url.to_owned();
+    };
+    let Some((scheme, rest)) = url.split_once("://") else {
+        return url.to_owned();
+    };
+    let authority_end = rest.find('/').unwrap_or(rest.len());
+    match rest[..authority_end].rsplit_once('@') {
+        Some((user, _)) if user.contains(':') => url.to_owned(),
+        Some((user, host)) => format!(
+            "{scheme}://{user}:{}@{host}{}",
+            encode(password),
+            &rest[authority_end..]
+        ),
+        None => format!("{scheme}://:{}@{rest}", encode(password)),
     }
 }
 
@@ -401,4 +588,6 @@ pub enum ConfigError {
     InvalidRedisUrl,
     #[error("the PHP app's key is invalid: {0}")]
     Key(#[from] crate::encryption::KeyError),
+    #[error(transparent)]
+    Manifest(#[from] ManifestError),
 }

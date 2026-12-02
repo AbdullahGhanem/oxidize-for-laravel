@@ -1,0 +1,106 @@
+{
+    "format": 1,
+    "oxidize": "0.2.0",
+    "laravel": "13.45.0",
+    "app": {
+        "name": "Laravel",
+        "env": "local",
+        "url": "http://localhost:8000",
+        "cipher": "AES-256-CBC"
+    },
+    "secrets": {
+        "app_key": "APP_KEY",
+        "app_previous_keys": "APP_PREVIOUS_KEYS",
+        "database_password": "DB_PASSWORD",
+        "redis_password": "REDIS_PASSWORD"
+    },
+    "session": {
+        "driver": "database",
+        "lifetime": 120,
+        "expire_on_close": false,
+        "encrypt": false,
+        "serialization": "json",
+        "files": null,
+        "connection": null,
+        "table": "sessions",
+        "store": null,
+        "cache_prefix": null,
+        "cookie": "laravel-session",
+        "path": "/",
+        "domain": null,
+        "secure": false,
+        "http_only": true,
+        "same_site": "lax",
+        "partitioned": false
+    },
+    "redis": {
+        "client": "phpredis",
+        "prefix": "laravel-database-",
+        "connections": {
+            "default": {
+                "url": null,
+                "scheme": null,
+                "host": "127.0.0.1",
+                "port": 6379,
+                "username": null,
+                "database": 0
+            },
+            "cache": {
+                "url": null,
+                "scheme": null,
+                "host": "127.0.0.1",
+                "port": 6379,
+                "username": null,
+                "database": 1
+            }
+        }
+    },
+    "cache": {
+        "default": "database",
+        "prefix": "laravel-cache-"
+    },
+    "database": {
+        "default": "sqlite",
+        "connections": {
+            "sqlite": {
+                "driver": "sqlite",
+                "database": "/srv/shop/examples/shop-php/database/database.sqlite",
+                "host": null,
+                "port": null,
+                "username": null,
+                "prefix": ""
+            }
+        }
+    },
+    "auth": {
+        "guard": "web",
+        "driver": "session",
+        "provider": "users",
+        "model": "App\\Models\\User",
+        "table": "users"
+    },
+    "sanctum": null,
+    "queue": {
+        "default": "database",
+        "connections": {
+            "database": {
+                "driver": "database",
+                "table": "jobs",
+                "queue": "default"
+            },
+            "redis": {
+                "driver": "redis",
+                "connection": "default",
+                "queue": "default"
+            }
+        },
+        "failed_table": "failed_jobs",
+        "rust": {
+            "driver": "database",
+            "connection": null,
+            "table": "oxidize_messages",
+            "queue": "default"
+        }
+    },
+    "hash": "sha256:744e69302a74c9c187fa855a263883d8a3021998a72c2283d7567d4fb4a4aac8"
+}

@@ -82,7 +82,9 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use tokio::sync::OnceCell;
 
-pub use config::{ConfigError, CookieAttributes, PhpRedisConfig, PhpSessionConfig, Serialization};
+pub use config::{
+    ConfigError, ConfigSource, CookieAttributes, PhpRedisConfig, PhpSessionConfig, Serialization,
+};
 pub use store::{
     PhpSessionStore, ReadContext, RequestCookies, StoreError, WriteContext, WriteOutcome,
 };
@@ -112,6 +114,10 @@ pub struct PhpSessions {
 impl PhpSessions {
     /// Builds the reader from the configuration, checking it the way PHP would fail at runtime.
     pub fn new(config: &PhpSessionConfig) -> Result<Self, ConfigError> {
+        if let Some(error) = &config.manifest_error {
+            return Err(error.clone().into());
+        }
+
         let key = AppKey::from_env(
             config.app_key.as_deref().unwrap_or_default(),
             config.app_cipher.as_deref(),

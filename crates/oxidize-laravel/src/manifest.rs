@@ -1,0 +1,311 @@
+//! The PHP app's resolved configuration, written by `php artisan oxidize:manifest` to
+//! `rust/oxidize.json`.
+//!
+//! The manifest holds what PHP's `config()` returns, so cached config, config files and `env()`
+//! defaults all count, and the Rust app no longer needs `OXIDIZE_*` copies of the PHP settings.
+//! It never holds secrets: Rust reads `APP_KEY`, `APP_PREVIOUS_KEYS`, `DB_PASSWORD` and
+//! `REDIS_PASSWORD` from the same environment variables the PHP app uses.
+//!
+//! Oxidize looks for the manifest at `OXIDIZE_MANIFEST`, then at `oxidize.json` in the
+//! application's base path (`APP_BASE_PATH`, default the working directory). The PHP side is
+//! `php/src/Manifest.php` in this repository.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+use serde::Deserialize;
+
+/// The manifest format this version reads.
+pub const FORMAT: u32 = 1;
+
+/// The manifest file name inside the Rust app.
+pub const FILE_NAME: &str = "oxidize.json";
+
+/// `rust/oxidize.json`, as `php artisan oxidize:manifest` writes it.
+#[derive(Debug, Clone, Deserialize)]
+#[non_exhaustive]
+pub struct Manifest {
+    pub format: u32,
+    /// The PHP package's version.
+    pub oxidize: String,
+    /// The PHP app's Laravel version.
+    pub laravel: String,
+    pub app: App,
+    #[serde(default)]
+    pub secrets: BTreeMap<String, String>,
+    pub session: Session,
+    pub redis: Redis,
+    pub cache: Cache,
+    pub database: Database,
+    pub auth: Auth,
+    #[serde(default)]
+    pub sanctum: Option<Sanctum>,
+    pub queue: Queue,
+    /// `sha256:` and the hash of the rest, which `oxidize:doctor` compares with a fresh build.
+    pub hash: String,
+    /// Where the manifest was read from.
+    #[serde(skip)]
+    pub path: PathBuf,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[non_exhaustive]
+pub struct App {
+    pub name: String,
+    #[serde(default)]
+    pub env: String,
+    #[serde(default)]
+    pub url: String,
+    pub cipher: String,
+}
+
+/// `config('session')`, resolved.
+#[derive(Debug, Clone, Deserialize)]
+#[non_exhaustive]
+pub struct Session {
+    pub driver: String,
+    pub lifetime: i64,
+    #[serde(default)]
+    pub expire_on_close: bool,
+    #[serde(default)]
+    pub encrypt: bool,
+    pub serialization: String,
+    #[serde(default)]
+    pub files: Option<PathBuf>,
+    #[serde(default)]
+    pub connection: Option<String>,
+    pub table: String,
+    #[serde(default)]
+    pub store: Option<String>,
+    /// The key prefix of the cache store behind a cache-based driver, such as `redis`.
+    #[serde(default)]
+    pub cache_prefix: Option<String>,
+    pub cookie: String,
+    pub path: String,
+    #[serde(default)]
+    pub domain: Option<String>,
+    #[serde(default)]
+    pub secure: bool,
+    pub http_only: bool,
+    #[serde(default)]
+    pub same_site: Option<String>,
+    #[serde(default)]
+    pub partitioned: bool,
+}
+
+/// `config('database.redis')`, without passwords.
+#[derive(Debug, Clone, Deserialize)]
+#[non_exhaustive]
+pub struct Redis {
+    #[serde(default)]
+    pub client: String,
+    #[serde(default)]
+    pub prefix: String,
+    #[serde(default)]
+    pub connections: BTreeMap<String, RedisConnection>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[non_exhaustive]
+pub struct RedisConnection {
+    /// The URL with its password removed.
+    #[serde(default)]
+    pub url: Option<String>,
+    #[serde(default)]
+    pub scheme: Option<String>,
+    #[serde(default)]
+    pub host: Option<String>,
+    #[serde(default)]
+    pub port: Option<u16>,
+    #[serde(default)]
+    pub username: Option<String>,
+    #[serde(default)]
+    pub database: u32,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[non_exhaustive]
+pub struct Cache {
+    #[serde(default)]
+    pub default: Option<String>,
+    #[serde(default)]
+    pub prefix: String,
+}
+
+/// The PHP app's default database connection, and the ones its sessions and queue use.
+#[derive(Debug, Clone, Deserialize)]
+#[non_exhaustive]
+pub struct Database {
+    pub default: String,
+    #[serde(default)]
+    pub connections: BTreeMap<String, DatabaseConnection>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[non_exhaustive]
+pub struct DatabaseConnection {
+    #[serde(default)]
+    pub driver: Option<String>,
+    #[serde(default)]
+    pub database: Option<String>,
+    #[serde(default)]
+    pub host: Option<String>,
+    #[serde(default)]
+    pub port: Option<u16>,
+    #[serde(default)]
+    pub username: Option<String>,
+    #[serde(default)]
+    pub prefix: String,
+}
+
+/// The default guard and the table of its users.
+#[derive(Debug, Clone, Deserialize)]
+#[non_exhaustive]
+pub struct Auth {
+    pub guard: String,
+    #[serde(default)]
+    pub driver: Option<String>,
+    #[serde(default)]
+    pub provider: Option<String>,
+    #[serde(default)]
+    pub model: Option<String>,
+    #[serde(default)]
+    pub table: Option<String>,
+}
+
+/// `config('sanctum')` when Sanctum is installed.
+#[derive(Debug, Clone, Deserialize)]
+#[non_exhaustive]
+pub struct Sanctum {
+    #[serde(default)]
+    pub stateful: Vec<String>,
+    #[serde(default)]
+    pub guard: Vec<String>,
+    #[serde(default)]
+    pub expiration: Option<i64>,
+    #[serde(default)]
+    pub token_prefix: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[non_exhaustive]
+pub struct Queue {
+    pub default: String,
+    #[serde(default)]
+    pub connections: BTreeMap<String, QueueConnection>,
+    #[serde(default)]
+    pub failed_table: Option<String>,
+    /// `config('oxidize.rust_queue')`: where PHP stores messages for Rust.
+    #[serde(default)]
+    pub rust: Option<RustQueue>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[non_exhaustive]
+pub struct QueueConnection {
+    pub driver: String,
+    #[serde(default)]
+    pub connection: Option<String>,
+    #[serde(default)]
+    pub table: Option<String>,
+    #[serde(default)]
+    pub queue: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[non_exhaustive]
+pub struct RustQueue {
+    #[serde(default)]
+    pub driver: Option<String>,
+    #[serde(default)]
+    pub connection: Option<String>,
+    #[serde(default)]
+    pub table: Option<String>,
+    #[serde(default)]
+    pub queue: Option<String>,
+}
+
+/// The manifest can't be used.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
+pub enum ManifestError {
+    #[error("could not read the Oxidize manifest at {path}: {reason}")]
+    Unreadable { path: PathBuf, reason: String },
+    #[error(
+        "the Oxidize manifest at {path} isn't valid ({reason}); regenerate it with `php artisan oxidize:manifest`"
+    )]
+    Invalid { path: PathBuf, reason: String },
+    #[error(
+        "the Oxidize manifest at {path} has format {found}, but this oxidize-laravel reads format {FORMAT}; update the PHP and Rust packages to the same version"
+    )]
+    Format { path: PathBuf, found: u32 },
+}
+
+impl Manifest {
+    /// Finds and reads the manifest through a variable lookup: `OXIDIZE_MANIFEST`, then
+    /// `oxidize.json` in `APP_BASE_PATH` or the working directory. `Ok(None)` when there is none.
+    pub fn locate(lookup: &dyn Fn(&str) -> Option<String>) -> Result<Option<Self>, ManifestError> {
+        if let Some(path) = lookup("OXIDIZE_MANIFEST").filter(|path| !path.is_empty()) {
+            return Self::read(Path::new(&path)).map(Some);
+        }
+
+        let base = lookup("APP_BASE_PATH").unwrap_or_else(|| ".".to_owned());
+        let path = Path::new(&base).join(FILE_NAME);
+        if !path.is_file() {
+            return Ok(None);
+        }
+
+        Self::read(&path).map(Some)
+    }
+
+    /// Reads the manifest at `path`.
+    pub fn read(path: &Path) -> Result<Self, ManifestError> {
+        let json = std::fs::read(path).map_err(|error| ManifestError::Unreadable {
+            path: path.to_owned(),
+            reason: error.to_string(),
+        })?;
+
+        Self::parse(&json, path)
+    }
+
+    /// Parses a manifest's JSON. `path` is only used in errors and kept in [`Manifest::path`].
+    pub fn parse(json: &[u8], path: &Path) -> Result<Self, ManifestError> {
+        // Check the format before the fields, so a newer layout reports the version mismatch...
+        let format = serde_json::from_slice::<serde_json::Value>(json)
+            .map_err(|error| ManifestError::Invalid {
+                path: path.to_owned(),
+                reason: error.to_string(),
+            })?
+            .get("format")
+            .and_then(serde_json::Value::as_u64);
+        match format {
+            Some(format) if format == u64::from(FORMAT) => {}
+            Some(found) => {
+                return Err(ManifestError::Format {
+                    path: path.to_owned(),
+                    found: u32::try_from(found).unwrap_or(u32::MAX),
+                });
+            }
+            None => {
+                return Err(ManifestError::Invalid {
+                    path: path.to_owned(),
+                    reason: "no format number".to_owned(),
+                });
+            }
+        }
+
+        let mut manifest: Self =
+            serde_json::from_slice(json).map_err(|error| ManifestError::Invalid {
+                path: path.to_owned(),
+                reason: error.to_string(),
+            })?;
+        manifest.path = path.to_owned();
+
+        Ok(manifest)
+    }
+
+    /// The environment variable holding a secret, such as `app_key`, by its manifest name.
+    pub fn secret_variable<'a>(&'a self, secret: &'a str, default: &'a str) -> &'a str {
+        self.secrets.get(secret).map_or(default, String::as_str)
+    }
+}

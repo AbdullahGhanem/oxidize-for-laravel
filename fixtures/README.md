@@ -148,6 +148,12 @@ Sources: `Illuminate/Queue/Queue.php` (`createPayload`, `createObjectPayload`, `
 - Redis payloads add `id` (32 random alphanumeric characters) and `attempts` before `delay`. Without a delay the job is pushed with `LuaScripts::push()` (the list and a `1` on `:notify`); with a delay it goes into the `:delayed` sorted set scored by its due time.
 - Database rows have `attempts` 0, `reserved_at` null, and `available_at` = `created_at` + delay.
 
+### manifest/database.json and manifest/redis.json
+
+`php artisan oxidize:manifest --path=...` in `examples/shop-php`, with its default database sessions, and with `SESSION_DRIVER=redis`, `REDIS_URL='tls://user:s3cret@redis.example:6380/2'` and `REDIS_PREFIX=shop-`. The checkout path was replaced with `/srv/shop`, so their `hash` no longer matches. `oxidize:fixtures` doesn't write them. `crates/oxidize-laravel/tests/manifest.rs` reads them, and checks that the Redis password stayed out.
+
+Sources: `php/src/Manifest.php`, which reads `config()`, and `Illuminate/Session/SessionManager.php` (`session.serialization` defaults to `php`, `session.prefix` overrides the cache store's prefix).
+
 ## Not covered yet
 
 - Laravel 11 and 12 apps. Their skeleton config may differ, for example the session cookie name or a missing `serialization` key. Verify with fixtures from those versions before relying on the Laravel 13 defaults.

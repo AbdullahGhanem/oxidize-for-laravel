@@ -40,7 +40,7 @@ pub(crate) fn php_truthy(value: &str) -> bool {
     )
 }
 
-fn php_int(value: &str) -> i64 {
+pub(crate) fn php_int(value: &str) -> i64 {
     let value = value.trim_start();
     let (sign, digits) = match value.strip_prefix('-') {
         Some(rest) => (-1, rest),

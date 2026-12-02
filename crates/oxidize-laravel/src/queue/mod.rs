@@ -154,11 +154,98 @@ impl PhpQueueConfig {
         Self::from_lookup(|name| env.get::<String>(name))
     }
 
+    /// Reads the configuration from the manifest when there is one, or else from the environment.
     pub fn from_lookup(lookup: impl Fn(&str) -> Option<String>) -> Self {
+        match crate::manifest::Manifest::locate(&lookup) {
+            Ok(Some(manifest)) => Self::from_manifest(&manifest, lookup),
+            // PhpSessions reports a broken manifest at boot...
+            _ => Self::from_environment(lookup),
+        }
+    }
+
+    /// The PHP app's queue settings from the manifest. `OXIDIZE_*` variables still win.
+    pub fn from_manifest(
+        manifest: &crate::manifest::Manifest,
+        lookup: impl Fn(&str) -> Option<String>,
+    ) -> Self {
+        let vars = Vars(&lookup);
+        let sessions = PhpSessionConfig::from_manifest(manifest, &lookup);
+        let queue = &manifest.queue;
+        let database = queue.connections.get("database");
+        let redis = queue.connections.get("redis");
+        let rust = queue.rust.as_ref();
+        let setting = |name: &str, value: Option<&String>, default: &str| {
+            vars.oxidize_only(name)
+                .or_else(|| value.cloned())
+                .unwrap_or_else(|| default.to_owned())
+        };
+
+        // The PHP default connection when it's one Oxidize can write to, as in config/queue.php...
+        let php_default = queue
+            .connections
+            .get(&queue.default)
+            .map(|connection| connection.driver.as_str());
+
+        Self {
+            php_connection: vars
+                .oxidize_only("PHP_QUEUE_CONNECTION")
+                .unwrap_or_else(|| {
+                    match php_default {
+                        Some("redis") => "redis",
+                        _ => "database",
+                    }
+                    .to_owned()
+                }),
+            php_database_connection: vars
+                .oxidize_only("DB_QUEUE_CONNECTION")
+                .or_else(|| database.and_then(|database| database.connection.clone()))
+                .filter(|value| !value.is_empty()),
+            php_database_table: setting(
+                "DB_QUEUE_TABLE",
+                database.and_then(|d| d.table.as_ref()),
+                "jobs",
+            ),
+            php_database_queue: setting(
+                "DB_QUEUE",
+                database.and_then(|d| d.queue.as_ref()),
+                "default",
+            ),
+            php_redis_connection: setting(
+                "REDIS_QUEUE_CONNECTION",
+                redis.and_then(|r| r.connection.as_ref()),
+                "default",
+            ),
+            php_redis_queue: setting(
+                "REDIS_QUEUE",
+                redis.and_then(|r| r.queue.as_ref()),
+                "default",
+            ),
+            rust_driver: setting(
+                "RUST_QUEUE_DRIVER",
+                rust.and_then(|r| r.driver.as_ref()),
+                "database",
+            ),
+            rust_connection: vars
+                .oxidize_only("RUST_QUEUE_CONNECTION")
+                .or_else(|| rust.and_then(|r| r.connection.clone()))
+                .filter(|value| !value.is_empty()),
+            rust_table: setting(
+                "RUST_QUEUE_TABLE",
+                rust.and_then(|r| r.table.as_ref()),
+                "oxidize_messages",
+            ),
+            rust_queue: setting("RUST_QUEUE", rust.and_then(|r| r.queue.as_ref()), "default"),
+            redis: sessions.redis.clone(),
+            sessions,
+        }
+    }
+
+    /// Oxidize 0.1's configuration from environment variables. Deprecated.
+    pub fn from_environment(lookup: impl Fn(&str) -> Option<String>) -> Self {
         let vars = Vars(&lookup);
         let optional = |name| vars.get(name).filter(|value: &String| !value.is_empty());
         let text = |name, default: &str| vars.get(name).unwrap_or_else(|| default.to_owned());
-        let sessions = PhpSessionConfig::from_lookup(&lookup);
+        let sessions = PhpSessionConfig::from_environment(&lookup);
 
         Self {
             php_connection: vars
