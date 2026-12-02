@@ -169,3 +169,124 @@ jobs:
                   APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
                   export APP_KEY
                   cargo run --locked -- oxidize:import categories products --check
+
+    gates:
+        # The 0.2 gates on a fresh Laravel 13 app (scripts/gates/). Combinations a runner can't
+        # provide are listed with the reason instead of being dropped from the matrix.
+        name: Gates ${{ matrix.os }} / ${{ matrix.db }} / ${{ matrix.session }} sessions
+        runs-on: ${{ matrix.os }}
+        timeout-minutes: 90
+        strategy:
+            fail-fast: false
+            matrix:
+                os: [ubuntu-latest, macos-latest, windows-latest]
+                db: [sqlite, mysql, pgsql]
+                session: [database, redis]
+        env:
+            # Fresh Laravel for Rust apps share one build directory, as the framework sets up...
+            CARGO_BUILD_BUILD_DIR: '{cargo-cache-home}/build/laravel-rust'
+            GATE_DB: ${{ matrix.db }}
+            GATE_SESSION: ${{ matrix.session }}
+            GATE_DB_USERNAME: ${{ matrix.db == 'pgsql' && 'postgres' || 'root' }}
+            GATE_DB_PASSWORD: gate-password
+            GATE_DB_PORT: ${{ matrix.db == 'pgsql' && '5432' || '3306' }}
+        defaults:
+            run:
+                shell: bash
+        steps:
+            - name: Decide what this runner can run
+              id: plan
+              env:
+                  OS: ${{ matrix.os }}
+                  DB: ${{ matrix.db }}
+                  SESSION: ${{ matrix.session }}
+              run: |
+                  reason=""
+                  gates="1 2 3 4 5"
+                  if [ "$OS" != ubuntu-latest ] && [ "$DB" != sqlite ]; then
+                      reason="Only Linux runners have service containers; the Ubuntu jobs run $DB."
+                  elif [ "$OS" = windows-latest ] && [ "$SESSION" = redis ]; then
+                      reason="GitHub's Windows runners have no Redis server; the Linux and macOS jobs run Redis sessions."
+                  fi
+                  if [ "$OS" = macos-latest ]; then
+                      gates="1 2 3 5"
+                      echo "Gate 4 skipped: macOS runners have no Docker for the Nginx, Caddy and Traefik containers."
+                  elif [ "$OS" = windows-latest ]; then
+                      gates="1 2 5"
+                      echo "Gate 3 skipped: it stops oxidize:dev with SIGINT, which Git Bash can't send to a Windows process."
+                      echo "Gate 4 skipped: Windows runners can't run the Linux proxy containers."
+                  fi
+                  if [ -n "$reason" ]; then
+                      echo "Skipped: $reason"
+                      echo "skip=true" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "skip=false" >> "$GITHUB_OUTPUT"
+                  fi
+                  echo "gates=$gates" >> "$GITHUB_OUTPUT"
+
+            - uses: actions/checkout@v7
+              if: steps.plan.outputs.skip == 'false'
+
+            - name: Start MySQL
+              if: steps.plan.outputs.skip == 'false' && matrix.db == 'mysql'
+              run: docker run -d --name mysql -e MYSQL_ROOT_PASSWORD=gate-password -p 3306:3306 mysql:8.4 && until docker exec mysql mysqladmin ping -h 127.0.0.1 -pgate-password --silent; do sleep 2; done
+
+            - name: Start PostgreSQL
+              if: steps.plan.outputs.skip == 'false' && matrix.db == 'pgsql'
+              run: docker run -d --name pgsql -e POSTGRES_PASSWORD=gate-password -p 5432:5432 postgres:17 && until docker exec pgsql pg_isready -U postgres; do sleep 2; done
+
+            - name: Start Redis
+              if: steps.plan.outputs.skip == 'false' && runner.os != 'Windows'
+              run: |
+                  if [ "$RUNNER_OS" = macOS ]; then
+                      brew install redis >/dev/null && brew services start redis
+                  else
+                      docker run -d --name redis -p 6379:6379 redis:7-alpine
+                  fi
+                  for _ in $(seq 1 30); do (echo PING | nc -w 1 127.0.0.1 6379 | grep -q PONG) && break; sleep 1; done
+
+            - uses: shivammathur/setup-php@v2
+              if: steps.plan.outputs.skip == 'false'
+              with:
+                  php-version: '8.4'
+                  extensions: redis, pdo_sqlite, pdo_mysql, pdo_pgsql
+                  coverage: none
+
+            - uses: dtolnay/rust-toolchain@stable
+              if: steps.plan.outputs.skip == 'false'
+
+            - uses: actions/cache@v6
+              if: steps.plan.outputs.skip == 'false'
+              with:
+                  path: |
+                      ~/.cargo/build/laravel-rust
+                      ~/.cargo/registry
+                  key: gates-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+                  restore-keys: gates-${{ runner.os }}-
+
+            - name: Install the Laravel CLI for Rust
+              if: steps.plan.outputs.skip == 'false'
+              run: |
+                  if [ "$RUNNER_OS" = Windows ]; then
+                      powershell -ExecutionPolicy Bypass -c "irm https://laravel.com/install.ps1 | iex"
+                      cygpath -w "$USERPROFILE/.laravel/bin" >> "$GITHUB_PATH"
+                  else
+                      curl -fsSL https://laravel.com/install.sh | sh
+                      echo "$HOME/.laravel/bin" >> "$GITHUB_PATH"
+                  fi
+
+            - name: Run the gates
+              if: steps.plan.outputs.skip == 'false'
+              env:
+                  GATES: ${{ steps.plan.outputs.gates }}
+              run: |
+                  laravel --version
+                  for gate in $GATES; do
+                      echo "::group::Gate $gate"
+                      if [ "$gate" = 1 ]; then
+                          scripts/gates/gate-1.sh "$GATE_SESSION"
+                      else
+                          "scripts/gates/gate-$gate.sh"
+                      fi
+                      echo "::endgroup::"
+                  done
