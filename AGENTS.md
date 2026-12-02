@@ -213,3 +213,7 @@ The Compose demo uses MySQL. For native development, shop-rust can use `examples
   - CI runs the end-to-end script on SQLite/Redis and MySQL/Redis. Set `E2E_MYSQL_URL` to an empty test database to use MySQL locally. The model check uses the PHP-created demo schema and works across database names.
   - `SECURITY.md` records the review and measured Rust wire-format coverage. The Cargo package includes its MIT notice and README. Repository integration tests use workspace fixtures and stay in the source checkout.
   - Verified 76 Rust workspace tests, 46 tests without default features, the separate live MySQL fixture test, 3 shop-php tests, and both end-to-end runs. The demo schema check, rustfmt, Clippy with warnings denied, actionlint, Cargo package verification and Composer strict validation passed.
+- The README quick start now connects an existing PHP app to a Laravel for Rust app. The bundled Compose shop has its own demo section.
+  - Rechecked 76 Rust workspace tests, 13 PHP package tests with Redis, 3 shop-php tests, and the end-to-end sessions, queues, and doctor checks. Both demo search endpoints returned the same JSON values for 24 guest results.
+- Published `oxidize-laravel` and `jakub-lipinski/oxidize-for-laravel` v0.1.0 to crates.io and Packagist from the existing GitHub tag. Verified the crate archive and installed the Composer package from the public registry.
+- The README benchmark labels higher throughput and lower p95 latency as better.

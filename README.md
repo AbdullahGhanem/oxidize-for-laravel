@@ -11,7 +11,8 @@
 
 <p align="center">
   <a href="https://oxidize.lipinskijakub.pl/">Website</a> ·
-  <a href="https://github.com/jakub-lipinski/oxidize-for-laravel/tree/main/examples">Try the shop</a> ·
+  <a href="https://oxidize.lipinskijakub.pl/docs">Documentation</a> ·
+  <a href="https://oxidize.lipinskijakub.pl/docs/shop-demo">Try the shop</a> ·
   <a href="https://github.com/jakub-lipinski/oxidize-for-laravel/blob/main/docs/routing.md">Routing guide</a> ·
   <a href="https://github.com/jakub-lipinski/oxidize-for-laravel/issues">Report an issue</a>
 </p>
@@ -33,10 +34,35 @@ Oxidize connects an existing PHP Laravel application to a Laravel for Rust app o
 
 ## Quick start
 
+Start with your PHP Laravel app and a Laravel for Rust app. This setup pulls both packages from the `v0.1.0` GitHub release.
+
+In your PHP project:
+
+```sh
+composer config repositories.oxidize vcs https://github.com/jakub-lipinski/oxidize-for-laravel.git
+composer require jakub-lipinski/oxidize-for-laravel:0.1.0
+php artisan oxidize:install
+```
+
+In your Rust project's `Cargo.toml`, add the crate with the feature that matches your database. This example uses MySQL.
+
+```toml
+[dependencies]
+oxidize-laravel = { git = "https://github.com/jakub-lipinski/oxidize-for-laravel.git", tag = "v0.1.0", features = ["database-mysql"] }
+```
+
+1. Register `OxidizeServiceProvider` in the Rust application builder. For authenticated routes, register `PhpAuthServiceProvider::<User>::new()` with the Rust model mapped to your PHP users table.
+2. Point Rust at the shared database and set `OXIDIZE_APP_KEY`, `OXIDIZE_SESSION_DRIVER`, and `OXIDIZE_SESSION_COOKIE` from your PHP app. Give Rust's own session cookie a separate name.
+3. Pick one route and send it to Rust from your reverse proxy. Sign in through PHP and visit that route under the same domain.
+
+The [quick start guide](https://oxidize.lipinskijakub.pl/docs/quick-start) includes the provider setup, session settings, and a first authenticated Rust route.
+
+## Demo shop
+
 Docker Compose runs the PHP and Rust apps with MySQL, Redis, Mailpit, and Caddy.
 
 ```sh
-git clone https://github.com/jakub-lipinski/oxidize-for-laravel.git
+git clone --branch v0.1.0 --depth 1 https://github.com/jakub-lipinski/oxidize-for-laravel.git
 cd oxidize-for-laravel/examples
 docker compose up
 ```
@@ -47,7 +73,7 @@ If port 8080 is busy, start with `SHOP_PORT=18082 docker compose up`. See the [d
 
 ## Search benchmark
 
-<img src="https://raw.githubusercontent.com/jakub-lipinski/oxidize-for-laravel/main/art/readme/search-benchmark.svg" width="760" alt="Demo search medians. PHP: 1,046.7 requests/s and 10.78 ms p95. Rust: 6,626.1 requests/s and 1.80 ms p95.">
+<img src="https://raw.githubusercontent.com/jakub-lipinski/oxidize-for-laravel/main/art/readme/search-benchmark.svg" width="760" alt="Throughput, higher is better (PHP 1,046.7 requests/s, Rust 6,626.1). p95 latency, lower is better (PHP 10.78 ms, Rust 1.80 ms).">
 
 Both endpoints returned the same 24 results from a 50,000-product MySQL catalog. The measurements include Caddy, middleware, the database query, and JSON encoding in the demo stack. [Full results, hardware, and reproduction steps](https://github.com/jakub-lipinski/oxidize-for-laravel/tree/main/examples#benchmark)
 
