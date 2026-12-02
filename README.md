@@ -25,44 +25,41 @@
 
 ## About Oxidize
 
-Oxidize connects an existing PHP Laravel application to a Laravel for Rust app on the same domain. Send a route such as `/search` to Rust while PHP continues to serve the rest of the site. Customers keep their login and cart as they move between the two apps.
+Oxidize connects an existing PHP Laravel application to a Laravel for Rust app on the same domain. Send a route such as `/search` to Rust while PHP continues to serve the rest of the site. Customers keep their login and cart as they move between the two apps. If you know Laravel, you can use it without setting up Rust infrastructure by hand.
 
+- **Set up in three commands.** `oxidize:install` creates the Rust app with the official installer and connects it to your PHP app. `oxidize:dev` runs both behind one URL.
+- **No settings to copy.** The PHP app's resolved config goes into a manifest the Rust app reads. Secrets stay in the environment variables you already use.
 - **Read PHP sessions.** Use database, Redis, file, or cookie sessions, in PHP serialization or JSON. Rust reads them by default and changes them only when you opt in.
-- **Reuse authentication and CSRF.** Resolve the same customer in Rust and verify form tokens issued by PHP.
+- **Reuse authentication and CSRF.** Resolve the same user in Rust and verify form tokens issued by PHP.
 - **Send jobs both ways.** Move messages between PHP and Rust over a database or Redis. Existing PHP workers can handle jobs sent from Rust.
-- **Work with the existing schema.** Generate Rust models from the database, check them for drift in CI, and use `oxidize:doctor` to check the bridge configuration.
+- **Generate the proxy rules.** `oxidize:proxy` turns the Rust app's routes into Nginx, Caddy or Traefik configuration, and `oxidize:doctor` checks the whole setup and prints a fix for each problem.
 
 ## Quick start
 
-Start with your PHP Laravel app and a Laravel for Rust app. This setup pulls both packages from the `v0.1.0` GitHub release.
-
-In your PHP project:
+You need Rust 1.99 or later and the [Laravel CLI for Rust](https://laravel.com/rust/docs/installation). In your Laravel 11, 12 or 13 app:
 
 ```sh
-composer config repositories.oxidize vcs https://github.com/jakub-lipinski/oxidize-for-laravel.git
-composer require jakub-lipinski/oxidize-for-laravel:0.1.0
+composer require jakub-lipinski/oxidize-for-laravel
 php artisan oxidize:install
+php artisan oxidize:dev
 ```
 
-In your Rust project's `Cargo.toml`, add the crate with the feature that matches your database. This example uses MySQL.
+Open the URL `oxidize:dev` prints. `/oxidize/health` answers from Rust, and after you log in through PHP, `/oxidize/whoami` shows the same user. Every other path is served by your PHP app.
 
-```toml
-[dependencies]
-oxidize-laravel = { git = "https://github.com/jakub-lipinski/oxidize-for-laravel.git", tag = "v0.1.0", features = ["database-mysql"] }
-```
+The docs come in three levels:
 
-1. Register `OxidizeServiceProvider` in the Rust application builder. For authenticated routes, register `PhpAuthServiceProvider::<User>::new()` with the Rust model mapped to your PHP users table.
-2. Point Rust at the shared database and set `OXIDIZE_APP_KEY`, `OXIDIZE_SESSION_DRIVER`, and `OXIDIZE_SESSION_COOKIE` from your PHP app. Give Rust's own session cookie a separate name.
-3. Pick one route and send it to Rust from your reverse proxy. Sign in through PHP and visit that route under the same domain.
+- [Level 1: Your first Rust endpoint](docs/level-1-first-endpoint.md): install, run, and add a route.
+- [Level 2: Integration](docs/level-2-integration.md): the manifest, sessions, authentication, CSRF, Sanctum, models and queues.
+- [Level 3: Production](docs/level-3-production.md): proxy generation, front-door trade-offs, processes, deploys, monitoring and security. Production still runs two processes, PHP and the Rust binary, behind one proxy.
 
-The [quick start guide](https://oxidize.lipinskijakub.pl/docs/quick-start) includes the provider setup, session settings, and a first authenticated Rust route.
+The crate is [`oxidize-laravel`](https://crates.io/crates/oxidize-laravel) on crates.io (`cargo add oxidize-laravel`), which `oxidize:install` adds for you.
 
 ## Demo shop
 
 Docker Compose runs the PHP and Rust apps with MySQL, Redis, Mailpit, and Caddy.
 
 ```sh
-git clone --branch v0.1.0 --depth 1 https://github.com/jakub-lipinski/oxidize-for-laravel.git
+git clone --branch v0.2.0 --depth 1 https://github.com/jakub-lipinski/oxidize-for-laravel.git
 cd oxidize-for-laravel/examples
 docker compose up
 ```
@@ -89,10 +86,10 @@ The workspace passed **76 Rust tests**. The PHP package passed **13 tests per co
 
 ## Compatibility and docs
 
-| | Supported in 0.1.0 |
+| | Supported in 0.2.0 |
 | --- | --- |
 | PHP application | Laravel 11–13, with each version's PHP requirements |
-| Rust application | Rust 1.99+ and Laravel for Rust 0.1.x |
+| Rust application | Rust 1.99+, Laravel for Rust 0.1.x, and the Laravel CLI for Rust |
 | Database models | SQLite, MySQL/MariaDB, and PostgreSQL |
 | License | MIT |
 

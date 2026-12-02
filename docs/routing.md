@@ -1,5 +1,7 @@
 # Route one path to Rust
 
+You don't need to write these rules by hand. `php artisan oxidize:proxy nginx|caddy|traefik` generates them from the Rust app's routes; see [Level 3: Production](level-3-production.md#generate-the-proxy-rules). This page shows the hand-written rules for the demo shop, and what each one does.
+
 Use one public origin for the shop. PHP serves login, cart, and the rest of the site. Rust serves `/search`, `/search/api`, and the quote form posted under `/search/{id}/quote`. Preserve the path, query string, method, and cookies at the proxy.
 
 Set the same public `APP_URL` for both apps. Configure Oxidize with PHP's encryption key, session cookie name, and Redis settings. Use a distinct cookie name for Rust's own session. PHP owns the shared schema. Keep Rust migrations on a separate database or schema.
