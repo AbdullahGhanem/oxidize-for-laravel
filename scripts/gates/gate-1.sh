@@ -54,7 +54,7 @@ for driver in "${drivers[@]}"; do
     rust() {
         local mode=$1 jar=$2 expected=$3
         (cd "$root" && env "E2E_MODE=$mode" "E2E_DRIVER=$driver" "E2E_COOKIE_JAR=$jar" "E2E_EXPECTED=$expected" \
-            "E2E_RUST_APP=$app/rust" "APP_KEY=$app_key" \
+            "E2E_RUST_APP=$(native_path "$app/rust")" "APP_KEY=$app_key" \
             "DATABASE_URL=$(rust_database_url "$app")" \
             cargo test -p oxidize-laravel --features "$features" --test e2e --quiet -- --ignored --nocapture) \
             || fail "$driver: Rust e2e ($mode)"

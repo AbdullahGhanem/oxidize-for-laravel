@@ -40,7 +40,7 @@ gate_cleanup() {
     if [ "${GATE_KEEP:-0}" = 1 ]; then
         echo "Kept $gate_work"
     else
-        rm -rf "$gate_work"
+        rm -rf "$gate_work" 2>/dev/null || true
     fi
 }
 trap gate_cleanup EXIT
@@ -117,11 +117,20 @@ configure_sessions() {
     fi
 }
 
+# A path native programs understand: D:/... on Windows, unchanged elsewhere.
+native_path() {
+    if command -v cygpath >/dev/null; then cygpath -m "$1"; else echo "$1"; fi
+}
+
 # The Rust test's DATABASE_URL and crate features for a fresh app's database.
 rust_database_url() {
     local app=$1
     case $GATE_DB in
-        sqlite) echo "sqlite://$app/database/database.sqlite" ;;
+        sqlite)
+            local path="$app/database/database.sqlite"
+            # Rust on Windows needs D:/..., not Git Bash's /d/... or /tmp/...
+            if command -v cygpath >/dev/null; then path=$(cygpath -m "$path"); fi
+            echo "sqlite://$path" ;;
         *)
             local scheme=mysql
             [ "$GATE_DB" = pgsql ] && scheme=postgres
