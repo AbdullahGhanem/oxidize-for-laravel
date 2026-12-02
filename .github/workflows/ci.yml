@@ -285,6 +285,8 @@ jobs:
                   GATES: ${{ steps.plan.outputs.gates }}
               run: |
                   laravel --version
+                  # On Windows the Laravel CLI looks for the built binary under target/ itself...
+                  if [ "$RUNNER_OS" = Windows ]; then unset CARGO_BUILD_BUILD_DIR; fi
                   for gate in $GATES; do
                       echo "::group::Gate $gate"
                       if [ "$gate" = 1 ]; then
