@@ -72,7 +72,8 @@ fresh_app() {
         composer config repositories.oxidize path "$repository"
         composer config minimum-stability dev
         composer config prefer-stable true
-        COMPOSER_MIRROR_PATH_REPOS=1 composer require 'jakub-lipinski/oxidize-for-laravel:*@dev' --no-interaction --no-progress --quiet
+        COMPOSER_MIRROR_PATH_REPOS=1 composer require 'jakub-lipinski/oxidize-for-laravel:*@dev' --no-interaction --no-progress \
+            > "$gate_work/composer-require.log" 2>&1 || { cat "$gate_work/composer-require.log" >&2; fail "composer require"; }
         cp "$root/scripts/gates/stubs/oxidize-gate-routes.php" routes/oxidize-gate.php
         printf "\nrequire __DIR__.'/oxidize-gate.php';\n" >> routes/web.php
     )
