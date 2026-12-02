@@ -13,6 +13,8 @@ concurrency:
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
+    # Authenticated downloads, so parallel jobs don't hit GitHub's anonymous rate limit (HTTP 429)...
+    COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ github.token }}"}}'
     CARGO_TERM_COLOR: always
     CARGO_INCREMENTAL: 0
     # Override .cargo/config.toml's shared local build-dir so rust-cache can cache it...
