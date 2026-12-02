@@ -71,6 +71,29 @@ class Toolchain
         return null;
     }
 
+    /**
+     * Environment overrides for a process in the Rust app: they unset the variables Laravel's
+     * Dotenv put into this process from the PHP app's .env (Illuminate/Support/Env.php enables
+     * putenv by default), so the Rust app reads its own rust/.env instead.
+     *
+     * @return array<string, false>
+     */
+    public function rustEnvironment(): array
+    {
+        $file = app()->environmentFilePath();
+        if (! is_file($file)) {
+            return [];
+        }
+
+        try {
+            $keys = array_keys(\Dotenv\Dotenv::parse((string) file_get_contents($file)));
+        } catch (\Throwable) {
+            return [];
+        }
+
+        return array_fill_keys(array_values(array_filter($keys, fn ($key) => getenv($key) !== false)), false);
+    }
+
     /** The official install commands for this OS. */
     public function installInstructions(): string
     {

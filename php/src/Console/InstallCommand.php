@@ -76,6 +76,7 @@ class InstallCommand extends Command
                 return self::FAILURE;
             }
             $this->changes[] = "Created the Rust app in {$this->relative($rust)}";
+            $this->leaveStarterRoutesToPhp($rust);
         }
 
         // 4. The crate, the provider and the routes.
@@ -224,6 +225,30 @@ class InstallCommand extends Command
         $this->changes[] = 'Added oxidize-laravel '.($path ? "from $path" : Oxidize::PACKAGE_VERSION)." with $feature";
 
         return true;
+    }
+
+    /**
+     * A new Rust app answers `/` with its welcome page and `/api/version`. Routes defined in Rust
+     * win in front-door mode and in the generated proxy configs, so the PHP app keeps these paths.
+     */
+    private function leaveStarterRoutesToPhp(string $rust): void
+    {
+        $starter = [
+            'src/routes/web.rs' => '    route.get("/", welcome::show);',
+            'src/routes/api.rs' => '    route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));',
+        ];
+
+        foreach ($starter as $file => $line) {
+            $path = $rust.'/'.$file;
+            $source = is_file($path) ? file_get_contents($path) : '';
+            if (str_contains($source, $line)) {
+                $source = str_replace($line, "    // The PHP app serves this path; oxidize:install left the starter route out:\n    // ".ltrim($line), $source);
+                // The welcome handler and json! are then unused...
+                $source = str_replace(['use crate::http::handlers::welcome;', 'use serde_json::json;'], ['', ''], $source);
+                file_put_contents($path, preg_replace("/\n{3,}/", "\n\n", $source));
+                $this->changes[] = "Left the starter route in $file to PHP";
+            }
+        }
     }
 
     private function registerProviders(string $rust): void
@@ -491,7 +516,7 @@ class InstallCommand extends Command
     /** Runs a command, streaming its output, and returns its exit code. */
     private function runProcess(array $command, string $cwd, bool $quiet = false): int
     {
-        $process = new Process($command, $cwd, null, null, null);
+        $process = new Process($command, $cwd, app(Toolchain::class)->rustEnvironment(), null, null);
 
         return $process->run(function (string $type, string $output) use ($quiet) {
             if (! $quiet || $type === Process::ERR) {

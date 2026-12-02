@@ -51,7 +51,7 @@ class DevCommand extends Command
         }
 
         $this->start('rust', new Process([$toolchain->laravelCli(), 'dev'], $rust, [
-            ...$this->withoutPhpEnv(),
+            ...$toolchain->rustEnvironment(),
             'SERVER_PORT' => (string) $port,
             'OXIDIZE_FRONT_DOOR' => $upstream,
             'OXIDIZE_FRONT_DOOR_HOST' => $upstreamHost ? 'upstream' : '',
@@ -88,29 +88,6 @@ class DevCommand extends Command
         $this->stopAll();
 
         return self::SUCCESS;
-    }
-
-    /**
-     * Unsets, for the Rust process, the variables Laravel's Dotenv put into this process from the
-     * PHP app's .env, so the Rust app reads its own rust/.env instead (Illuminate/Support/Env.php
-     * enables putenv by default).
-     *
-     * @return array<string, false>
-     */
-    private function withoutPhpEnv(): array
-    {
-        $file = $this->laravel->environmentFilePath();
-        if (! is_file($file)) {
-            return [];
-        }
-
-        try {
-            $keys = array_keys(\Dotenv\Dotenv::parse(file_get_contents($file)));
-        } catch (Throwable) {
-            return [];
-        }
-
-        return array_fill_keys(array_filter($keys, fn ($key) => getenv($key) !== false), false);
     }
 
     /**
