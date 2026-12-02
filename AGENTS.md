@@ -52,7 +52,7 @@ Re-read the guides before relying on these (session, authentication, queues, pac
 
 Before using ANY laravel-rust API, read the matching guide in the version-matched docs. Never rely on memory.
 
-- Run `scripts/framework-docs.sh` to get the docs path for the `laravel-rust` version in `Cargo.lock` (currently `.cache/laravel-rust-docs/0.1.2/docs`). Start from `documentation.md`. See Framework notes for why this replaces `docs-path.sh`.
+- Run `scripts/framework-docs.sh` to get the docs path for the `laravel-rust` version in `Cargo.lock` (currently `.cache/laravel-rust-docs/0.1.4/docs`). Start from `documentation.md`. See Framework notes for why this replaces `docs-path.sh`.
 - Framework source: `~/.cargo/registry/src/*/laravel-rust-<version>/` and the `laravel-rust-*` sub-crates next to it.
 - API reference: https://docs.rs/laravel-rust
 - Skills for laravel-rust apps live in `.agents/skills/`. The AGENTS.md of a fresh app is in `docs/agents/laravel-rust-app-AGENTS.md`.
@@ -78,6 +78,8 @@ PHP:
 
 End to end:
 
+- `scripts/gates/gate-{1..5}.sh` each create a FRESH Laravel 13 app in a temp dir (composer create-project, this repo's package through a path repository) and test one 0.2 feature: 1 the manifest with zero `OXIDIZE_*` (pass `database` and/or `redis`), 2 `oxidize:install`, 3 `oxidize:dev` and the front door, 4 generated Nginx/Caddy/Traefik configs in Docker, 5 the doctor against five breakages. `GATE_DB=sqlite|mysql|pgsql` (with `GATE_DB_HOST/PORT/USERNAME/PASSWORD`), `GATE_SESSION=database|redis`, `GATE_REDIS_PORT`, `GATE_KEEP=1`. They need `~/.laravel/bin` and `~/.cargo/bin` on `PATH`. CI runs them in the `gates` matrix.
+
 - `scripts/e2e.sh [drivers...]` logs a user in on shop-php for each session driver (database on SQLite, redis, file, cookie) and checks with `crates/oxidize-laravel/tests/e2e.rs` that Rust reads the same session, user and cart. It uses Redis at `E2E_REDIS_HOST:E2E_REDIS_PORT` (default `127.0.0.1:6379`) or starts the docker compose `redis` service. CI runs it in `.github/workflows/ci.yml`.
 
 Examples:
@@ -92,6 +94,9 @@ Examples:
 - `cookie`: `decrypt_php_cookie(encrypter, name, value)` and `cookie_value_prefix`.
 - `php_serde`: `PhpValue`, `serialize`, `unserialize` / `unserialize_with_limits` (defaults: depth 128, 8 MiB), and `PhpValue::to_json` / `from_json`.
 - `session`: `PhpSessionConfig` (env with `OXIDIZE_` overrides; the table of variables is in the module docs, `src/session/mod.rs`), the `PhpSessionStore` trait with database, redis, file and cookie drivers, `PhpSessions` (the singleton) and the `PhpSession` extractor. Read-only.
+- `manifest`: `Manifest` (`rust/oxidize.json`, format 1), found at `OXIDIZE_MANIFEST` or `oxidize.json` in `APP_BASE_PATH`. `PhpSessionConfig::from_lookup` and `PhpQueueConfig::from_lookup` use it when present (`ConfigSource::Manifest`), reading only secrets from the env (`APP_KEY`, `APP_PREVIOUS_KEYS`, `REDIS_PASSWORD`); `OXIDIZE_*` copies still win and are listed in `deprecated`. Without it they fall back to the 0.1 env reading (`ConfigSource::Environment`, deprecated). A broken manifest fails `PhpSessions::new` at boot.
+- `front_door`: with `OXIDIZE_FRONT_DOOR=<php url>` the provider registers a fallback outside any middleware group (`routing().routes()`, no body limit or timeout) that streams unmatched requests to PHP via reqwest, restores spoofed methods to POST, keeps `Host` (or the upstream's with `OXIDIZE_FRONT_DOOR_HOST=upstream`), adds `X-Forwarded-*`, and relays 101 upgrades.
+- `probe`: `GET /_oxidize/probe`, always registered outside middleware groups. Unsigned: runtime and version. Signed (`X-Oxidize-Probe: <time>.<hmac-sha256("oxidize-probe-v1\n<time>", APP_KEY)>`, 60 s): how Rust reads the caller's PHP session, registered `PhpAuth` guards, queue settings. 403 on a bad signature.
 - `OxidizeServiceProvider` registers the `PhpSessionConfig` section, the `PhpSessions` singleton (resolved at boot so a bad config stops the app), the global `keep_php_cookies` middleware, and for the redis driver a Redis connection named `oxidize.php-sessions`.
 - `auth` (needs a database feature): `PhpAuth<U, P = model::Users<U>>`, a `RequestGuard` mirroring `SessionGuard::user()` (session key, then the remember-me cookie, then the `AuthenticateSession` password fingerprint), and `PhpAuthServiceProvider::<User>::new().guard(..)`, which registers it. Routes use `route.middleware(Authenticate::via::<PhpAuth<User>>())` and handlers take `Authenticated<User>`.
 - `csrf`: `PhpCsrf` middleware checking `_token`, `X-CSRF-TOKEN` or `X-XSRF-TOKEN` against the PHP session's `_token` in constant time (419 on mismatch). Routes using it need `.without_middleware::<PreventRequestForgery>()`.
@@ -100,6 +105,7 @@ Examples:
   - Rust → PHP: `to_php(name, payload).on_queue(..).delay(..).tries(..).backoff(..).dispatch().await` writes a genuine PHP job for `Oxidize\Jobs\HandleRustMessage` (`queue/php.rs`) into the PHP `jobs` table or Redis queue (`OXIDIZE_PHP_QUEUE_CONNECTION`), byte for byte as PHP would. PHP's `queue:work` or Horizon runs it.
   - PHP → Rust: `providers.add(from_php::<Job>("name"))` routes a message name to an ordinary Rust job. The provider adds an `oxidize` queue connection whose driver (`queue/driver.rs`) reads `oxidize_messages` or the `oxidize:messages:{queue}` Redis list (`OXIDIZE_RUST_QUEUE_DRIVER`) and hands the worker a Rust payload for that job, so `laravel queue:work oxidize` applies the job's own `tries`, `backoff` and failed-job handling. Unknown names and envelope versions fail as `oxidize.unhandled-php-message` with the reason.
   - Why the two apps never share `jobs` or `failed_jobs`: see the `queue` module docs. The Rust app sets `DB_QUEUE_FAILED_TABLE=oxidize_failed_jobs`.
+- PHP commands: `oxidize:manifest` (`--check`, `--if-installed` for the Composer hook), `oxidize:install` (`--force`, `--skip-build`, `--crate-path` for a local crate checkout), `oxidize:dev` (`--port`, `--php-port`, `--no-herd`), `oxidize:proxy nginx|caddy|traefik` (`ProxyConfig` builds the rules; snapshots in `php/tests/.pest/snapshots`), `oxidize:doctor` (`--fix`, `--rust-url`, `--url`, `--local`). `Toolchain` finds rustc/cargo/the Laravel CLI and builds the clean env for Rust processes; `RustApp` edits `rust/src/app.rs`.
 - PHP package: `Oxidize\Oxidize` (facade `Oxidize`) with `handle(name, Handler::class)` and `toRust(name, payload, queue, delay)`, the `HandleRustMessage` job, `UnknownRustMessage`, and a migration for `oxidize_messages` and `oxidize_failed_jobs` (Laravel for Rust's failed-jobs columns). Handlers receive `array $payload`, `array $message` and `HandleRustMessage $job` by method injection.
 - Features: `redis` (default), and `database-sqlite`, `database-mysql` or `database-postgres` for the database driver. shop-rust enables `database-mysql` and `database-sqlite`. The `oxidize` queue connection needs at least one of them.
 - Tests in `crates/oxidize-laravel/tests/` load `fixtures/` through `tests/common/mod.rs`.
@@ -150,6 +156,13 @@ The Compose demo uses MySQL. For native development, shop-rust can use `examples
 - `#[job]` and `#[derive(Queueable)]` work in a library crate: the job registers itself in the application that links it.
 - `[profile.*]` in a workspace member's `Cargo.toml` is ignored, so the dev profile from the development guide lives in the root `.cargo/config.toml`. shop-rust's generated `.cargo/config.toml`, `Cargo.lock`, `.github/` and `[profile]` section were removed in favor of the root ones.
 
+- laravel-rust 0.1.4 (what `laravel new --rust` resolves on 2026-12-02) has no tag in laravel/rust-framework; `scripts/framework-docs.sh` falls back to the default branch's docs.
+- A fallback route is keyed by domain and prefix, and the application's own fallback replaces a package's. Front-door mode therefore needs the app's `route.fallback(async || laravel::abort(404))` removed; `oxidize:install` replaces it with a comment.
+- `laravel route:list --json` prints `[{"methods","uri","domain","handler","middleware"}]`; fallbacks appear as `/{fallback}` with methods `["ANY"]`. The health route (`/up`) isn't listed.
+- `Request::method()`, `input()` and `query_param()` aren't public in 0.1.4. The front door reads the method from `into_http()` and re-reads the buffered URL-encoded body for `_method`.
+- `Section<T>` works as a handler extractor for sections a provider set with `config.set(..)`.
+- Laravel's PHP `Env` enables putenv, so every child process of `php artisan` inherits the PHP `.env` (`LOG_CHANNEL=stack` makes the Rust app refuse to boot). `Toolchain::rustEnvironment()` unsets those keys for Rust processes.
+- A new Laravel for Rust app has a `/` welcome route and `/api/version`. They would take those paths from PHP, so `oxidize:install` comments them out when it creates the app.
 - Laravel for Rust 0.1.2 hardcodes the history table `migrations` in `laravel-rust-database/src/db/migrations.rs`. There is no migration-table setting. `migrate --database=<connection>` selects another connection (see `laravel-rust/src/db/commands.rs`). PHP owns the shared schema. Point Rust migrations at their own database or PostgreSQL schema.
 - The model macro requires a single supported key. Its `belongs_to(foreign_key = ..., owner_key = ...)` options name the **Rust fields**, including when `#[column]` maps them to different SQL names. In 0.1.2, SQLite implicit `REFERENCES table` has a null target in `pragma_foreign_key_list` that `Schema::foreign_keys` cannot decode. The importer resolves that target to the referenced table's primary key. The 0.1.2 macro requires the relation to be optional exactly when its foreign-key field is optional.
 
@@ -217,3 +230,12 @@ The Compose demo uses MySQL. For native development, shop-rust can use `examples
   - Rechecked 76 Rust workspace tests, 13 PHP package tests with Redis, 3 shop-php tests, and the end-to-end sessions, queues, and doctor checks. Both demo search endpoints returned the same JSON values for 24 guest results.
 - Published `oxidize-laravel` and `jakub-lipinski/oxidize-for-laravel` v0.1.0 to crates.io and Packagist from the existing GitHub tag. Verified the crate archive and installed the Composer package from the public registry.
 - The README benchmark labels higher throughput and lower p95 latency as better.
+- Oxidize 0.2: "If you know Laravel, you can use Oxidize without becoming a Rust infrastructure engineer."
+  - Phase 1, config manifest. GATE 1 passed (2026-12-02) on fresh apps with database (SQLite and MySQL) and Redis sessions: the manifest holds the resolved settings and no `APP_KEY`, `--check` agrees, and the e2e auth test (session, remember-me, CSRF, password change, logout) passed with zero `OXIDIZE_*` variables. The 0.1 `scripts/e2e.sh` (env mode) still passes for all four drivers and both queue transports.
+  - Phase 2, `oxidize:install`. GATE 2 passed: fresh app, `--no-interaction`, `cargo build`, `/oxidize/health` and `/oxidize/whoami` for a guest and a PHP-logged-in user, and a second run changed nothing.
+  - Phase 3, `oxidize:dev` and front-door mode. GATE 3 passed: one URL, `[php]`/`[rust]` logs, login through a PHP route then `/oxidize/whoami` in Rust, PHP pages and PHP's 404 through the front door, logout reflected in Rust, Ctrl+C stops everything with no orphans. Crate tests cover headers, cookies, spoofed methods, raw bodies, redirects, 502 and a WebSocket upgrade.
+  - Phase 4, `oxidize:proxy`. GATE 4 passed for Nginx 1.29, Caddy 2.10 and Traefik 3.5 in Docker: 11 paths each (exact, trailing slash, required and optional parameters, overlapping prefixes) plus a login visible to Rust. Snapshot tests cover all three formats with tricky routes.
+  - Phase 5, doctor. GATE 5 passed on SQLite and on MySQL with Redis sessions: baseline 9/9, then a stale manifest, a wrong `APP_KEY`, a missing provider, a wrong cookie name and a URL that doesn't reach Rust were each detected with the fix; `--fix` regenerated the manifest, registered the provider and wrote `rust/proxy/{nginx.conf,Caddyfile}`.
+  - Phase 6, docs in `docs/level-{1,2,3}-*.md`, the README quick start and `CHANGELOG.md`. Versions bumped to 0.2.0 in lockstep (`Cargo.toml`, `Oxidize::PACKAGE_VERSION`).
+  - Not done: the demo shop still configures Rust through 0.1 `OXIDIZE_*` variables (it works, with a deprecation warning). Sanctum API tokens aren't verified in Rust. The front door can't proxy to HTTPS upstreams with untrusted certificates.
+
