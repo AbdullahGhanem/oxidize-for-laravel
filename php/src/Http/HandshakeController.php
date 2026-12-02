@@ -5,6 +5,7 @@ namespace Oxidize\Http;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Oxidize\Manifest;
 use Throwable;
 
 class HandshakeController
@@ -49,6 +50,7 @@ class HandshakeController
                 ->map(fn (array $queue) => array_intersect_key($queue, array_flip(['driver', 'table', 'queue'])))
                 ->values(),
             'migrations' => $this->migrations(),
+            'manifest_hash' => app(Manifest::class)->build()['hash'],
         ];
 
         return response()->json($response)->header('Cache-Control', 'no-store');

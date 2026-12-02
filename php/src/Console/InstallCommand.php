@@ -6,6 +6,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Oxidize\Manifest;
 use Oxidize\Oxidize;
+use Oxidize\RustApp;
 use Oxidize\Toolchain;
 use Symfony\Component\Process\Process;
 use Throwable;
@@ -253,33 +254,9 @@ class InstallCommand extends Command
 
     private function registerProviders(string $rust): void
     {
-        $file = $rust.'/src/app.rs';
-        $source = file_get_contents($file);
-        if (str_contains($source, 'OxidizeServiceProvider')) {
-            return;
+        if (RustApp::registerProviders($rust)) {
+            $this->changes[] = 'Registered OxidizeServiceProvider and PhpAuthServiceProvider in src/app.rs';
         }
-
-        $providers = "providers.add(oxidize_laravel::OxidizeServiceProvider);\n"
-            ."            providers.add(oxidize_laravel::PhpAuthServiceProvider::<User>::new());";
-
-        if (preg_match('/\.with_providers\(\|(\w+)(?:, *_)?\|\s*\{/', $source, $match, PREG_OFFSET_CAPTURE)) {
-            $insert = $match[0][1] + strlen($match[0][0]);
-            $source = substr($source, 0, $insert)."\n            ".str_replace('providers.', $match[1][0].'.', $providers).substr($source, $insert);
-        } else {
-            $source = preg_replace(
-                '/Application::configure\(\)\n/',
-                "Application::configure()\n        .with_providers(|providers| {\n            $providers\n        })\n",
-                $source,
-                1,
-            );
-        }
-
-        if (! str_contains($source, 'use crate::models::User;')) {
-            $source = preg_replace('/^(use [^\n]+;\n)(?!use )/m', "$1use crate::models::User;\n", $source, 1);
-        }
-
-        file_put_contents($file, $source);
-        $this->changes[] = 'Registered OxidizeServiceProvider and PhpAuthServiceProvider in src/app.rs';
     }
 
     /** Points the Rust User model at the PHP users table when it isn't `users`. */
