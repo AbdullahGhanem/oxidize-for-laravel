@@ -16,7 +16,7 @@ If you know Laravel, you can now set up Oxidize without wiring the Rust side by 
 - `php artisan oxidize:doctor` checks the PHP app, the toolchain and provider, the manifest, the database, a real session round trip, the auth and queue bridges, the proxy and version lockstep, with a fix for each failure. `--fix` regenerates the manifest, registers a missing provider and writes proxy configs to files.
 - `GET /_oxidize/probe` in the crate, signed with the PHP `APP_KEY`, which the doctor uses to check the running Rust app.
 - Documentation in three levels: a first endpoint, integration, and production.
-- Gate scripts in `scripts/gates/` that test each feature on a fresh Laravel 13 app, run in CI on Linux, macOS and Windows with SQLite, MySQL and PostgreSQL, and database and Redis sessions where the runner supports them.
+- Gate scripts in `scripts/gates/` that test each feature on a fresh Laravel 13 app, run in CI on Linux (SQLite, MySQL and PostgreSQL, database and Redis sessions, all five gates), macOS (SQLite, gates 1, 2, 3 and 5) and Windows (SQLite, the manifest gate). On the Windows runner, the official `laravel new --rust` fails with "the application has no binary" before Oxidize runs, so the installer isn't verified on Windows yet.
 
 ### Changed
 
