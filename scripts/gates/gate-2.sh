@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# GATE 2: `php artisan oxidize:install --no-interaction` on a fresh Laravel 13 app creates the
+# Rust app in ./rust with the official installer, `cargo build` succeeds there, and both
+# scaffolded routes answer: /oxidize/health, and /oxidize/whoami for a guest and for a user
+# logged in on PHP. Running the installer again changes nothing.
+#
+# The crate comes from this checkout (--crate-path) until the release is on crates.io.
+#
+#   scripts/gates/gate-2.sh
+set -euo pipefail
+source "$(dirname "$0")/lib.sh"
+
+app="$gate_work/app"
+fresh_app "$app"
+(cd "$app" && php artisan migrate --force --no-interaction --quiet)
+
+log "Installing Oxidize"
+(cd "$app" && php artisan oxidize:install --no-interaction --skip-build --crate-path="$root/crates/oxidize-laravel") \
+    | tee "$gate_work/install.log"
+[ -f "$app/rust/Cargo.toml" ] || fail "no Rust app in ./rust"
+grep -q 'OxidizeServiceProvider' "$app/rust/src/app.rs" || fail "the provider isn't registered"
+grep -q '"/oxidize/whoami"' "$app/rust/src/routes/web.rs" || fail "the routes aren't scaffolded"
+grep -q 'oxidize:manifest --if-installed' "$app/composer.json" || fail "the composer hook is missing"
+[ -f "$app/rust/oxidize.json" ] || fail "no manifest"
+pass "installer created the Rust app, provider, routes, manifest and composer hook"
+
+log "cargo build in ./rust"
+(cd "$app/rust" && cargo build --quiet) || fail "cargo build"
+pass "cargo build succeeded"
+
+log "Running the installer again"
+before=$(cd "$app" && find rust/src rust/Cargo.toml rust/.env composer.json -type f -exec cksum {} + | sort)
+(cd "$app" && php artisan oxidize:install --no-interaction --skip-build --crate-path="$root/crates/oxidize-laravel") \
+    > "$gate_work/install-2.log"
+after=$(cd "$app" && find rust/src rust/Cargo.toml rust/.env composer.json -type f -exec cksum {} + | sort)
+[ "$before" = "$after" ] || { diff <(echo "$before") <(echo "$after") >&2; fail "the second run changed files"; }
+grep -q 'Everything was already in place' "$gate_work/install-2.log" || fail "the second run reported changes: $(cat "$gate_work/install-2.log")"
+pass "a second run changed nothing"
+
+log "Starting both apps"
+php_port=$(free_port)
+rust_port=$(free_port)
+start_php "$app" "$php_port" "$gate_work/php.log"
+(cd "$app/rust" && exec env SERVER_PORT="$rust_port" cargo run --quiet) >"$gate_work/rust.log" 2>&1 &
+gate_pids+=($!)
+wait_for_http "http://127.0.0.1:$rust_port/oxidize/health" 180 || { cat "$gate_work/rust.log" >&2; fail "Rust didn't start"; }
+
+curl -sSf -o "$gate_work/health.json" "http://127.0.0.1:$rust_port/oxidize/health"
+assert_json "$gate_work/health.json" '$json === ["status" => "ok", "runtime" => "rust", "oxidize" => $json["oxidize"]] && str_starts_with($json["oxidize"], "0.2.")' "/oxidize/health"
+
+curl -sSf -o "$gate_work/guest.json" "http://127.0.0.1:$rust_port/oxidize/whoami"
+assert_json "$gate_work/guest.json" '$json === ["runtime" => "rust", "user" => null, "session" => "shared"]' "/oxidize/whoami for a guest"
+
+# The browser keeps one cookie jar per host, and both apps run on 127.0.0.1...
+curl -sSf -c "$gate_work/jar" -o "$gate_work/login.json" "http://127.0.0.1:$php_port/gate/login"
+curl -sSf -b "$gate_work/jar" -o "$gate_work/user.json" "http://127.0.0.1:$rust_port/oxidize/whoami"
+assert_json "$gate_work/user.json" '$json["user"] === ["id" => 1, "name" => "Gate Customer"]' "/oxidize/whoami for the user logged in on PHP"
+
+log "GATE 2 passed"
