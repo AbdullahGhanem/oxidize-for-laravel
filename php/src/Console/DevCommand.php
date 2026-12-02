@@ -200,14 +200,72 @@ class DevCommand extends Command
     {
         foreach (array_reverse($this->processes) as $name => $process) {
             if ($process->isRunning()) {
-                // SIGTERM first, so `laravel dev` and `artisan serve` stop their own children...
+                // `laravel dev` runs npm, nodemon, cargo and the server below it. Remember the
+                // whole tree first: if the CLI exits before its children, they would be orphaned...
+                $tree = self::descendants((int) $process->getPid());
                 $process->stop(5);
+                self::stopTree($tree);
             }
             $this->flush($name);
         }
 
         $this->newLine();
         $this->components->info('Stopped.');
+    }
+
+    /** @return list<int> The process IDs below $pid, deepest first, on macOS and Linux. */
+    private static function descendants(int $pid): array
+    {
+        if ($pid <= 0 || PHP_OS_FAMILY === 'Windows') {
+            return [];
+        }
+
+        $ps = new Process(['ps', '-A', '-o', 'pid=,ppid=']);
+        $ps->run();
+        $children = [];
+        foreach (preg_split('/\R/', trim($ps->getOutput())) as $line) {
+            if (preg_match('/^\s*(\d+)\s+(\d+)\s*$/', $line, $match)) {
+                $children[(int) $match[2]][] = (int) $match[1];
+            }
+        }
+
+        $found = [];
+        $walk = function (int $parent) use (&$walk, &$found, $children) {
+            foreach ($children[$parent] ?? [] as $child) {
+                $walk($child);
+                $found[] = $child;
+            }
+        };
+        $walk($pid);
+
+        return $found;
+    }
+
+    /** SIGTERM, then SIGKILL after two seconds, for the processes still running. */
+    private static function stopTree(array $pids): void
+    {
+        if ($pids === []) {
+            return;
+        }
+        if (! function_exists('posix_kill')) {
+            (new Process(['kill', '-TERM', ...array_map('strval', $pids)]))->run();
+            usleep(2_000_000);
+            (new Process(['kill', '-KILL', ...array_map('strval', $pids)]))->run();
+
+            return;
+        }
+
+        $alive = fn () => array_values(array_filter($pids, fn ($pid) => @posix_kill($pid, 0)));
+        foreach ($alive() as $pid) {
+            @posix_kill($pid, 15);
+        }
+        $deadline = microtime(true) + 2;
+        while ($alive() !== [] && microtime(true) < $deadline) {
+            usleep(100_000);
+        }
+        foreach ($alive() as $pid) {
+            @posix_kill($pid, 9);
+        }
     }
 
     private static function freePort(int $from): int
