@@ -86,6 +86,7 @@ class InstallCommand extends Command
         $this->mapUsersTable($rust, $detected['table']);
         $this->scaffoldRoutes($rust);
         $this->configureRustEnv($rust, $detected);
+        $this->workOxidizeQueue($rust);
 
         // 5. The manifest, now and after every composer install or dump-autoload.
         if ($manifest->write()) {
@@ -291,6 +292,16 @@ class InstallCommand extends Command
 
         $web = $rust.'/src/routes/web.rs';
         $source = file_get_contents($web);
+
+        // Oxidize's front-door fallback sends unmatched requests to PHP; the app's own fallback
+        // would replace it...
+        $fallback = '    route.fallback(async || laravel::abort(404));';
+        if (str_contains($source, $fallback)) {
+            $source = str_replace($fallback, "    // Requests no route here matches go to the PHP app in front-door mode (php artisan\n    // oxidize:dev), through Oxidize's fallback. A fallback of your own would replace it.", $source);
+            file_put_contents($web, $source);
+            $this->changes[] = "Replaced the 404 fallback in src/routes/web.rs with Oxidize's front door";
+        }
+
         if (str_contains($source, '/oxidize/health')) {
             return;
         }
@@ -364,6 +375,28 @@ class InstallCommand extends Command
         if ($env !== $original) {
             file_put_contents($file, $env);
             $this->changes[] = 'Set the PHP app key, database, and a separate session, cache and queue in rust/.env';
+        }
+    }
+
+    /**
+     * `laravel dev` runs `queue:work` on the default connection, which the installer sets to
+     * `sync` so Rust's own jobs never land in PHP's jobs table. The worker runs the `oxidize`
+     * connection instead: the messages PHP sends with Oxidize::toRust().
+     */
+    private function workOxidizeQueue(string $rust): void
+    {
+        $file = $rust.'/package.json';
+        if (! is_file($file)) {
+            return;
+        }
+
+        $source = file_get_contents($file);
+        $updated = str_contains($source, 'queue:work oxidize')
+            ? $source
+            : str_replace('-- queue:work\\"', '-- queue:work oxidize\\"', $source);
+        if ($updated !== null && $updated !== $source) {
+            file_put_contents($file, $updated);
+            $this->changes[] = 'Set the dev queue worker to the oxidize connection in package.json';
         }
     }
 

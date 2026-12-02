@@ -4,6 +4,7 @@ namespace Oxidize;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Route;
+use Oxidize\Console\DevCommand;
 use Oxidize\Console\FixturesCommand;
 use Oxidize\Console\InstallCommand;
 use Oxidize\Console\ManifestCommand;
@@ -38,6 +39,7 @@ class OxidizeServiceProvider extends ServiceProvider
                 SchemaFixturesCommand::class,
                 InstallCommand::class,
                 ManifestCommand::class,
+                DevCommand::class,
             ]);
         }
     }
