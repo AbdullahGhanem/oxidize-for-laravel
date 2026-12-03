@@ -3,12 +3,22 @@
     "guidelines": true,
     "mcp": true,
     "nightwatch": false,
+    "packages": [
+        "jakub-lipinski/oxidize-for-laravel"
+    ],
     "sail": false,
     "skills": [
         "infer-conventions",
         "deploying-to-cloud",
         "laravel-best-practices",
         "testing-best-practices",
-        "tailwindcss-development"
+        "tailwindcss-development",
+        "oxidize-dev-and-deploy",
+        "oxidize-moving-routes-to-rust",
+        "oxidize-php-auth-and-csrf",
+        "oxidize-php-sessions",
+        "oxidize-queue-bridge",
+        "oxidize-shared-database",
+        "oxidize-troubleshooting"
     ]
 }

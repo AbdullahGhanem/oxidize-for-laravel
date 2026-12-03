@@ -1,0 +1,87 @@
+---
+name: oxidize-php-auth-and-csrf
+description: Authenticates Laravel for Rust requests as the user logged in to the Laravel PHP app, and checks PHP CSRF tokens on Rust routes, with Oxidize's PhpAuth and PhpCsrf. Use when a Rust route needs the current user, must be limited to logged-in users, redirects guests to the PHP login page, or accepts a POST from a form or script rendered by PHP.
+---
+
+# PHP login and CSRF in Rust routes
+
+Users log in, log out and change passwords in the PHP app. Rust never has its own login for them: it reads the PHP login through `PhpAuth`.
+
+## Setup
+
+`php artisan oxidize:install` already registers both providers in `rust/src/app.rs`:
+
+```rust
+.with_providers(|providers| {
+    providers.add(oxidize_laravel::OxidizeServiceProvider);
+    providers.add(oxidize_laravel::PhpAuthServiceProvider::<User>::new());
+})
+```
+
+The Rust `User` model maps the PHP users table (`#[model(table = "...")]` when it isn't `users`). `PhpAuthServiceProvider::<User>` is registered per user type. For a second PHP guard with its own model, add `PhpAuthServiceProvider::<Admin>::new().guard("admin")`.
+
+## Protected routes
+
+```rust
+use laravel::auth::{Authenticate, Authenticated};
+use oxidize_laravel::PhpAuth;
+
+route
+    .get("/account", account::show)
+    .middleware(Authenticate::via::<PhpAuth<User>>());
+
+pub async fn show(Authenticated(user): Authenticated<User>) -> Json<Value> {
+    Json(json!({ "id": user.id, "name": user.name }))
+}
+```
+
+Guests get a 401. To send browsers to the PHP login page instead, set `OXIDIZE_LOGIN_URL=/login` in the Rust app. JSON requests still get the 401. With `OXIDIZE_SESSION_WRITES=true`, Rust also stores the intended URL in the PHP session (`url.intended`) for GET requests, so PHP's `redirect()->intended()` returns the user after login. Without writes, the URL goes in `?redirect=`.
+
+## Optional user
+
+For pages guests may see, resolve the guard yourself:
+
+```rust
+use laravel::auth::RequestGuard;
+use laravel::container::Inject;
+use laravel::http::Request;
+
+pub async fn show(auth: Inject<PhpAuth<User>>, request: Request) -> laravel::Result<Json<Value>> {
+    let user = auth.user(&request).await?; // Option<User>
+    // ...
+}
+```
+
+## How PhpAuth decides
+
+It mirrors PHP's `SessionGuard::user()`: the `login_web_*` key in the PHP session, then the remember-me cookie (`remember_web_*`, checked against the user's `remember_token` and password), then, like PHP's `AuthenticateSession` middleware, the password fingerprint in the session. A password change in PHP logs the user out of Rust too. Turn that last check off only if the PHP app doesn't use `AuthenticateSession`: `OXIDIZE_AUTHENTICATE_SESSION=false`.
+
+Rust doesn't write a new PHP session when it accepts a remember-me cookie. The next PHP request does that.
+
+## CSRF for forms rendered by PHP
+
+The Rust app's own `PreventRequestForgery` checks the Rust session's token and rejects PHP tokens. On routes PHP pages post to, use `PhpCsrf` and skip the Rust check:
+
+```rust
+use laravel::http::middleware::PreventRequestForgery;
+use oxidize_laravel::PhpCsrf;
+
+route
+    .post("/quote", quotes::store)
+    .without_middleware::<PreventRequestForgery>()
+    .middleware(PhpCsrf)
+    .middleware(Authenticate::via::<PhpAuth<User>>());
+```
+
+`PhpCsrf` accepts `_token` in the form body, `X-CSRF-TOKEN`, or `X-XSRF-TOKEN` (the encrypted `XSRF-TOKEN` cookie Axios sends), compared in constant time with the PHP session's `_token`. A mismatch is a 419, like PHP. Unlike PHP, it doesn't accept `Sec-Fetch-Site: same-origin` without a token.
+
+In Blade, keep using `@csrf` or `<meta name="csrf-token">`. Nothing changes on the PHP side.
+
+## Not supported
+
+- Sanctum API tokens (`personal_access_tokens`). Sanctum's SPA (cookie) auth works because it uses the PHP session. Keep token-authenticated endpoints in PHP.
+- Logging users in or out from Rust. Link to the PHP routes.
+
+## Testing
+
+In Rust feature tests, send PHP cookies raw with `.header("cookie", ...)`. The request builder's `.cookie(name, value)` encrypts with the Rust app's key the way the Rust app's cookies are encrypted, which isn't a PHP cookie. End-to-end, log in through the PHP app under `php artisan oxidize:dev` and request the Rust route on the same URL. `/oxidize/whoami` shows what Rust sees.
