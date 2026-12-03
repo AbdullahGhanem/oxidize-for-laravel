@@ -1,0 +1,61 @@
+---
+name: oxidize-dev-and-deploy
+description: Runs the Laravel PHP app and the Laravel for Rust app together in development with php artisan oxidize:dev, and deploys both behind one domain with proxy rules from php artisan oxidize:proxy, the manifest and the Rust binary. Use when starting or debugging the local setup, writing Nginx, Caddy or Traefik config, Docker or systemd units, CI checks, or a deploy script for an app that uses Oxidize.
+---
+
+# Running and deploying both apps
+
+There are always two applications: the PHP app (PHP-FPM, FrankenPHP or Octane) and the Laravel for Rust binary, each with its own queue worker. Oxidize connects them; it doesn't merge them into one process.
+
+## Development
+
+```sh
+php artisan oxidize:dev                 # one URL, from port 8000
+php artisan oxidize:dev --port=9000 --php-port=9100
+php artisan oxidize:dev --no-herd       # use php artisan serve even when Herd serves the app
+```
+
+It regenerates the manifest, starts `php artisan serve` (or uses the Herd site) and `laravel dev` in `rust/`, and prints one URL. Rust serves its own routes there and passes every other request to PHP (front-door mode, `OXIDIZE_FRONT_DOOR`), with methods, headers, cookies, bodies, redirects and WebSocket upgrades intact. `laravel dev` rebuilds Rust on save and runs `queue:work oxidize`. Logs are prefixed `[php]` and `[rust]`. Ctrl+C stops everything.
+
+- Always open the one URL, not PHP's own port, which only serves PHP: Rust routes get PHP's 404 there.
+- `laravel` must be the Laravel CLI for Rust. Herd and the Composer installer also ship a `laravel` command: `laravel --version` must print `Laravel CLI`.
+- Don't start the Rust app from your own PHP process: Laravel's PHP `.env` leaks into child processes and the Rust app refuses some of its values. `oxidize:dev` cleans that environment for you.
+
+## Production
+
+Front-door mode is for development. In production, put Nginx, Caddy or Traefik in front of both apps and route by path.
+
+Generate the rules from the Rust routes:
+
+```sh
+php artisan oxidize:proxy nginx   --php-upstream=unix:/run/php/php8.4-fpm.sock --rust-upstream=http://127.0.0.1:8000 --output=deploy/nginx.conf
+php artisan oxidize:proxy caddy   --php-upstream=fastcgi://127.0.0.1:9000 --output=deploy/Caddyfile
+php artisan oxidize:proxy traefik --php-upstream=http://php:8080 --rust-upstream=http://rust:8000 --output=deploy/traefik.yml
+```
+
+- Without `--output` it prints the config. With `--output` it shows a diff before overwriting; `--dry-run` only shows the diff. Commit the generated file and review its diff whenever Rust routes change.
+- `fastcgi://` and `unix:` upstreams talk to PHP-FPM and need `--root` (the PHP `public` directory) when it differs from this app's. Traefik only proxies HTTP.
+- Framework routes such as `/broadcasting/auth` stay with PHP unless you pass `--include-framework`.
+- In CI, run the same command with `--dry-run` and fail on a diff to catch a forgotten regeneration.
+
+## Deploy order
+
+1. Deploy the PHP app as usual. `composer install` runs the manifest hook (`oxidize:manifest --if-installed`), so `rust/oxidize.json` matches the release's PHP config. If Rust is built elsewhere, run `php artisan oxidize:manifest --path=<release>/rust/oxidize.json` there. The manifest is environment-specific and ignored by Git: generate it in every environment, never commit it.
+2. Run PHP migrations. They must be compatible with the Rust binary that's still running.
+3. Build the Rust app once per release: `cargo build --release` in `rust/`. Give the process the same `APP_KEY` and `APP_PREVIOUS_KEYS` as PHP, from the same secret store.
+4. Restart the Rust server and its worker (`queue:work oxidize`). Restart them whenever the manifest changes, because Rust reads it at boot. A broken manifest stops Rust from starting instead of serving with wrong settings.
+5. Regenerate and reload the proxy config if Rust routes changed.
+6. Run `php artisan oxidize:doctor --rust-url=<rust> --url=<public url>` against the environment.
+
+Keep the Composer package and the crate on the same minor version (`composer.json` and `rust/Cargo.toml`); the doctor fails on a mismatch.
+
+## Processes
+
+- Rust server: `rust/target/release/<binary>` with `SERVER_HOST` and `SERVER_PORT`, under systemd, Supervisor or its own container.
+- Rust worker: the same binary with `queue:work oxidize`.
+- PHP workers stay as they are; they run the messages Rust sends with `to_php(..)`.
+- Health checks: `/oxidize/health` (added by `oxidize:install`) or the unsigned `/_oxidize/probe`.
+
+## Laravel Cloud
+
+Laravel Cloud gives each application its own domain and doesn't document splitting one domain between two Cloud apps by path. Run each app on its own Cloud origin with an edge proxy you control in front, using the generated rules with the two origins as upstreams. Check `Host`, TLS, redirects and the cookie domain before going live.
