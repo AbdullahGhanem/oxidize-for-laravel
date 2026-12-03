@@ -12,6 +12,15 @@ Coding assistants now get instructions for Oxidize, in the PHP app and in the Ru
 - `php artisan oxidize:install` copies the skills into `rust/.agents/skills/`, next to the Laravel for Rust skills, and adds the guideline to `rust/AGENTS.md` between `<!-- oxidize:start -->` and `<!-- oxidize:end -->`. Running it again after an update refreshes both.
 - [Coding assistants](docs/coding-assistants.md) in the docs, with the skill list and setup without Boost.
 
+### Fixed
+
+- `oxidize:install` now removes the 404 fallback of apps created with Laravel for Rust 0.1.5, which chains it with `.without_middleware()`. The fallback stayed in place and hid the front door, so `oxidize:dev` answered every PHP page with a Rust 404.
+- With laravel-rust 0.1.5, serde_json no longer kept numbers as written, and its default parser read some floats one step off (`1.0e+25` as `9.999999999999999e+24`). The crate now enables serde_json's `float_roundtrip`, so floats from JSON sessions and queue messages match PHP's `json_decode()`.
+
+### Changed
+
+- Oxidize now builds and is tested against laravel-rust 0.1.5. 0.1.4 still works.
+
 ## 0.2.0 (2026-12-02)
 
 If you know Laravel, you can now set up Oxidize without wiring the Rust side by hand.
