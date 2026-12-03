@@ -2,6 +2,16 @@
 
 The Composer package `jakub-lipinski/oxidize-for-laravel` and the crate `oxidize-laravel` are released together with the same version number.
 
+## 0.2.1 (2026-12-03)
+
+Coding assistants now get instructions for Oxidize, in the PHP app and in the Rust app.
+
+### Added
+
+- A guideline and seven Agent Skills in `resources/boost/`: moving a route to Rust, PHP login and CSRF, PHP sessions, the queue bridge, the shared database, running and deploying both apps, and troubleshooting. Laravel Boost finds them like any other package's, so `php artisan boost:install` adds them to the PHP app for Claude Code, Codex, Cursor and other assistants.
+- `php artisan oxidize:install` copies the skills into `rust/.agents/skills/`, next to the Laravel for Rust skills, and adds the guideline to `rust/AGENTS.md` between `<!-- oxidize:start -->` and `<!-- oxidize:end -->`. Running it again after an update refreshes both.
+- [Coding assistants](docs/coding-assistants.md) in the docs, with the skill list and setup without Boost.
+
 ## 0.2.0 (2026-12-02)
 
 If you know Laravel, you can now set up Oxidize without wiring the Rust side by hand.
