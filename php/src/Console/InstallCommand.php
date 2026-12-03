@@ -23,6 +23,9 @@ class InstallCommand extends Command
 
     protected $description = 'Create the Laravel for Rust app in ./rust and connect it to this app';
 
+    /** The agent guideline and skills, shared with Laravel Boost. */
+    private const BOOST = __DIR__.'/../../../resources/boost';
+
     /** @var list<string> */
     private array $changes = [];
 
@@ -89,6 +92,7 @@ class InstallCommand extends Command
         $this->scaffoldRoutes($rust);
         $this->configureRustEnv($rust, $detected);
         $this->workOxidizeQueue($rust);
+        $this->addAgentSkills($rust);
 
         // 5. The manifest, now and after every composer install or dump-autoload.
         if ($manifest->write()) {
@@ -403,6 +407,43 @@ class InstallCommand extends Command
         if ($updated !== null && $updated !== $source) {
             file_put_contents($file, $updated);
             $this->changes[] = 'Set the dev queue worker to the oxidize connection in package.json';
+        }
+    }
+
+    /**
+     * The Rust app's agents read AGENTS.md and .agents/skills/, like those of every new Laravel
+     * for Rust app. The oxidize-* skills and the AGENTS.md section belong to this package, so
+     * every run brings them up to date. Laravel Boost installs the same files in the PHP app.
+     */
+    private function addAgentSkills(string $rust): void
+    {
+        $source = self::BOOST.'/skills';
+        $changed = false;
+        foreach (glob($source.'/*/*') ?: [] as $file) {
+            $target = $rust.'/.agents/skills/'.substr($file, strlen($source) + 1);
+            $content = file_get_contents($file);
+            if (! is_file($target) || file_get_contents($target) !== $content) {
+                @mkdir(dirname($target), 0755, true);
+                file_put_contents($target, $content);
+                $changed = true;
+            }
+        }
+        if ($changed) {
+            $this->changes[] = 'Added the Oxidize agent skills to .agents/skills in the Rust app';
+        }
+
+        $agents = $rust.'/AGENTS.md';
+        if (! is_file($agents)) {
+            return;
+        }
+        $source = file_get_contents($agents);
+        $section = "<!-- oxidize:start -->\n".trim(file_get_contents(self::BOOST.'/guidelines/core.md'))."\n<!-- oxidize:end -->";
+        $updated = preg_match('/<!-- oxidize:start -->.*?<!-- oxidize:end -->/s', $source)
+            ? preg_replace_callback('/<!-- oxidize:start -->.*?<!-- oxidize:end -->/s', fn () => $section, $source, 1)
+            : rtrim($source)."\n\n$section\n";
+        if ($updated !== $source) {
+            file_put_contents($agents, $updated);
+            $this->changes[] = 'Described Oxidize in the Rust app\'s AGENTS.md';
         }
     }
 

@@ -2,7 +2,8 @@
 # GATE 2: `php artisan oxidize:install --no-interaction` on a fresh Laravel 13 app creates the
 # Rust app in ./rust with the official installer, `cargo build` succeeds there, and both
 # scaffolded routes answer: /oxidize/health, and /oxidize/whoami for a guest and for a user
-# logged in on PHP. Running the installer again changes nothing.
+# logged in on PHP. The Rust app gets the Oxidize agent skills next to the framework's, and
+# its AGENTS.md describes Oxidize. Running the installer again changes nothing.
 #
 # The crate comes from this checkout (--crate-path) until the release is on crates.io.
 #
@@ -24,15 +25,24 @@ grep -q 'oxidize:manifest --if-installed' "$app/composer.json" || fail "the comp
 [ -f "$app/rust/oxidize.json" ] || fail "no manifest"
 pass "installer created the Rust app, provider, routes, manifest and composer hook"
 
+for skill in "$root"/resources/boost/skills/*/; do
+    name=$(basename "$skill")
+    cmp -s "$skill/SKILL.md" "$app/rust/.agents/skills/$name/SKILL.md" || fail "the $name skill wasn't copied to rust/.agents/skills"
+done
+[ -f "$app/rust/.agents/skills/writing-laravel-rust-apps/SKILL.md" ] || fail "the framework's own skills are gone"
+grep -q '^## Oxidize for Laravel$' "$app/rust/AGENTS.md" || fail "rust/AGENTS.md doesn't describe Oxidize"
+[ "$(grep -c '<!-- oxidize:start -->' "$app/rust/AGENTS.md")" = 1 ] || fail "rust/AGENTS.md has the Oxidize section more than once"
+pass "the Rust app has the Oxidize agent skills and an Oxidize section in AGENTS.md"
+
 log "cargo build in ./rust"
 (cd "$app/rust" && cargo build --quiet) || fail "cargo build"
 pass "cargo build succeeded"
 
 log "Running the installer again"
-before=$(cd "$app" && find rust/src rust/Cargo.toml rust/.env composer.json -type f -exec cksum {} + | sort)
+before=$(cd "$app" && find rust/src rust/Cargo.toml rust/.env rust/AGENTS.md rust/.agents composer.json -type f -exec cksum {} + | sort)
 (cd "$app" && php artisan oxidize:install --no-interaction --skip-build --crate-path="$root/crates/oxidize-laravel") \
     > "$gate_work/install-2.log"
-after=$(cd "$app" && find rust/src rust/Cargo.toml rust/.env composer.json -type f -exec cksum {} + | sort)
+after=$(cd "$app" && find rust/src rust/Cargo.toml rust/.env rust/AGENTS.md rust/.agents composer.json -type f -exec cksum {} + | sort)
 [ "$before" = "$after" ] || { diff <(echo "$before") <(echo "$after") >&2; fail "the second run changed files"; }
 grep -q 'Everything was already in place' "$gate_work/install-2.log" || fail "the second run reported changes: $(cat "$gate_work/install-2.log")"
 pass "a second run changed nothing"
