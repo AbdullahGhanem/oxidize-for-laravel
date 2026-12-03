@@ -304,10 +304,15 @@ class InstallCommand extends Command
         $source = file_get_contents($web);
 
         // Oxidize's front-door fallback sends unmatched requests to PHP; the app's own fallback
-        // would replace it...
-        $fallback = '    route.fallback(async || laravel::abort(404));';
-        if (str_contains($source, $fallback)) {
-            $source = str_replace($fallback, "    // Requests no route here matches go to the PHP app in front-door mode (php artisan\n    // oxidize:dev), through Oxidize's fallback. A fallback of your own would replace it.", $source);
+        // would replace it. Laravel for Rust 0.1.5 chains it with .without_middleware(), so the
+        // statement runs to its semicolon, across lines...
+        $fallback = '/^([ \t]*)route\s*\.fallback\(async \|\| laravel::abort\(404\)\)[^;]*;/m';
+        if (preg_match($fallback, $source)) {
+            $source = preg_replace($fallback, "$1// Requests no route here matches go to the PHP app in front-door mode (php artisan\n$1// oxidize:dev), through Oxidize's fallback. A fallback of your own would replace it.", $source, 1);
+            // ...and its PreventRequestForgery import is then unused.
+            if (substr_count($source, 'PreventRequestForgery') === 1) {
+                $source = preg_replace('/^use laravel::http::middleware::PreventRequestForgery;\n/m', '', $source);
+            }
             file_put_contents($web, $source);
             $this->changes[] = "Replaced the 404 fallback in src/routes/web.rs with Oxidize's front door";
         }

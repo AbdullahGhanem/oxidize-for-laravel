@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Artisan;
-use Oxidize\Console\InstallCommand;
 use Symfony\Component\Yaml\Yaml;
 
 function boostPath(string $path = ''): string
@@ -18,19 +17,6 @@ function skillFiles(): array
     }
 
     return $files;
-}
-
-/** Calls one of InstallCommand's private steps on a Rust app directory. */
-function runInstallStep(string $method, string $rust): array
-{
-    $command = new InstallCommand;
-
-    return Closure::bind(function () use ($method, $rust) {
-        $this->changes = [];
-        $this->{$method}($rust);
-
-        return $this->changes;
-    }, $command, InstallCommand::class)();
 }
 
 it('ships every skill with the frontmatter Boost and agentskills.io read', function () {

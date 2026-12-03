@@ -15,7 +15,7 @@ fresh_app "$app"
 (cd "$app" && php artisan migrate --force --no-interaction --quiet)
 (cd "$app" && php artisan oxidize:install --no-interaction --crate-path="$root/crates/oxidize-laravel") \
     > "$gate_work/install.log" 2>&1 || { cat "$gate_work/install.log" >&2; fail "oxidize:install"; }
-grep -q 'route.fallback' "$app/rust/src/routes/web.rs" && fail "the app's 404 fallback is still there"
+grep -q '\.fallback(' "$app/rust/src/routes/web.rs" && fail "the app's 404 fallback is still there"
 pass "installed, with the app's 404 fallback replaced by the front door"
 
 log "Starting php artisan oxidize:dev"
