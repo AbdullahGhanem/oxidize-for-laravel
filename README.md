@@ -52,14 +52,26 @@ The docs come in three levels:
 - [Level 2: Integration](docs/level-2-integration.md): the manifest, sessions, authentication, CSRF, Sanctum, models and queues.
 - [Level 3: Production](docs/level-3-production.md): proxy generation, front-door trade-offs, processes, deploys, monitoring and security. Production still runs two processes, PHP and the Rust binary, behind one proxy.
 
+For coding assistants, see [Coding assistants](docs/coding-assistants.md).
+
 The crate is [`oxidize-laravel`](https://crates.io/crates/oxidize-laravel) on crates.io (`cargo add oxidize-laravel`), which `oxidize:install` adds for you.
+
+## Use Oxidize with your coding assistant
+
+Oxidize ships a guideline and seven skills for Claude Code, Codex, Cursor and other coding assistants. They cover moving a route to Rust, PHP sessions and logins, the queue bridge, the shared database, running and deploying both apps, and troubleshooting. With [Laravel Boost](https://laravel.com/docs/boost), select Oxidize when the installer asks about third-party packages:
+
+```sh
+php artisan boost:install
+```
+
+`oxidize:install` adds the same skills to the Rust app, next to the ones Laravel for Rust ships. [Skills, updates and setup without Boost](docs/coding-assistants.md)
 
 ## Demo shop
 
 Docker Compose runs the PHP and Rust apps with MySQL, Redis, Mailpit, and Caddy.
 
 ```sh
-git clone --branch v0.2.0 --depth 1 https://github.com/jakub-lipinski/oxidize-for-laravel.git
+git clone --branch v0.2.1 --depth 1 https://github.com/jakub-lipinski/oxidize-for-laravel.git
 cd oxidize-for-laravel/examples
 docker compose up
 ```
@@ -82,11 +94,11 @@ composer install
 composer test
 ```
 
-The workspace passed **96 Rust tests**. The PHP package passed **53 tests per combination** across PHP 8.3 and 8.4 with Laravel 11, 12, and 13. Service-backed tests cover shared sessions and both queue directions, and CI checks the generated demo models against MySQL. Five gate scripts in `scripts/gates/` test the installer, the manifest, `oxidize:dev`, the generated proxy configs and the doctor on a fresh Laravel 13 app, on Linux, macOS and Windows. Keep Redis running when running the PHP tests locally. [Wire-format coverage](https://github.com/jakub-lipinski/oxidize-for-laravel/blob/main/SECURITY.md#wire-format-test-coverage) · [CI workflow](https://github.com/jakub-lipinski/oxidize-for-laravel/actions/workflows/ci.yml)
+The workspace passed **96 Rust tests**. The PHP package passed **59 tests per combination** across PHP 8.3 and 8.4 with Laravel 11, 12, and 13. Service-backed tests cover shared sessions and both queue directions, and CI checks the generated demo models against MySQL. Five gate scripts in `scripts/gates/` test the installer, the manifest, `oxidize:dev`, the generated proxy configs and the doctor on a fresh Laravel 13 app, on Linux, macOS and Windows. Keep Redis running when running the PHP tests locally. [Wire-format coverage](https://github.com/jakub-lipinski/oxidize-for-laravel/blob/main/SECURITY.md#wire-format-test-coverage) · [CI workflow](https://github.com/jakub-lipinski/oxidize-for-laravel/actions/workflows/ci.yml)
 
 ## Compatibility and docs
 
-| | Supported in 0.2.0 |
+| | Supported in 0.2.1 |
 | --- | --- |
 | PHP application | Laravel 11–13, with each version's PHP requirements |
 | Rust application | Rust 1.99+, Laravel for Rust 0.1.x, and the Laravel CLI for Rust |

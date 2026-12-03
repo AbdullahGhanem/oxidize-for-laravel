@@ -30,6 +30,7 @@ php artisan oxidize:dev
 - Adds two routes, `/oxidize/health` and `/oxidize/whoami`.
 - Points `rust/.env` at your database and your `APP_KEY`, and gives Rust its own session cookie, an in-memory cache and a `sync` queue, so it never writes into PHP's tables.
 - Writes `rust/oxidize.json`, the manifest of your PHP settings, and adds a Composer hook that rewrites it after every `composer install`.
+- Adds the Oxidize [skills for coding assistants](coding-assistants.md) to `rust/.agents/skills/` and an Oxidize section to `rust/AGENTS.md`.
 - Runs `cargo build` and a quick `oxidize:doctor`.
 
 Running it again changes nothing. Use `--force` to regenerate the scaffolded files and the Rust `.env` settings.
@@ -54,7 +55,7 @@ Every route defined in the Rust app is served by Rust. Every other request goes 
 Open `/oxidize/health` on that URL:
 
 ```json
-{"status":"ok","runtime":"rust","oxidize":"0.2.0"}
+{"status":"ok","runtime":"rust","oxidize":"0.2.1"}
 ```
 
 Log in through your PHP app on the same URL, then open `/oxidize/whoami`:
@@ -82,5 +83,9 @@ php artisan oxidize:doctor
 ```
 
 The doctor checks both apps and prints the exact fix for each problem. See [Level 3](level-3-production.md#check-everything-with-the-doctor).
+
+## Work with a coding assistant
+
+If you use Claude Code, Codex, Cursor or another coding assistant, run `php artisan boost:install` with [Laravel Boost](https://laravel.com/docs/boost) and select Oxidize, so the assistant also gets the skills in the PHP app. See [Coding assistants](coding-assistants.md).
 
 Next: [Level 2, integration](level-2-integration.md), for sessions, authentication, CSRF, models and queues.
