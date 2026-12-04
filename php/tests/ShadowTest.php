@@ -3,6 +3,7 @@
 use GuzzleHttp\Psr7\Response as PsrResponse;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request as ClientRequest;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
@@ -123,10 +124,9 @@ it('reports the results and fails while routes differ', function () {
     Http::fake([RUST.'/*' => Http::response(rustProduct(['name' => 'Mug']))]);
     $this->get('/products/7');
 
-    $this->artisan('oxidize:shadow')
-        ->expectsOutputToContain('/products/{product}')
-        ->expectsOutputToContain('name')
-        ->assertFailed();
+    // One table row holds both, which older Laravel versions match only once with expectsOutputToContain()...
+    expect(Artisan::call('oxidize:shadow'))->toBe(1)
+        ->and(Artisan::output())->toContain('/products/{product}')->toContain('name');
 
     $this->artisan('oxidize:shadow --reset')->assertSuccessful();
     $this->artisan('oxidize:shadow')->expectsOutputToContain('No shadow requests yet')->assertSuccessful();
