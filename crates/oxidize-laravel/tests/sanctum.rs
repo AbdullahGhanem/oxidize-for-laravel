@@ -14,7 +14,8 @@ use laravel::testing::prelude::*;
 use laravel::time::Timestamp;
 use oxidize_laravel::sanctum::PhpTokens;
 use oxidize_laravel::{
-    OxidizeServiceProvider, PhpAbilities, PhpAccessToken, PhpSanctum, PhpSanctumServiceProvider,
+    OxidizeServiceProvider, PhpAbilities, PhpAccessToken, PhpLimit, PhpSanctum,
+    PhpSanctumServiceProvider, PhpThrottle,
 };
 use serde_json::{Value, json};
 
@@ -53,6 +54,8 @@ fn configure(name: &str, envs: &[(&str, &str)]) -> laravel::foundation::Applicat
         ("OXIDIZE_APP_NAME".to_owned(), "Laravel".to_owned()),
         ("OXIDIZE_SESSION_DRIVER".to_owned(), "database".to_owned()),
         ("OXIDIZE_SESSION_LIFETIME".to_owned(), "52560000".to_owned()),
+        ("OXIDIZE_CACHE_STORE".to_owned(), "database".to_owned()),
+        ("OXIDIZE_DB_CONNECTION".to_owned(), "sqlite".to_owned()),
     ];
     variables.extend(
         envs.iter()
@@ -82,6 +85,11 @@ fn configure(name: &str, envs: &[(&str, &str)]) -> laravel::foundation::Applicat
                             .post("/orders", ok)
                             .middleware(PhpAbilities::any(["orders:create", "orders:delete"]));
                     });
+                route.get("/limited", ok).middleware(PhpThrottle::new(3, 1));
+                route.get("/named", ok).middleware(PhpThrottle::named(
+                    "api",
+                    PhpLimit::per_minute(3).by_user_or_ip(),
+                ));
             });
         })
 }
@@ -341,4 +349,38 @@ async fn tokens_follow_expires_at_and_sanctum_expiration(app: Application) {
             .unwrap()
             .is_none()
     );
+}
+
+#[laravel::test(app = app)]
+async fn throttles_count_the_token_user_like_php(app: Application) {
+    let sanctum = seed().await;
+    db::query!("CREATE TABLE cache (key varchar not null primary key, value text not null, expiration integer not null)")
+        .statement()
+        .await
+        .unwrap();
+    let cases = &fixture("cache/rate-limiter.json")["stores"]["database"]["cases"];
+
+    for (path, case) in [
+        ("/api/limited", &cases["user"]),
+        ("/api/named", &cases["named_user"]),
+    ] {
+        for status in [200, 200, 200, 429] {
+            app.get(path)
+                .with_ip([203, 0, 113, 7])
+                .header("authorization", bearer(&sanctum, "all_abilities"))
+                .header("accept", "application/json")
+                .await
+                .assert_status(status);
+        }
+
+        // sha1('1') and md5('api1'), as PHP keyed the same user...
+        for key in case["keys"].as_array().unwrap() {
+            let stored: Option<String> = db::table("cache")
+                .filter(col("key").eq(format!("laravel-cache-{}", key.as_str().unwrap())))
+                .value("value")
+                .await
+                .unwrap();
+            assert!(stored.is_some(), "{path} wrote {key}");
+        }
+    }
 }

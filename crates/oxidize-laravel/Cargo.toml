@@ -30,6 +30,7 @@ cookie = { version = "0.18", features = ["percent-encode"] }
 getrandom = "0.4"
 hex = "0.4"
 hmac = "0.13"
+md-5 = "0.11"
 serde = { version = "1", features = ["derive"] }
 # float_roundtrip: since laravel-rust 0.1.5 dropped arbitrary_precision, serde_json's default
 # float parser can be off by one ULP ("1.0e+25" became 9.999999999999999e+24). PHP's

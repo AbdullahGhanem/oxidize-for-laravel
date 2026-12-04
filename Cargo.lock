@@ -3134,6 +3134,7 @@ dependencies = [
  "hyper",
  "hyper-util",
  "laravel-rust",
+ "md-5",
  "proptest",
  "reqwest",
  "rustls",

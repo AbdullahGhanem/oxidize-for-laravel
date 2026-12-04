@@ -10,6 +10,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(feature = "database")]
 pub mod auth;
+pub mod cache;
 mod console;
 pub mod cookie;
 pub mod csrf;
@@ -23,9 +24,11 @@ pub mod queue;
 #[cfg(feature = "database")]
 pub mod sanctum;
 pub mod session;
+pub mod throttle;
 
 #[cfg(feature = "database")]
 pub use auth::{PhpAuth, PhpAuthServiceProvider};
+pub use cache::{PhpCache, PhpCacheConfig};
 pub use csrf::PhpCsrf;
 pub use encryption::{AppKey, Cipher, PhpEncrypter};
 pub use manifest::Manifest;
@@ -34,15 +37,16 @@ pub use queue::{from_php, to_php};
 #[cfg(feature = "database")]
 pub use sanctum::{PhpAbilities, PhpAccessToken, PhpSanctum, PhpSanctumServiceProvider};
 pub use session::{PhpSession, PhpSessionConfig, PhpSessions};
+pub use throttle::{PhpLimit, PhpThrottle};
 
 use laravel::config::{Config, Env};
 use laravel::container::{Container, Registrar};
 use laravel::foundation::ServiceProvider;
 
 /// Registers Oxidize with a Laravel for Rust application: the [`PhpSessionConfig`] section,
-/// the [`PhpSessions`] singleton behind the [`PhpSession`] extractor, a global middleware that
-/// keeps the PHP app's cookies readable and saves session writes, and the responses for
-/// `PhpAuth` guests and [`PhpCsrf`] mismatches.
+/// the [`PhpSessions`] singleton behind the [`PhpSession`] extractor, the [`PhpCache`]
+/// singleton, a global middleware that keeps the PHP app's cookies readable and saves session
+/// writes, and the responses for `PhpAuth` guests and [`PhpCsrf`] mismatches.
 ///
 /// ```ignore
 /// Application::configure().with_providers(|providers| {
@@ -55,6 +59,7 @@ pub struct OxidizeServiceProvider;
 impl ServiceProvider for OxidizeServiceProvider {
     fn config(&self, config: &mut Config, env: &Env) {
         config.set(PhpSessionConfig::from_env(env));
+        config.set(PhpCacheConfig::from_env(env));
         if let Some(front_door) = front_door::FrontDoor::from_lookup(|name| env.get::<String>(name))
         {
             config.set(front_door);
@@ -91,6 +96,7 @@ impl ServiceProvider for OxidizeServiceProvider {
 
         let errors = app.errors();
         errors.dont_report::<csrf::CsrfTokenMismatch>();
+        errors.dont_report::<throttle::TooManyAttempts>();
         #[cfg(feature = "database")]
         {
             errors.dont_report::<auth::PhpLoginRequired>();
@@ -122,6 +128,44 @@ impl ServiceProvider for OxidizeServiceProvider {
             }
 
             Ok(PhpSessions::new(config)?)
+        });
+
+        // The PHP cache, built on first use: a cache misconfiguration shouldn't stop an app that
+        // never reads it...
+        app.singleton(async |app| {
+            let session = app.config().section::<PhpSessionConfig>();
+            let config = app.config().section::<PhpCacheConfig>();
+            let cache_prefix = match &config.prefix {
+                Some(prefix) => prefix.clone(),
+                None => session.cache_prefix()?,
+            };
+
+            #[allow(unused_mut)]
+            let mut unavailable: Vec<(String, String)> = Vec::new();
+            #[cfg(feature = "redis")]
+            {
+                let manager = app.resolve::<laravel::redis::RedisManager>().await?;
+                for (name, store) in config
+                    .stores
+                    .iter()
+                    .filter(|(_, store)| store.driver == "redis")
+                {
+                    let connection = store.connection.as_deref().unwrap_or("default");
+                    match session.redis.connection(connection) {
+                        Ok((url, database)) => manager.add_connection(
+                            cache::redis_connection_name(connection),
+                            laravel::config::redis::ConnectionConfig::new(url).database(database),
+                        ),
+                        Err(error) => unavailable.push((name.clone(), error.to_string())),
+                    }
+                }
+            }
+
+            let mut cache = PhpCache::new(config, &session.redis_prefix()?, &cache_prefix);
+            for (store, reason) in unavailable {
+                cache.mark_unavailable(&store, reason);
+            }
+            Ok(cache)
         });
     }
 

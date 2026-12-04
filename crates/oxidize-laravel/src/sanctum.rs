@@ -494,7 +494,8 @@ pub(crate) fn php_bearer_token(headers: &HeaderMap) -> Option<String> {
     (!token.is_empty()).then(|| token.to_owned())
 }
 
-/// The token found for this request, shared by the guard and the extractor.
+/// The token found for this request, shared by the guard, the extractor and
+/// [`PhpThrottle`](crate::PhpThrottle).
 #[derive(Debug, Clone, Default)]
 struct TokenState(Arc<OnceCell<Option<PhpAccessToken>>>);
 
