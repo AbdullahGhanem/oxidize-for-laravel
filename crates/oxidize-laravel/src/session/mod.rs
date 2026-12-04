@@ -708,10 +708,16 @@ pub async fn track_php_session(mut request: Request, next: Next) -> laravel::Res
         session: Arc::new(OnceCell::new()),
     };
     request.extensions_mut().insert(state.clone());
+    // A copy from PHP's oxidize.shadow middleware mustn't change what the client's session holds...
+    let shadow = crate::shadow::is_shadow(&request);
 
     let mut response = next.run(request).await;
 
-    if let Some(session) = state.session.get().filter(|session| session.is_dirty()) {
+    if let Some(session) = state
+        .session
+        .get()
+        .filter(|session| !shadow && session.is_dirty())
+    {
         let sessions = laravel::resolve::<PhpSessions>().await?;
 
         // Global middleware wrap the web group, so this cookie isn't re-encrypted with the

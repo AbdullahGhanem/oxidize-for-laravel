@@ -267,6 +267,15 @@ impl PhpTokens {
         token: &str,
         now: Timestamp,
     ) -> laravel::Result<Option<PhpAccessToken>> {
+        self.find_at(token, now, self.config.track_last_used).await
+    }
+
+    async fn find_at(
+        &self,
+        token: &str,
+        now: Timestamp,
+        track_last_used: bool,
+    ) -> laravel::Result<Option<PhpAccessToken>> {
         let Some(lookup) = Lookup::parse(token) else {
             return Ok(None);
         };
@@ -290,7 +299,7 @@ impl PhpTokens {
             return Ok(None);
         }
 
-        if self.config.track_last_used {
+        if track_last_used {
             use laravel::db::{col, values};
 
             self.table()
@@ -497,7 +506,11 @@ pub(crate) fn php_bearer_token(headers: &HeaderMap) -> Option<String> {
 /// The token found for this request, shared by the guard, the extractor and
 /// [`PhpThrottle`](crate::PhpThrottle).
 #[derive(Debug, Clone, Default)]
-struct TokenState(Arc<OnceCell<Option<PhpAccessToken>>>);
+struct TokenState {
+    token: Arc<OnceCell<Option<PhpAccessToken>>>,
+    /// A copy from PHP's `oxidize.shadow` middleware, which leaves `last_used_at` alone.
+    shadow: bool,
+}
 
 async fn lookup(
     headers: &HeaderMap,
@@ -510,9 +523,10 @@ async fn lookup(
         return Ok(None);
     };
 
-    let find = || async { tokens.find(&token, Timestamp::now()).await };
+    let track = tokens.config.track_last_used && !state.as_ref().is_some_and(|state| state.shadow);
+    let find = || async { tokens.find_at(&token, Timestamp::now(), track).await };
     match state {
-        Some(state) => state.0.get_or_try_init(find).await.cloned(),
+        Some(state) => state.token.get_or_try_init(find).await.cloned(),
         None => find().await,
     }
 }
@@ -520,7 +534,11 @@ async fn lookup(
 /// Global middleware that lets one request look its token up once.
 #[middleware]
 async fn track_access_token(mut request: Request, next: Next) -> laravel::Result<Response> {
-    request.extensions_mut().insert(TokenState::default());
+    let shadow = crate::shadow::is_shadow(&request);
+    request.extensions_mut().insert(TokenState {
+        token: Arc::default(),
+        shadow,
+    });
     Ok(next.run(request).await)
 }
 

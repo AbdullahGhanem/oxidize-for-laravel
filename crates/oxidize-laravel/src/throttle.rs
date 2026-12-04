@@ -243,6 +243,11 @@ impl PhpLimit {
 
 impl Middleware for PhpThrottle {
     async fn handle(&self, request: Request, next: Next) -> laravel::Result<Response> {
+        // PHP already counted the request it copied...
+        if crate::shadow::is_shadow(&request) {
+            return Ok(next.run(request).await);
+        }
+
         let cache = laravel::resolve::<PhpCache>().await?;
         let store = cache.limiter_store()?;
         let limits = self.limits(&request).await?;

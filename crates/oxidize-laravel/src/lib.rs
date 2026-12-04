@@ -24,6 +24,7 @@ pub mod queue;
 #[cfg(feature = "database")]
 pub mod sanctum;
 pub mod session;
+pub mod shadow;
 pub mod throttle;
 
 #[cfg(feature = "database")]

@@ -86,6 +86,8 @@ mod database {
 
     use super::common::{fixture, str};
 
+    pub(super) const SHADOW_KEY: &str = "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=";
+
     async fn ok() -> &'static str {
         "ok"
     }
@@ -107,6 +109,7 @@ mod database {
                     format!("sqlite://{}?mode=rwc", database.display()),
                 ),
                 ("OXIDIZE_APP_NAME".to_owned(), "Laravel".to_owned()),
+                ("OXIDIZE_APP_KEY".to_owned(), SHADOW_KEY.to_owned()),
                 ("OXIDIZE_SESSION_DRIVER".to_owned(), "database".to_owned()),
                 ("OXIDIZE_CACHE_STORE".to_owned(), "database".to_owned()),
                 ("OXIDIZE_DB_CONNECTION".to_owned(), "sqlite".to_owned()),
@@ -134,6 +137,14 @@ mod database {
 
     fn throttle_app() -> Application {
         configure("throttle").create()
+    }
+
+    pub(super) fn shadow_app() -> Application {
+        configure("shadow").create()
+    }
+
+    pub(super) async fn tables_for_shadow() {
+        tables().await;
     }
 
     /// Laravel's cache table (`0001_01_01_000001_create_cache_table.php`) and the session table
@@ -324,5 +335,56 @@ mod database {
             .with_ip([203, 0, 113, 7])
             .await
             .assert_ok();
+    }
+}
+
+#[cfg(feature = "database-sqlite")]
+mod shadow {
+    use laravel::db::{self, col};
+    use laravel::prelude::*;
+    use laravel::testing::prelude::*;
+
+    use super::database::{SHADOW_KEY, shadow_app, tables_for_shadow};
+
+    fn now() -> i64 {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs() as i64
+    }
+
+    #[laravel::test(app = shadow_app)]
+    async fn signed_copies_from_php_do_not_count(app: Application) {
+        tables_for_shadow().await;
+        let signed = oxidize_laravel::shadow::sign(SHADOW_KEY, "/search?q=mug", now());
+
+        for _ in 0..3 {
+            app.get("/search?q=mug")
+                .with_ip([203, 0, 113, 7])
+                .await
+                .assert_ok();
+        }
+        // PHP counted the requests it copies, so Rust lets them through and leaves the counter...
+        for _ in 0..2 {
+            app.get("/search?q=mug")
+                .with_ip([203, 0, 113, 7])
+                .header("x-oxidize-shadow", &signed)
+                .await
+                .assert_ok();
+        }
+        let counter: Option<String> = db::table("cache")
+            .filter(col("key").eq("laravel-cache-da15ed1a6fe5c8c880a768e31a9a97cebebd71ef"))
+            .value("value")
+            .await
+            .unwrap();
+        assert_eq!(counter.as_deref(), Some("i:3;"));
+
+        // A signature for another path, or none, is an ordinary request...
+        let other = oxidize_laravel::shadow::sign(SHADOW_KEY, "/other", now());
+        app.get("/search?q=mug")
+            .with_ip([203, 0, 113, 7])
+            .header("x-oxidize-shadow", other)
+            .await
+            .assert_status(429);
     }
 }
