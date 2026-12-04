@@ -9,6 +9,9 @@
 //!   session for the script to read back from PHP.
 //! - `signed-out`: the user logged out, or their password changed. The protected route turns
 //!   them away.
+//! - `shared-state`: PHP cached a value, counted one hit against a rate limit and issued a
+//!   Sanctum token. Rust reads the value and caches one for PHP, counts two hits against the
+//!   same limit, and authenticates with the token.
 //!
 //! Run it through the script, not on its own.
 
@@ -24,7 +27,8 @@ use laravel::prelude::*;
 use laravel::testing::TestResponse;
 use laravel::testing::prelude::*;
 use oxidize_laravel::{
-    OxidizeServiceProvider, PhpAuth, PhpAuthServiceProvider, PhpCsrf, PhpSession,
+    OxidizeServiceProvider, PhpAbilities, PhpAccessToken, PhpAuth, PhpAuthServiceProvider,
+    PhpCache, PhpCsrf, PhpSanctum, PhpSanctumServiceProvider, PhpSession, PhpThrottle,
 };
 use serde_json::{Value, json};
 
@@ -45,6 +49,10 @@ async fn checkout() -> &'static str {
     "ok"
 }
 
+async fn token(Authenticated(user): Authenticated<User>, token: PhpAccessToken) -> Json<Value> {
+    Json(json!({ "id": user.id, "token": token.id(), "abilities": token.abilities() }))
+}
+
 async fn apply_coupon(session: PhpSession) -> laravel::Result<&'static str> {
     session.put("cart.coupon", "RUST10")?;
     session.flash("status", "Coupon applied from Rust")?;
@@ -63,10 +71,19 @@ fn app() -> Application {
         .with_providers(|providers| {
             providers.add(OxidizeServiceProvider);
             providers.add(PhpAuthServiceProvider::<User>::new());
+            providers.add(PhpSanctumServiceProvider::<User>::new());
         })
         .with_routing(|routing, _| {
             routing.web(|route| {
                 route.get("/whoami", whoami);
+                route.get("/throttled", checkout).middleware(PhpThrottle::new(5, 1));
+                route
+                    .middleware(Authenticate::via::<PhpSanctum<User>>())
+                    .group(|route| {
+                        route
+                            .get("/token", token)
+                            .middleware(PhpAbilities::all(["orders:read"]));
+                    });
 
                 route
                     .middleware(Authenticate::via::<PhpAuth<User>>())
@@ -143,6 +160,9 @@ async fn follows_the_php_app(app: Application) {
     if mode == "to-php" {
         return to_php().await;
     }
+    if mode == "shared-state" {
+        return shared_state(&app).await;
+    }
 
     let cookies = jar_cookies(&std::fs::read_to_string(required("E2E_COOKIE_JAR")).unwrap());
     let expected: Value =
@@ -154,6 +174,43 @@ async fn follows_the_php_app(app: Application) {
         "signed-out" => signed_out(&app, &driver, &cookies).await,
         mode => panic!("unknown E2E_MODE {mode}"),
     }
+}
+
+/// The PHP cache, a rate limit and a Sanctum token, shared with the PHP app.
+async fn shared_state(app: &Application) {
+    let cache = laravel::resolve::<PhpCache>().await.unwrap();
+    let store = cache.store(&required("E2E_CACHE_STORE")).unwrap();
+
+    let from_php: Value = store.get("e2e:from-php").await.unwrap().expect("PHP cached a value");
+    assert!(json_eq(&from_php, &json!({ "name": "Crab mug", "price": 12.5, "tags": ["mug"] })));
+    store
+        .put(
+            "e2e:from-rust",
+            &json!({ "source": "rust", "items": [1, 2, 3], "price": 0.1 }),
+            std::time::Duration::from_secs(600),
+        )
+        .await
+        .unwrap();
+
+    // PHP counted one hit for this IP; Rust counts two more against the same key...
+    for remaining in ["3", "2"] {
+        let response = app.get("/throttled").with_ip([203, 0, 113, 7]).await;
+        response.assert_ok();
+        assert_eq!(response.header("x-ratelimit-remaining"), Some(remaining));
+    }
+
+    let response = app
+        .get("/token")
+        .header("authorization", format!("Bearer {}", required("E2E_TOKEN")))
+        .await;
+    response.assert_ok();
+    assert_eq!(response.json()["abilities"], json!(["orders:read"]));
+
+    app.get("/token")
+        .header("authorization", "Bearer 1|not-the-token")
+        .header("accept", "application/json")
+        .await
+        .assert_status(401);
 }
 
 /// Queues messages for the PHP app's worker: one that succeeds, one that succeeds on its second

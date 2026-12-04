@@ -276,4 +276,45 @@ for transport in "${transports[@]}"; do
     php_assert "$state" '$json["messages_left"] === 0' "no messages left behind"
 done
 
+# The PHP cache, a shared rate limit and a Sanctum token, over each cache store: PHP writes, Rust
+# reads and writes, PHP reads back.
+for store in "${transports[@]}"; do
+    log "cache, rate limit and token over $store"
+    token=$(cd "$shop" && env "${php_env[@]}" php artisan tinker --execute '
+        Illuminate\Support\Facades\Cache::store("'"$store"'")->put("e2e:from-php", ["name" => "Crab mug", "price" => 12.5, "tags" => ["mug"]], 600);
+        Illuminate\Support\Facades\Cache::store("'"$store"'")->forget("e2e:from-rust");
+        $limiter = new Illuminate\Cache\RateLimiter(Illuminate\Support\Facades\Cache::store("'"$store"'"));
+        $limiter->clear(sha1("|203.0.113.7"));
+        $limiter->hit(sha1("|203.0.113.7"), 60);
+        $user = App\Models\User::forceCreate(["name" => "Token", "email" => "token-'"$store"'-".Illuminate\Support\Str::random(6)."@example.com", "password" => bcrypt("password")]);
+        echo $user->createToken("e2e", ["orders:read"])->plainTextToken;')
+
+    (cd "$root" && env \
+        E2E_MODE=shared-state \
+        E2E_CACHE_STORE="$store" \
+        E2E_TOKEN="$token" \
+        OXIDIZE_CACHE_STORE="$store" \
+        OXIDIZE_DB_CONNECTION="${database_env[0]#DB_CONNECTION=}" \
+        OXIDIZE_SESSION_DRIVER=cookie \
+        OXIDIZE_APP_KEY="$app_key" \
+        OXIDIZE_APP_NAME="$app_name" \
+        OXIDIZE_REDIS_HOST="$redis_host" \
+        OXIDIZE_REDIS_PORT="$redis_port" \
+        DATABASE_URL="$database_url" \
+        cargo test -p oxidize-laravel --features "$features" --test e2e --quiet -- --ignored --nocapture)
+
+    (cd "$shop" && env "${php_env[@]}" php artisan tinker --execute '
+        $cache = Illuminate\Support\Facades\Cache::store("'"$store"'");
+        $limiter = new Illuminate\Cache\RateLimiter($cache);
+        if ($cache->get("e2e:from-rust") !== ["source" => "rust", "items" => [1, 2, 3], "price" => 0.1]) {
+            fwrite(STDERR, "PHP read ".var_export($cache->get("e2e:from-rust"), true)."\n");
+            exit(1);
+        }
+        if ($limiter->attempts(sha1("|203.0.113.7")) != 3) {
+            fwrite(STDERR, "PHP counted ".$limiter->attempts(sha1("|203.0.113.7"))." hits\n");
+            exit(1);
+        }
+        echo "PHP read Rust'"'"'s value and counted its hits\n";')
+done
+
 log "All drivers passed: ${drivers[*]}"
