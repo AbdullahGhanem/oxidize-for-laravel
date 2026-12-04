@@ -43,6 +43,7 @@ pub(crate) fn register_guard(guard: String) {
 pub async fn probe(
     config: Section<PhpSessionConfig>,
     queue: Section<PhpQueueConfig>,
+    cache: Section<crate::PhpCacheConfig>,
     request: Request,
 ) -> laravel::Result<Response> {
     let basic = json!({ "runtime": "rust", "oxidize": crate::VERSION });
@@ -102,6 +103,15 @@ pub async fn probe(
             "user_id": user_id,
         },
         "auth": { "guard": config.auth_guard, "registered": guards },
+        "cache": {
+            "default": cache.default,
+            "limiter": cache.limiter_store(),
+            "prefix": match &cache.prefix {
+                Some(prefix) => Some(prefix.clone()),
+                None => config.cache_prefix().ok(),
+            },
+            "stores": cache.stores.keys().collect::<Vec<_>>(),
+        },
         "queue": {
             "php_connection": queue.php_connection,
             "rust_driver": queue.rust_driver,

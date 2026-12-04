@@ -54,13 +54,14 @@ class DoctorCommand extends Command
         $this->checkDatabase($rustEnv);
 
         if ($this->option('local')) {
-            foreach (['Session', 'Auth bridge', 'Queue bridge', 'Proxy', 'Versions'] as $group) {
+            foreach (['Session', 'Auth bridge', 'Cache', 'Queue bridge', 'Proxy', 'Versions'] as $group) {
                 $this->result($group, 'skip', 'Skipped with --local.');
             }
         } else {
             $session = $this->probeSession($rustUrl);
             $this->checkSession($rustUrl, $session);
             $this->checkAuth($session);
+            $this->checkCache();
             $this->checkQueue();
             $this->checkProxy($rustUrl);
             $this->checkVersions($rust);
@@ -293,6 +294,41 @@ class DoctorCommand extends Command
         }
 
         $this->result('Auth bridge', 'pass', "PhpAuth is registered for \"$guard\"".($session['user'] !== null ? ' and read the user from the session.' : '. There are no users to test a login with.'));
+    }
+
+    /** The cache store PhpCache and PhpThrottle use, and its prefix, as Rust reads them. */
+    private function checkCache(): void
+    {
+        $default = (string) config('cache.default');
+        $driver = config("cache.stores.$default.driver");
+        if (! in_array($driver, ['database', 'redis'], true)) {
+            $this->result('Cache', 'skip', "The default cache store \"$default\" uses the $driver driver. PhpCache and PhpThrottle need a database or redis store.");
+
+            return;
+        }
+
+        if ($this->probe === null || isset($this->probe['error']) || ! isset($this->probe['cache'])) {
+            $this->result('Cache', 'skip', 'Needs the session check to pass first.');
+
+            return;
+        }
+
+        $cache = $this->probe['cache'];
+        $limiter = (string) (config('cache.limiter') ?: $default);
+        $prefix = (string) (config("cache.stores.$default.prefix") ?? config('cache.prefix'));
+
+        if (($cache['default'] ?? null) !== $default || ($cache['limiter'] ?? null) !== $limiter) {
+            $this->result('Cache', 'fail', "Rust uses the \"{$cache['default']}\" store and \"{$cache['limiter']}\" for rate limits; PHP uses \"$default\" and \"$limiter\".", 'Regenerate the manifest (php artisan oxidize:manifest) and remove OXIDIZE_CACHE_STORE and OXIDIZE_CACHE_LIMITER from the Rust environment.');
+
+            return;
+        }
+        if (config("cache.stores.$default.prefix") === null && ($cache['prefix'] ?? null) !== $prefix) {
+            $this->result('Cache', 'fail', "Rust prefixes cache keys with \"{$cache['prefix']}\", PHP with \"$prefix\".", 'Regenerate the manifest and remove OXIDIZE_CACHE_PREFIX from the Rust environment.');
+
+            return;
+        }
+
+        $this->result('Cache', 'pass', "Both apps use the \"$default\" store with the prefix \"$prefix\"".($limiter !== $default ? ", and \"$limiter\" for rate limits." : '.'));
     }
 
     private function checkQueue(): void
