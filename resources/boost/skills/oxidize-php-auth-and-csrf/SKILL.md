@@ -1,6 +1,6 @@
 ---
 name: oxidize-php-auth-and-csrf
-description: Authenticates Laravel for Rust requests as the user logged in to the Laravel PHP app, and checks PHP CSRF tokens on Rust routes, with Oxidize's PhpAuth and PhpCsrf. Use when a Rust route needs the current user, must be limited to logged-in users, redirects guests to the PHP login page, or accepts a POST from a form or script rendered by PHP.
+description: Authenticates Laravel for Rust requests as the user logged in to the Laravel PHP app or holding a Sanctum token it issued, and checks PHP CSRF tokens on Rust routes, with Oxidize's PhpAuth, PhpSanctum and PhpCsrf. Use when a Rust route needs the current user, must be limited to logged-in users or token abilities, redirects guests to the PHP login page, or accepts a POST from a form or script rendered by PHP.
 ---
 
 # PHP login and CSRF in Rust routes
@@ -77,9 +77,30 @@ route
 
 In Blade, keep using `@csrf` or `<meta name="csrf-token">`. Nothing changes on the PHP side.
 
+## Sanctum API tokens
+
+Tokens the PHP app issues with `createToken()` work on Rust routes. Register the provider next to the others, then protect routes with `PhpSanctum`:
+
+```rust
+providers.add(oxidize_laravel::PhpSanctumServiceProvider::<User>::new());
+
+use oxidize_laravel::{PhpAbilities, PhpAccessToken, PhpSanctum};
+
+route.middleware(Authenticate::via::<PhpSanctum<User>>()).group(|route| {
+    route.get("/orders", orders::index).middleware(PhpAbilities::all(["orders:read"]));
+});
+
+pub async fn store(Authenticated(user): Authenticated<User>, token: PhpAccessToken) -> laravel::Result<Response> {
+    laravel::abort_unless(token.can("orders:create"), 403)?;
+    // ...
+}
+```
+
+`PhpSanctum` checks, in Sanctum's order, a user logged in to the PHP session through `sanctum.guard` (a transient token that may do everything), then the bearer token in `personal_access_tokens`: its owner type, `sanctum.expiration` and `expires_at`. `PhpAbilities::all([..])` and `::any([..])` are the `abilities:` and `ability:` middleware (403). Rust doesn't update `last_used_at` unless `OXIDIZE_SANCTUM_LAST_USED=true`. Issue and revoke tokens in PHP.
+
 ## Not supported
 
-- Sanctum API tokens (`personal_access_tokens`). Sanctum's SPA (cookie) auth works because it uses the PHP session. Keep token-authenticated endpoints in PHP.
+- Sanctum's `authenticateAccessTokensUsing()` and `getAccessTokenFromRequestUsing()` callbacks, and custom token models.
 - Logging users in or out from Rust. Link to the PHP routes.
 
 ## Testing

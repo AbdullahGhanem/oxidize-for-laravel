@@ -1,13 +1,14 @@
 # Coding assistants
 
-Oxidize ships a guideline and seven [Agent Skills](https://agentskills.io) for coding assistants such as Claude Code, Codex, Cursor and OpenCode. They tell an assistant which app owns what, which Oxidize API to use for a task, and which commands check the result, so it doesn't guess from Laravel PHP habits or invent a wire format.
+Oxidize ships a guideline and eight [Agent Skills](https://agentskills.io) for coding assistants such as Claude Code, Codex, Cursor and OpenCode. They tell an assistant which app owns what, which Oxidize API to use for a task, and which commands check the result, so it doesn't guess from Laravel PHP habits or invent a wire format.
 
 ## Skills
 
 | Skill | Use it for |
 | --- | --- |
-| `oxidize-moving-routes-to-rust` | Porting a route from PHP to Rust step by step, comparing both answers, and moving it back. |
-| `oxidize-php-auth-and-csrf` | `PhpAuth`, guest redirects to the PHP login, optional users, and `PhpCsrf` on routes PHP forms post to. |
+| `oxidize-moving-routes-to-rust` | Porting a route from PHP to Rust step by step, comparing both answers with `oxidize.shadow`, and moving it back. |
+| `oxidize-php-auth-and-csrf` | `PhpAuth`, Sanctum tokens with `PhpSanctum`, guest redirects to the PHP login, optional users, and `PhpCsrf` on routes PHP forms post to. |
+| `oxidize-cache-and-rate-limits` | Reading and writing the PHP cache with `PhpCache`, and limits shared with PHP through `PhpThrottle`. |
 | `oxidize-php-sessions` | Reading the PHP session with `PhpSession`, opt-in writes and their race, and missing session values. |
 | `oxidize-queue-bridge` | `to_php()`, `Oxidize::handle()`, `Oxidize::toRust()` and `from_php()`, with workers, retries and failures. |
 | `oxidize-shared-database` | Schema ownership, `laravel oxidize:import`, schema changes across both apps, and writes from Rust. |
