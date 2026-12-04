@@ -113,13 +113,19 @@ impl PhpCacheConfig {
         }
     }
 
-    /// `config/cache.php` and `config/database.php` of a new Laravel 13 app.
+    /// `config/cache.php` and `config/database.php` of a new Laravel 13 app, through `OXIDIZE_*`
+    /// variables only: `CACHE_STORE` and `DB_CACHE_TABLE` in the Rust app's environment describe
+    /// its own cache. `OXIDIZE_CACHE_STORE` (default `database`), `OXIDIZE_CACHE_LIMITER`,
+    /// `OXIDIZE_DB_CACHE_CONNECTION`, `OXIDIZE_DB_CACHE_TABLE`, `OXIDIZE_REDIS_CACHE_CONNECTION`
+    /// and `OXIDIZE_DB_CONNECTION` (default `sqlite`). The prefix is the session's
+    /// `CACHE_PREFIX`.
     pub fn from_environment(lookup: impl Fn(&str) -> Option<String>) -> Self {
         let vars = Vars(&lookup);
-        let optional = |name| vars.get(name).filter(|value: &String| !value.is_empty());
-        let database_default = vars
-            .get("DB_CONNECTION")
-            .unwrap_or_else(|| "sqlite".to_owned());
+        let optional = |name| {
+            vars.oxidize_only(name)
+                .filter(|value: &String| !value.is_empty())
+        };
+        let database_default = optional("DB_CONNECTION").unwrap_or_else(|| "sqlite".to_owned());
 
         let mut stores = BTreeMap::new();
         stores.insert(
@@ -127,30 +133,22 @@ impl PhpCacheConfig {
             store(
                 "database",
                 optional("DB_CACHE_CONNECTION"),
-                Some(
-                    vars.get("DB_CACHE_TABLE")
-                        .unwrap_or_else(|| "cache".to_owned()),
-                ),
+                Some(optional("DB_CACHE_TABLE").unwrap_or_else(|| "cache".to_owned())),
             ),
         );
         stores.insert(
             "redis".to_owned(),
             store(
                 "redis",
-                Some(
-                    vars.get("REDIS_CACHE_CONNECTION")
-                        .unwrap_or_else(|| "cache".to_owned()),
-                ),
+                Some(optional("REDIS_CACHE_CONNECTION").unwrap_or_else(|| "cache".to_owned())),
                 None,
             ),
         );
 
         Self {
-            default: vars
-                .get("CACHE_STORE")
-                .unwrap_or_else(|| "database".to_owned()),
+            default: optional("CACHE_STORE").unwrap_or_else(|| "database".to_owned()),
             limiter: optional("CACHE_LIMITER"),
-            prefix: vars.get("CACHE_PREFIX"),
+            prefix: None,
             stores,
             database_drivers: BTreeMap::from([(
                 database_default.clone(),
