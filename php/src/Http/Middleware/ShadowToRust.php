@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Oxidize\Events\ShadowCompared;
 use Oxidize\Shadow;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
@@ -102,7 +103,7 @@ class ShadowToRust
         return $percent >= 100 || ($percent > 0 && random_int(1, 100) <= $percent);
     }
 
-    protected function log(): \Psr\Log\LoggerInterface
+    protected function log(): LoggerInterface
     {
         return Log::channel(config('oxidize.shadow.log_channel'));
     }
