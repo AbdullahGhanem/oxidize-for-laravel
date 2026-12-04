@@ -11,7 +11,9 @@ use Oxidize\Console\InstallCommand;
 use Oxidize\Console\ManifestCommand;
 use Oxidize\Console\ProxyCommand;
 use Oxidize\Console\SchemaFixturesCommand;
+use Oxidize\Console\ShadowCommand;
 use Oxidize\Http\HandshakeController;
+use Oxidize\Http\Middleware\ShadowToRust;
 
 class OxidizeServiceProvider extends ServiceProvider
 {
@@ -21,11 +23,14 @@ class OxidizeServiceProvider extends ServiceProvider
 
         $this->app->singleton(Oxidize::class);
         $this->app->singleton(Manifest::class);
+        $this->app->singleton(Shadow::class);
     }
 
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+
+        $this->app['router']->aliasMiddleware('oxidize.shadow', ShadowToRust::class);
 
         if (! $this->app->routesAreCached() && $this->app->environment('local', 'testing') && config('oxidize.handshake_secret')) {
             Route::get('/oxidize/handshake', HandshakeController::class);
@@ -44,6 +49,7 @@ class OxidizeServiceProvider extends ServiceProvider
                 DevCommand::class,
                 ProxyCommand::class,
                 DoctorCommand::class,
+                ShadowCommand::class,
             ]);
         }
     }

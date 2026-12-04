@@ -39,4 +39,30 @@ return [
         'queue' => env('OXIDIZE_RUST_QUEUE', 'default'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Shadow requests
+    |--------------------------------------------------------------------------
+    |
+    | Routes with the "oxidize.shadow" middleware keep answering from PHP. After
+    | each response is sent, the same GET request also goes to the Rust app at
+    | "url", and the two responses are compared. "sample" is the percentage of
+    | requests that are copied. JSON paths in "ignore" (dot notation, "*" for
+    | any segment) are left out of the comparison. Run `php artisan
+    | oxidize:shadow` to see the results per route.
+    |
+    */
+
+    'shadow' => [
+        'enabled' => (bool) env('OXIDIZE_SHADOW', true),
+        'url' => env('OXIDIZE_SHADOW_URL', 'http://127.0.0.1:8000'),
+        'sample' => (int) env('OXIDIZE_SHADOW_SAMPLE', 100),
+        'timeout' => (float) env('OXIDIZE_SHADOW_TIMEOUT', 2),
+        'ignore' => [],
+        'log_channel' => env('OXIDIZE_SHADOW_LOG_CHANNEL'),
+        // Differences are logged by path only, since responses can hold personal data.
+        'log_values' => (bool) env('OXIDIZE_SHADOW_LOG_VALUES', false),
+        'cache_store' => env('OXIDIZE_SHADOW_CACHE_STORE'),
+    ],
+
 ];
