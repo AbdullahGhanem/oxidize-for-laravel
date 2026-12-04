@@ -57,16 +57,15 @@ class Manifest
                 'name' => (string) config('app.name'),
                 'env' => (string) config('app.env'),
                 'url' => (string) config('app.url'),
+                // Eloquent writes and reads timestamps such as Sanctum's expires_at in this zone.
+                'timezone' => (string) config('app.timezone', 'UTC'),
                 // Laravel's config/app.php hardcodes it; there is no APP_CIPHER in PHP.
                 'cipher' => (string) config('app.cipher', 'AES-256-CBC'),
             ],
             'secrets' => self::SECRETS,
             'session' => $this->session(),
             'redis' => $this->redis(),
-            'cache' => [
-                'default' => config('cache.default'),
-                'prefix' => (string) config('cache.prefix', ''),
-            ],
+            'cache' => $this->cache(),
             'database' => $this->database(),
             'auth' => $this->auth(),
             'sanctum' => $this->sanctum(),
@@ -192,7 +191,12 @@ class Manifest
     protected function database(): array
     {
         $default = (string) config('database.default');
-        $names = array_unique(array_filter([$default, config('session.connection'), config('queue.connections.database.connection')]));
+        $names = array_unique(array_filter([
+            $default,
+            config('session.connection'),
+            config('queue.connections.database.connection'),
+            ...array_map(fn ($store) => $store['driver'] === 'database' ? $store['connection'] : null, $this->cacheStores()),
+        ]));
 
         $connections = [];
         foreach ($names as $name) {
@@ -214,6 +218,44 @@ class Manifest
         }
 
         return ['default' => $default, 'connections' => $connections];
+    }
+
+    /** @return array<string, mixed> */
+    protected function cache(): array
+    {
+        return [
+            'default' => config('cache.default'),
+            'prefix' => (string) config('cache.prefix', ''),
+            // RateLimiter's store (CacheServiceProvider: cache.limiter, else the default store).
+            'limiter' => config('cache.limiter'),
+            'stores' => $this->cacheStores(),
+        ];
+    }
+
+    /**
+     * The database and redis cache stores, the two drivers the Rust app can read. A store's
+     * own prefix wins over cache.prefix (CacheManager::getPrefix).
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    protected function cacheStores(): array
+    {
+        $stores = [];
+        foreach ((array) config('cache.stores', []) as $name => $config) {
+            $driver = $config['driver'] ?? null;
+            if (! in_array($driver, ['database', 'redis'], true)) {
+                continue;
+            }
+
+            $stores[$name] = [
+                'driver' => $driver,
+                'connection' => $config['connection'] ?? ($driver === 'redis' ? 'default' : null),
+                'table' => $driver === 'database' ? (string) ($config['table'] ?? 'cache') : null,
+                'prefix' => isset($config['prefix']) ? (string) $config['prefix'] : null,
+            ];
+        }
+
+        return $stores;
     }
 
     /** @return array<string, mixed> */
@@ -249,11 +291,23 @@ class Manifest
             return null;
         }
 
+        // PersonalAccessToken::tokenable is a morphTo, so tokens name the model's morph class...
+        $model = config('auth.providers.'.config('auth.guards.'.config('auth.defaults.guard', 'web').'.provider').'.model');
+        $tokenableType = null;
+        if (is_string($model) && class_exists($model)) {
+            try {
+                $tokenableType = (new $model)->getMorphClass();
+            } catch (Throwable) {
+                $tokenableType = $model;
+            }
+        }
+
         return [
             'stateful' => array_values(array_filter((array) config('sanctum.stateful', []))),
             'guard' => (array) config('sanctum.guard', ['web']),
             'expiration' => config('sanctum.expiration'),
             'token_prefix' => (string) config('sanctum.token_prefix', ''),
+            'tokenable_type' => $tokenableType,
         ];
     }
 
