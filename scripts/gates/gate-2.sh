@@ -53,10 +53,11 @@ rust_port=$(free_port)
 start_php "$app" "$php_port" "$gate_work/php.log"
 (cd "$app/rust" && exec env SERVER_PORT="$rust_port" cargo run --quiet) >"$gate_work/rust.log" 2>&1 &
 gate_pids+=($!)
+oxidize_minor=$(sed -n 's/^version = "\([0-9]*\.[0-9]*\)\..*/\1/p' "$root/crates/oxidize-laravel/Cargo.toml" | head -n 1)
 wait_for_http "http://127.0.0.1:$rust_port/oxidize/health" 180 || { cat "$gate_work/rust.log" >&2; fail "Rust didn't start"; }
 
 curl -sSf -o "$gate_work/health.json" "http://127.0.0.1:$rust_port/oxidize/health"
-assert_json "$gate_work/health.json" '$json === ["status" => "ok", "runtime" => "rust", "oxidize" => $json["oxidize"]] && str_starts_with($json["oxidize"], "0.2.")' "/oxidize/health"
+assert_json "$gate_work/health.json" '$json === ["status" => "ok", "runtime" => "rust", "oxidize" => $json["oxidize"]] && str_starts_with($json["oxidize"], "'"$oxidize_minor"'.")' "/oxidize/health"
 
 curl -sSf -o "$gate_work/guest.json" "http://127.0.0.1:$rust_port/oxidize/whoami"
 assert_json "$gate_work/guest.json" '$json === ["runtime" => "rust", "user" => null, "session" => "shared"]' "/oxidize/whoami for a guest"
