@@ -76,7 +76,9 @@ fn app() -> Application {
         .with_routing(|routing, _| {
             routing.web(|route| {
                 route.get("/whoami", whoami);
-                route.get("/throttled", checkout).middleware(PhpThrottle::new(5, 1));
+                route
+                    .get("/throttled", checkout)
+                    .middleware(PhpThrottle::new(5, 1));
                 route
                     .middleware(Authenticate::via::<PhpSanctum<User>>())
                     .group(|route| {
@@ -181,8 +183,15 @@ async fn shared_state(app: &Application) {
     let cache = laravel::resolve::<PhpCache>().await.unwrap();
     let store = cache.store(&required("E2E_CACHE_STORE")).unwrap();
 
-    let from_php: Value = store.get("e2e:from-php").await.unwrap().expect("PHP cached a value");
-    assert!(json_eq(&from_php, &json!({ "name": "Crab mug", "price": 12.5, "tags": ["mug"] })));
+    let from_php: Value = store
+        .get("e2e:from-php")
+        .await
+        .unwrap()
+        .expect("PHP cached a value");
+    assert!(json_eq(
+        &from_php,
+        &json!({ "name": "Crab mug", "price": 12.5, "tags": ["mug"] })
+    ));
     store
         .put(
             "e2e:from-rust",
