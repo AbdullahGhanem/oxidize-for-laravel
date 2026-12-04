@@ -1,0 +1,582 @@
+{
+    "meta": {
+        "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
+        "laravel_version": "13.45.0",
+        "php_version": "8.4.28",
+        "generated_at": "2026-12-04T11:43:30+00:00",
+        "generated_at_unix": 1796384610,
+        "app_name": "Laravel",
+        "keys": {
+            "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
+            "app_previous_keys": [
+                "base64:GJ2ItykqNqIXOE3RDUGjg3Wb5qs2gBn7Ilh8oaNCuHE="
+            ],
+            "ciphers": [
+                "AES-256-CBC",
+                "AES-256-GCM"
+            ],
+            "note": "Test-only keys, published on purpose. Sessions, auth and queue fixtures use AES-256-CBC."
+        }
+    },
+    "sources": [
+        "Illuminate/Routing/Middleware/ThrottleRequests.php (handle, handleRequestUsingNamedLimiter, resolveRequestSignature, getHeaders)",
+        "Illuminate/Cache/RateLimiter.php (tooManyAttempts, increment, availableIn, cleanRateLimiterKey)"
+    ],
+    "user_id": 1,
+    "named_limiter": "RateLimiter::for('api', fn ($request) => Limit::perMinute(3)->by($request->user()?->id ?: $request->ip()))",
+    "key_formats": {
+        "throttle:max,minutes,prefix": "{prefix}sha1({user id}) or {prefix}sha1({route domain}|{ip})",
+        "throttle:name": "md5({name}{limit key})",
+        "timer": "{key}:timer holds the unix time the window ends"
+    },
+    "stores": {
+        "redis": {
+            "cache_prefix": "laravel-cache-",
+            "cases": {
+                "guest": {
+                    "arguments": [
+                        "3",
+                        "1"
+                    ],
+                    "user_id": null,
+                    "ip": "203.0.113.7",
+                    "keys": [
+                        "da15ed1a6fe5c8c880a768e31a9a97cebebd71ef",
+                        "da15ed1a6fe5c8c880a768e31a9a97cebebd71ef:timer"
+                    ],
+                    "responses": [
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "2"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "1"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0"
+                            }
+                        },
+                        {
+                            "status": 429,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0",
+                                "Retry-After": "60",
+                                "X-RateLimit-Reset": "1796384670"
+                            }
+                        }
+                    ],
+                    "values": {
+                        "da15ed1a6fe5c8c880a768e31a9a97cebebd71ef": {
+                            "raw": "3",
+                            "ttl": 60
+                        },
+                        "da15ed1a6fe5c8c880a768e31a9a97cebebd71ef:timer": {
+                            "raw": "1796384670",
+                            "ttl": 60
+                        }
+                    }
+                },
+                "user": {
+                    "arguments": [
+                        "3",
+                        "1"
+                    ],
+                    "user_id": 1,
+                    "ip": "203.0.113.7",
+                    "keys": [
+                        "356a192b7913b04c54574d18c28d46e6395428ab",
+                        "356a192b7913b04c54574d18c28d46e6395428ab:timer"
+                    ],
+                    "responses": [
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "2"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "1"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0"
+                            }
+                        },
+                        {
+                            "status": 429,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0",
+                                "Retry-After": "60",
+                                "X-RateLimit-Reset": "1796384670"
+                            }
+                        }
+                    ],
+                    "values": {
+                        "356a192b7913b04c54574d18c28d46e6395428ab": {
+                            "raw": "3",
+                            "ttl": 60
+                        },
+                        "356a192b7913b04c54574d18c28d46e6395428ab:timer": {
+                            "raw": "1796384670",
+                            "ttl": 60
+                        }
+                    }
+                },
+                "prefixed_guest": {
+                    "arguments": [
+                        "3",
+                        "1",
+                        "search"
+                    ],
+                    "user_id": null,
+                    "ip": "203.0.113.7",
+                    "keys": [
+                        "searchda15ed1a6fe5c8c880a768e31a9a97cebebd71ef",
+                        "searchda15ed1a6fe5c8c880a768e31a9a97cebebd71ef:timer"
+                    ],
+                    "responses": [
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "2"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "1"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0"
+                            }
+                        },
+                        {
+                            "status": 429,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0",
+                                "Retry-After": "60",
+                                "X-RateLimit-Reset": "1796384670"
+                            }
+                        }
+                    ],
+                    "values": {
+                        "searchda15ed1a6fe5c8c880a768e31a9a97cebebd71ef": {
+                            "raw": "3",
+                            "ttl": 60
+                        },
+                        "searchda15ed1a6fe5c8c880a768e31a9a97cebebd71ef:timer": {
+                            "raw": "1796384670",
+                            "ttl": 60
+                        }
+                    }
+                },
+                "named_guest": {
+                    "arguments": [
+                        "api"
+                    ],
+                    "user_id": null,
+                    "ip": "203.0.113.7",
+                    "keys": [
+                        "612d642bf406e1621bc2a25ded228557",
+                        "612d642bf406e1621bc2a25ded228557:timer"
+                    ],
+                    "responses": [
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "2"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "1"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0"
+                            }
+                        },
+                        {
+                            "status": 429,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0",
+                                "Retry-After": "60",
+                                "X-RateLimit-Reset": "1796384670"
+                            }
+                        }
+                    ],
+                    "values": {
+                        "612d642bf406e1621bc2a25ded228557": {
+                            "raw": "3",
+                            "ttl": 60
+                        },
+                        "612d642bf406e1621bc2a25ded228557:timer": {
+                            "raw": "1796384670",
+                            "ttl": 60
+                        }
+                    }
+                },
+                "named_user": {
+                    "arguments": [
+                        "api"
+                    ],
+                    "user_id": 1,
+                    "ip": "203.0.113.7",
+                    "keys": [
+                        "f1f70ec40aaa556905d4a030501c0ba4",
+                        "f1f70ec40aaa556905d4a030501c0ba4:timer"
+                    ],
+                    "responses": [
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "2"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "1"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0"
+                            }
+                        },
+                        {
+                            "status": 429,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0",
+                                "Retry-After": "60",
+                                "X-RateLimit-Reset": "1796384670"
+                            }
+                        }
+                    ],
+                    "values": {
+                        "f1f70ec40aaa556905d4a030501c0ba4": {
+                            "raw": "3",
+                            "ttl": 60
+                        },
+                        "f1f70ec40aaa556905d4a030501c0ba4:timer": {
+                            "raw": "1796384670",
+                            "ttl": 60
+                        }
+                    }
+                }
+            }
+        },
+        "database": {
+            "cache_prefix": "laravel-cache-",
+            "cases": {
+                "guest": {
+                    "arguments": [
+                        "3",
+                        "1"
+                    ],
+                    "user_id": null,
+                    "ip": "203.0.113.7",
+                    "keys": [
+                        "da15ed1a6fe5c8c880a768e31a9a97cebebd71ef",
+                        "da15ed1a6fe5c8c880a768e31a9a97cebebd71ef:timer"
+                    ],
+                    "responses": [
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "2"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "1"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0"
+                            }
+                        },
+                        {
+                            "status": 429,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0",
+                                "Retry-After": "60",
+                                "X-RateLimit-Reset": "1796384670"
+                            }
+                        }
+                    ],
+                    "values": {
+                        "da15ed1a6fe5c8c880a768e31a9a97cebebd71ef": {
+                            "raw": "i:3;",
+                            "expiration_minus_now": 60
+                        },
+                        "da15ed1a6fe5c8c880a768e31a9a97cebebd71ef:timer": {
+                            "raw": "i:1796384670;",
+                            "expiration_minus_now": 60
+                        }
+                    }
+                },
+                "user": {
+                    "arguments": [
+                        "3",
+                        "1"
+                    ],
+                    "user_id": 1,
+                    "ip": "203.0.113.7",
+                    "keys": [
+                        "356a192b7913b04c54574d18c28d46e6395428ab",
+                        "356a192b7913b04c54574d18c28d46e6395428ab:timer"
+                    ],
+                    "responses": [
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "2"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "1"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0"
+                            }
+                        },
+                        {
+                            "status": 429,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0",
+                                "Retry-After": "60",
+                                "X-RateLimit-Reset": "1796384670"
+                            }
+                        }
+                    ],
+                    "values": {
+                        "356a192b7913b04c54574d18c28d46e6395428ab": {
+                            "raw": "i:3;",
+                            "expiration_minus_now": 60
+                        },
+                        "356a192b7913b04c54574d18c28d46e6395428ab:timer": {
+                            "raw": "i:1796384670;",
+                            "expiration_minus_now": 60
+                        }
+                    }
+                },
+                "prefixed_guest": {
+                    "arguments": [
+                        "3",
+                        "1",
+                        "search"
+                    ],
+                    "user_id": null,
+                    "ip": "203.0.113.7",
+                    "keys": [
+                        "searchda15ed1a6fe5c8c880a768e31a9a97cebebd71ef",
+                        "searchda15ed1a6fe5c8c880a768e31a9a97cebebd71ef:timer"
+                    ],
+                    "responses": [
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "2"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "1"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0"
+                            }
+                        },
+                        {
+                            "status": 429,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0",
+                                "Retry-After": "60",
+                                "X-RateLimit-Reset": "1796384670"
+                            }
+                        }
+                    ],
+                    "values": {
+                        "searchda15ed1a6fe5c8c880a768e31a9a97cebebd71ef": {
+                            "raw": "i:3;",
+                            "expiration_minus_now": 60
+                        },
+                        "searchda15ed1a6fe5c8c880a768e31a9a97cebebd71ef:timer": {
+                            "raw": "i:1796384670;",
+                            "expiration_minus_now": 60
+                        }
+                    }
+                },
+                "named_guest": {
+                    "arguments": [
+                        "api"
+                    ],
+                    "user_id": null,
+                    "ip": "203.0.113.7",
+                    "keys": [
+                        "612d642bf406e1621bc2a25ded228557",
+                        "612d642bf406e1621bc2a25ded228557:timer"
+                    ],
+                    "responses": [
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "2"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "1"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0"
+                            }
+                        },
+                        {
+                            "status": 429,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0",
+                                "Retry-After": "60",
+                                "X-RateLimit-Reset": "1796384670"
+                            }
+                        }
+                    ],
+                    "values": {
+                        "612d642bf406e1621bc2a25ded228557": {
+                            "raw": "i:3;",
+                            "expiration_minus_now": 60
+                        },
+                        "612d642bf406e1621bc2a25ded228557:timer": {
+                            "raw": "i:1796384670;",
+                            "expiration_minus_now": 60
+                        }
+                    }
+                },
+                "named_user": {
+                    "arguments": [
+                        "api"
+                    ],
+                    "user_id": 1,
+                    "ip": "203.0.113.7",
+                    "keys": [
+                        "f1f70ec40aaa556905d4a030501c0ba4",
+                        "f1f70ec40aaa556905d4a030501c0ba4:timer"
+                    ],
+                    "responses": [
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "2"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "1"
+                            }
+                        },
+                        {
+                            "status": 200,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0"
+                            }
+                        },
+                        {
+                            "status": 429,
+                            "headers": {
+                                "X-RateLimit-Limit": "3",
+                                "X-RateLimit-Remaining": "0",
+                                "Retry-After": "60",
+                                "X-RateLimit-Reset": "1796384670"
+                            }
+                        }
+                    ],
+                    "values": {
+                        "f1f70ec40aaa556905d4a030501c0ba4": {
+                            "raw": "i:3;",
+                            "expiration_minus_now": 60
+                        },
+                        "f1f70ec40aaa556905d4a030501c0ba4:timer": {
+                            "raw": "i:1796384670;",
+                            "expiration_minus_now": 60
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

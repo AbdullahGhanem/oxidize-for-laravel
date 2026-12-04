@@ -1,0 +1,154 @@
+{
+    "meta": {
+        "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
+        "laravel_version": "13.45.0",
+        "php_version": "8.4.28",
+        "generated_at": "2026-12-04T11:43:30+00:00",
+        "generated_at_unix": 1796384610,
+        "app_name": "Laravel",
+        "keys": {
+            "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
+            "app_previous_keys": [
+                "base64:GJ2ItykqNqIXOE3RDUGjg3Wb5qs2gBn7Ilh8oaNCuHE="
+            ],
+            "ciphers": [
+                "AES-256-CBC",
+                "AES-256-GCM"
+            ],
+            "note": "Test-only keys, published on purpose. Sessions, auth and queue fixtures use AES-256-CBC."
+        }
+    },
+    "sources": [
+        "Illuminate/Cache/RedisStore.php (put, add, increment, serialize, unserialize)",
+        "Illuminate/Cache/LuaScripts.php (add)",
+        "config/cache.php (stores.redis.connection, prefix)"
+    ],
+    "store": "redis",
+    "redis_connection": "cache",
+    "redis_database": 1,
+    "connection_prefix": "laravel-database-",
+    "cache_prefix": "laravel-cache-",
+    "key_format": "{connection_prefix}{cache_prefix}{key}",
+    "entries": {
+        "int": {
+            "key": "oxidize-fixture:int",
+            "stored_key": "laravel-database-laravel-cache-oxidize-fixture:int",
+            "raw_base64": "NDI=",
+            "ttl": 600,
+            "get": "42"
+        },
+        "negative_int": {
+            "key": "oxidize-fixture:negative_int",
+            "stored_key": "laravel-database-laravel-cache-oxidize-fixture:negative_int",
+            "raw_base64": "LTc=",
+            "ttl": 600,
+            "get": "-7"
+        },
+        "float": {
+            "key": "oxidize-fixture:float",
+            "stored_key": "laravel-database-laravel-cache-oxidize-fixture:float",
+            "raw_base64": "MS41",
+            "ttl": 600,
+            "get": "1.5"
+        },
+        "float_tenth": {
+            "key": "oxidize-fixture:float_tenth",
+            "stored_key": "laravel-database-laravel-cache-oxidize-fixture:float_tenth",
+            "raw_base64": "MC4x",
+            "ttl": 600,
+            "get": "0.1"
+        },
+        "float_large": {
+            "key": "oxidize-fixture:float_large",
+            "stored_key": "laravel-database-laravel-cache-oxidize-fixture:float_large",
+            "raw_base64": "MS4wRSsyNQ==",
+            "ttl": 600,
+            "get": "1.0E+25"
+        },
+        "string": {
+            "key": "oxidize-fixture:string",
+            "stored_key": "laravel-database-laravel-cache-oxidize-fixture:string",
+            "raw_base64": "czo1OiJoZWxsbyI7",
+            "ttl": 600,
+            "get": "hello"
+        },
+        "numeric_string": {
+            "key": "oxidize-fixture:numeric_string",
+            "stored_key": "laravel-database-laravel-cache-oxidize-fixture:numeric_string",
+            "raw_base64": "NDI=",
+            "ttl": 600,
+            "get": "42"
+        },
+        "empty_string": {
+            "key": "oxidize-fixture:empty_string",
+            "stored_key": "laravel-database-laravel-cache-oxidize-fixture:empty_string",
+            "raw_base64": "czowOiIiOw==",
+            "ttl": 600,
+            "get": ""
+        },
+        "true": {
+            "key": "oxidize-fixture:true",
+            "stored_key": "laravel-database-laravel-cache-oxidize-fixture:true",
+            "raw_base64": "YjoxOw==",
+            "ttl": 600,
+            "get": true
+        },
+        "false": {
+            "key": "oxidize-fixture:false",
+            "stored_key": "laravel-database-laravel-cache-oxidize-fixture:false",
+            "raw_base64": "YjowOw==",
+            "ttl": 600,
+            "get": false
+        },
+        "null": {
+            "key": "oxidize-fixture:null",
+            "stored_key": "laravel-database-laravel-cache-oxidize-fixture:null",
+            "raw_base64": "Tjs=",
+            "ttl": 600,
+            "get": null
+        },
+        "list": {
+            "key": "oxidize-fixture:list",
+            "stored_key": "laravel-database-laravel-cache-oxidize-fixture:list",
+            "raw_base64": "YTozOntpOjA7aToxO2k6MTtpOjI7aToyO2k6Mzt9",
+            "ttl": 600,
+            "get": [
+                1,
+                2,
+                3
+            ]
+        },
+        "map": {
+            "key": "oxidize-fixture:map",
+            "stored_key": "laravel-database-laravel-cache-oxidize-fixture:map",
+            "raw_base64": "YTo0OntzOjQ6Im5hbWUiO3M6ODoiQ3JhYiBtdWciO3M6NToicHJpY2UiO2Q6MTIuNTtzOjQ6InRhZ3MiO2E6Mjp7aTowO3M6MzoibXVnIjtpOjE7czo0OiJjcmFiIjt9czo1OiJzdG9jayI7Tjt9",
+            "ttl": 600,
+            "get": {
+                "name": "Crab mug",
+                "price": 12.5,
+                "tags": [
+                    "mug",
+                    "crab"
+                ],
+                "stock": null
+            }
+        },
+        "binary": {
+            "key": "oxidize-fixture:binary",
+            "stored_key": "laravel-database-laravel-cache-oxidize-fixture:binary",
+            "raw_base64": "czo2OiIAAWJpbv8iOw==",
+            "ttl": 600,
+            "get": {
+                "base64": "AAFiaW7/"
+            }
+        }
+    },
+    "add_again_returns": false,
+    "add_keeps": "first",
+    "increment": {
+        "put": 5,
+        "by": 3,
+        "returns": 8,
+        "raw": "8"
+    }
+}

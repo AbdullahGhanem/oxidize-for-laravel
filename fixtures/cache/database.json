@@ -1,0 +1,151 @@
+{
+    "meta": {
+        "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
+        "laravel_version": "13.45.0",
+        "php_version": "8.4.28",
+        "generated_at": "2026-12-04T11:43:30+00:00",
+        "generated_at_unix": 1796384610,
+        "app_name": "Laravel",
+        "keys": {
+            "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
+            "app_previous_keys": [
+                "base64:GJ2ItykqNqIXOE3RDUGjg3Wb5qs2gBn7Ilh8oaNCuHE="
+            ],
+            "ciphers": [
+                "AES-256-CBC",
+                "AES-256-GCM"
+            ],
+            "note": "Test-only keys, published on purpose. Sessions, auth and queue fixtures use AES-256-CBC."
+        }
+    },
+    "sources": [
+        "Illuminate/Cache/DatabaseStore.php (putMany, add, incrementOrDecrement, serialize, unserialize)",
+        "config/cache.php (stores.database.table, prefix)"
+    ],
+    "store": "database",
+    "database_driver": "sqlite",
+    "table": "cache",
+    "cache_prefix": "laravel-cache-",
+    "key_format": "{cache_prefix}{key}",
+    "base64_when": "PostgreSQL and SQLite, when serialize() output contains a NUL byte",
+    "entries": {
+        "int": {
+            "key": "oxidize-fixture:int",
+            "stored_key": "laravel-cache-oxidize-fixture:int",
+            "value": "i:42;",
+            "expiration_minus_now": 600,
+            "get": 42
+        },
+        "negative_int": {
+            "key": "oxidize-fixture:negative_int",
+            "stored_key": "laravel-cache-oxidize-fixture:negative_int",
+            "value": "i:-7;",
+            "expiration_minus_now": 600,
+            "get": -7
+        },
+        "float": {
+            "key": "oxidize-fixture:float",
+            "stored_key": "laravel-cache-oxidize-fixture:float",
+            "value": "d:1.5;",
+            "expiration_minus_now": 600,
+            "get": 1.5
+        },
+        "float_tenth": {
+            "key": "oxidize-fixture:float_tenth",
+            "stored_key": "laravel-cache-oxidize-fixture:float_tenth",
+            "value": "d:0.1;",
+            "expiration_minus_now": 600,
+            "get": 0.1
+        },
+        "float_large": {
+            "key": "oxidize-fixture:float_large",
+            "stored_key": "laravel-cache-oxidize-fixture:float_large",
+            "value": "d:1.0E+25;",
+            "expiration_minus_now": 600,
+            "get": 1.0e+25
+        },
+        "string": {
+            "key": "oxidize-fixture:string",
+            "stored_key": "laravel-cache-oxidize-fixture:string",
+            "value": "s:5:\"hello\";",
+            "expiration_minus_now": 600,
+            "get": "hello"
+        },
+        "numeric_string": {
+            "key": "oxidize-fixture:numeric_string",
+            "stored_key": "laravel-cache-oxidize-fixture:numeric_string",
+            "value": "s:2:\"42\";",
+            "expiration_minus_now": 600,
+            "get": "42"
+        },
+        "empty_string": {
+            "key": "oxidize-fixture:empty_string",
+            "stored_key": "laravel-cache-oxidize-fixture:empty_string",
+            "value": "s:0:\"\";",
+            "expiration_minus_now": 600,
+            "get": ""
+        },
+        "true": {
+            "key": "oxidize-fixture:true",
+            "stored_key": "laravel-cache-oxidize-fixture:true",
+            "value": "b:1;",
+            "expiration_minus_now": 600,
+            "get": true
+        },
+        "false": {
+            "key": "oxidize-fixture:false",
+            "stored_key": "laravel-cache-oxidize-fixture:false",
+            "value": "b:0;",
+            "expiration_minus_now": 600,
+            "get": false
+        },
+        "null": {
+            "key": "oxidize-fixture:null",
+            "stored_key": "laravel-cache-oxidize-fixture:null",
+            "value": "N;",
+            "expiration_minus_now": 600,
+            "get": null
+        },
+        "list": {
+            "key": "oxidize-fixture:list",
+            "stored_key": "laravel-cache-oxidize-fixture:list",
+            "value": "a:3:{i:0;i:1;i:1;i:2;i:2;i:3;}",
+            "expiration_minus_now": 600,
+            "get": [
+                1,
+                2,
+                3
+            ]
+        },
+        "map": {
+            "key": "oxidize-fixture:map",
+            "stored_key": "laravel-cache-oxidize-fixture:map",
+            "value": "a:4:{s:4:\"name\";s:8:\"Crab mug\";s:5:\"price\";d:12.5;s:4:\"tags\";a:2:{i:0;s:3:\"mug\";i:1;s:4:\"crab\";}s:5:\"stock\";N;}",
+            "expiration_minus_now": 600,
+            "get": {
+                "name": "Crab mug",
+                "price": 12.5,
+                "tags": [
+                    "mug",
+                    "crab"
+                ],
+                "stock": null
+            }
+        },
+        "binary": {
+            "key": "oxidize-fixture:binary",
+            "stored_key": "laravel-cache-oxidize-fixture:binary",
+            "value": "czo2OiIAAWJpbv8iOw==",
+            "expiration_minus_now": 600,
+            "get": {
+                "base64": "AAFiaW7/"
+            }
+        }
+    },
+    "increment": {
+        "put": 5,
+        "by": 3,
+        "returns": 8,
+        "value": "i:8;"
+    }
+}

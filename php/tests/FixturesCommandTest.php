@@ -19,9 +19,14 @@ it('regenerates fixtures with the same structure as the committed ones', functio
     try {
         $this->artisan('oxidize:fixtures', ['--path' => $generated])->assertSuccessful();
 
-        expect(fixtureFiles($generated))->toBe(fixtureFiles(COMMITTED_FIXTURES));
+        // The Sanctum fixture needs laravel/sanctum, which shop-php has and the package doesn't...
+        $committed = class_exists(\Laravel\Sanctum\Sanctum::class)
+            ? fixtureFiles(COMMITTED_FIXTURES)
+            : array_values(array_diff(fixtureFiles(COMMITTED_FIXTURES), ['sanctum.json']));
 
-        foreach (fixtureFiles(COMMITTED_FIXTURES) as $file) {
+        expect(fixtureFiles($generated))->toBe($committed);
+
+        foreach ($committed as $file) {
             $actual = readFixture("{$generated}/{$file}");
             $expected = readFixture(COMMITTED_FIXTURES."/{$file}");
 

@@ -1,0 +1,98 @@
+{
+    "meta": {
+        "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
+        "laravel_version": "13.45.0",
+        "php_version": "8.4.28",
+        "generated_at": "2026-12-04T11:43:30+00:00",
+        "generated_at_unix": 1796384610,
+        "app_name": "Laravel",
+        "keys": {
+            "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
+            "app_previous_keys": [
+                "base64:GJ2ItykqNqIXOE3RDUGjg3Wb5qs2gBn7Ilh8oaNCuHE="
+            ],
+            "ciphers": [
+                "AES-256-CBC",
+                "AES-256-GCM"
+            ],
+            "note": "Test-only keys, published on purpose. Sessions, auth and queue fixtures use AES-256-CBC."
+        }
+    },
+    "sources": [
+        "laravel/sanctum src/HasApiTokens.php (createToken, generateTokenString)",
+        "laravel/sanctum src/PersonalAccessToken.php (findToken, can)",
+        "laravel/sanctum src/Guard.php (__invoke, isValidBearerToken, isValidAccessToken)"
+    ],
+    "sanctum_version": "v4.5.0",
+    "token_prefix": "",
+    "expiration": null,
+    "timezone": "UTC",
+    "tokenable_type": "App\\Models\\User",
+    "user_id": 1,
+    "abilities_checked": [
+        "orders:read",
+        "orders:delete"
+    ],
+    "tokens": {
+        "all_abilities": {
+            "plain_text_token": "1|x6mGB5MtKOdOsFiDpUDRaV0SJIhfeMDeIOhddlqvd7ccb7fc",
+            "row": {
+                "id": 1,
+                "tokenable_type": "App\\Models\\User",
+                "tokenable_id": 1,
+                "name": "fixture-all_abilities",
+                "token": "efd43341cd6e066aaeffdad77ef7cfeea91ab99d0d75356189abab005fe039ae",
+                "abilities": "[\"*\"]",
+                "last_used_at": null,
+                "expires_at": null,
+                "created_at": "2026-12-04 11:43:30",
+                "updated_at": "2026-12-04 11:43:30"
+            },
+            "authenticates_user_id": 1,
+            "can": [
+                true,
+                true
+            ]
+        },
+        "limited": {
+            "plain_text_token": "2|31KIjAHbTWcekoGAvCM1doxdwZ42sk9aurxUEaAL5f4871ad",
+            "row": {
+                "id": 2,
+                "tokenable_type": "App\\Models\\User",
+                "tokenable_id": 1,
+                "name": "fixture-limited",
+                "token": "5df0580bae056d25756c320ecc09c029a49d08dd55245f44571df14ef5eb61b6",
+                "abilities": "[\"orders:read\",\"orders:create\"]",
+                "last_used_at": null,
+                "expires_at": "2026-12-05 11:43:30",
+                "created_at": "2026-12-04 11:43:30",
+                "updated_at": "2026-12-04 11:43:30"
+            },
+            "authenticates_user_id": 1,
+            "can": [
+                true,
+                false
+            ]
+        },
+        "expired": {
+            "plain_text_token": "3|sfwFEfe8TX0b0BrfxD7lXPVttXbbRWVJzyAYeBKv7793dbbf",
+            "row": {
+                "id": 3,
+                "tokenable_type": "App\\Models\\User",
+                "tokenable_id": 1,
+                "name": "fixture-expired",
+                "token": "3b74b42ffb07cd4edddcefb7bc79d1a0a85b4928418ff6ffa1312460d52250b3",
+                "abilities": "[\"*\"]",
+                "last_used_at": null,
+                "expires_at": "2026-12-04 11:42:30",
+                "created_at": "2026-12-04 11:43:30",
+                "updated_at": "2026-12-04 11:43:30"
+            },
+            "authenticates_user_id": null,
+            "can": [
+                false,
+                false
+            ]
+        }
+    }
+}
