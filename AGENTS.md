@@ -2,7 +2,7 @@
 
 Run Laravel on PHP and Rust side by side.
 
-Oxidize for Laravel is an open-source bridge that lets an existing PHP Laravel app (Laravel 11 to 13) and a Laravel for Rust app (crate `laravel-rust` 0.1.x, MSRV Rust 1.99) run side by side on the same domain, database and Redis. Teams can move hot paths (for example `/search`) to Rust one route at a time, strangler fig style.
+Oxidize for Laravel is an open-source bridge that lets an existing PHP Laravel app (Laravel 11 to 13) and a Laravel for Rust app (crate `laravel-rust` 0.2.x, MSRV Rust 1.99) run side by side on the same domain, database and Redis. Teams can move hot paths (for example `/search`) to Rust one route at a time, strangler fig style.
 
 ## Deliverables
 
@@ -52,7 +52,7 @@ Re-read the guides before relying on these (session, authentication, queues, pac
 
 Before using ANY laravel-rust API, read the matching guide in the version-matched docs. Never rely on memory.
 
-- Run `scripts/framework-docs.sh` to get the docs path for the `laravel-rust` version in `Cargo.lock` (currently `.cache/laravel-rust-docs/0.1.5/docs`). Start from `documentation.md`. See Framework notes for why this replaces `docs-path.sh`.
+- Run `scripts/framework-docs.sh` to get the docs path for the `laravel-rust` version in `Cargo.lock` (currently `.cache/laravel-rust-docs/0.2.0/docs`). Start from `documentation.md`. See Framework notes for why this replaces `docs-path.sh`.
 - Framework source: `~/.cargo/registry/src/*/laravel-rust-<version>/` and the `laravel-rust-*` sub-crates next to it.
 - API reference: https://docs.rs/laravel-rust
 - Skills for laravel-rust apps live in `.agents/skills/`. The AGENTS.md of a fresh app is in `docs/agents/laravel-rust-app-AGENTS.md`.
@@ -105,6 +105,11 @@ Examples:
   - Rust → PHP: `to_php(name, payload).on_queue(..).delay(..).tries(..).backoff(..).dispatch().await` writes a genuine PHP job for `Oxidize\Jobs\HandleRustMessage` (`queue/php.rs`) into the PHP `jobs` table or Redis queue (`OXIDIZE_PHP_QUEUE_CONNECTION`), byte for byte as PHP would. PHP's `queue:work` or Horizon runs it.
   - PHP → Rust: `providers.add(from_php::<Job>("name"))` routes a message name to an ordinary Rust job. The provider adds an `oxidize` queue connection whose driver (`queue/driver.rs`) reads `oxidize_messages` or the `oxidize:messages:{queue}` Redis list (`OXIDIZE_RUST_QUEUE_DRIVER`) and hands the worker a Rust payload for that job, so `laravel queue:work oxidize` applies the job's own `tries`, `backoff` and failed-job handling. Unknown names and envelope versions fail as `oxidize.unhandled-php-message` with the reason.
   - Why the two apps never share `jobs` or `failed_jobs`: see the `queue` module docs. The Rust app sets `DB_QUEUE_FAILED_TABLE=oxidize_failed_jobs`.
+- `cache`: `PhpCacheConfig` (manifest `cache.stores`, or `OXIDIZE_CACHE_STORE` and friends without one) and `PhpCache`, registered by `OxidizeServiceProvider`, on the PHP `database` and `redis` stores: `get`, `get_value`, `has`, `put`, `add`, `increment`, `forget`, `remember`, `store(name)`, `limiter_store()`. Wire helpers `redis_value`, `decode_redis`, `encode_database`, `decode_database` match `fixtures/cache/`. Redis stores get a Rust connection named `oxidize.php-cache.<php connection>`.
+- `throttle`: `PhpThrottle::new(max, minutes).prefix(..)` and `PhpThrottle::named(name, PhpLimit::per_minute(n).by_user_or_ip()).and(..)`, PHP's `ThrottleRequests` + `RateLimiter` on the limiter store (sha1/md5 keys, `:timer` keys, headers, 429 `TooManyAttempts`). The user ID comes from the PHP session's guard, else a Sanctum token.
+- `sanctum` (database feature): `PhpSanctumConfig`, `PhpTokens::find`, `PhpAccessToken` (extractor, `can`, `abilities`, transient for session users), `PhpSanctum<U, P>` guard, `PhpSanctumServiceProvider`, `PhpAbilities::all/any` (403 `MissingAbility`). `OXIDIZE_SANCTUM_LAST_USED`, `OXIDIZE_SANCTUM_EXPIRATION`, `OXIDIZE_SANCTUM_TOKENABLE_TYPE`, `OXIDIZE_SANCTUM_CONNECTION`.
+- `shadow`: `is_shadow(request)`, `sign`, `signature_is_valid` for `X-Oxidize-Shadow` (HMAC over `oxidize-shadow-v1\n<time>\n<path and query>`, 60 s). Signed copies skip `PhpThrottle`, session saves and `last_used_at`.
+- PHP shadow: `Oxidize\Http\Middleware\ShadowToRust` (alias `oxidize.shadow`, optional sample percent), `Oxidize\Shadow` (compare, per-route stats in the cache), `Oxidize\Events\ShadowCompared`, `php artisan oxidize:shadow` (`--reset`, `--json`), config `oxidize.shadow.*`.
 - PHP commands: `oxidize:manifest` (`--check`, `--if-installed` for the Composer hook), `oxidize:install` (`--force`, `--skip-build`, `--crate-path` for a local crate checkout), `oxidize:dev` (`--port`, `--php-port`, `--no-herd`), `oxidize:proxy nginx|caddy|traefik` (`ProxyConfig` builds the rules; snapshots in `php/tests/.pest/snapshots`), `oxidize:doctor` (`--fix`, `--rust-url`, `--url`, `--local`). `Toolchain` finds rustc/cargo/the Laravel CLI and builds the clean env for Rust processes; `RustApp` edits `rust/src/app.rs`.
 - PHP package: `Oxidize\Oxidize` (facade `Oxidize`) with `handle(name, Handler::class)` and `toRust(name, payload, queue, delay)`, the `HandleRustMessage` job, `UnknownRustMessage`, and a migration for `oxidize_messages` and `oxidize_failed_jobs` (Laravel for Rust's failed-jobs columns). Handlers receive `array $payload`, `array $message` and `HandleRustMessage $job` by method injection.
 - Features: `redis` (default), and `database-sqlite`, `database-mysql` or `database-postgres` for the database driver. shop-rust enables `database-mysql` and `database-sqlite`. The `oxidize` queue connection needs at least one of them.
@@ -157,6 +162,13 @@ The Compose demo uses MySQL. For native development, shop-rust can use `examples
 - `#[job]` and `#[derive(Queueable)]` work in a library crate: the job registers itself in the application that links it.
 - `[profile.*]` in a workspace member's `Cargo.toml` is ignored, so the dev profile from the development guide lives in the root `.cargo/config.toml`. shop-rust's generated `.cargo/config.toml`, `Cargo.lock`, `.github/` and `[profile]` section were removed in favor of the root ones.
 
+- laravel-rust 0.2.0 (2026-12-04, tag `v0.2.0`) is a new minor version, so 0.2 apps can't link a crate built on 0.1. Its only breaking change is `laravel::db::migrations!(fn migrations = "database/migrations");` at module level (`docs/upgrade.md`). The crate compiled unchanged; shop-rust's `app.rs` moved the macro. New apps' `routes/web.rs` is the same as 0.1.5's.
+- `laravel::cache::Store` gets keys with the Rust `CACHE_PREFIX` (one prefix for every store) and JSON values, so `PhpCache` is Oxidize's own type instead of a cache driver. The Rust `Throttle` is a token bucket keyed by `Identify::user_key` (`pub(crate)`, type plus ID), so `PhpThrottle` is separate too.
+- `laravel::Error::with_header(..)` adds headers to an error response however it renders; `PhpThrottle`'s 429 uses it.
+- `Request::bearer_token()` splits on the first space and wants the `Bearer` scheme first. PHP's `bearerToken()` takes the text after the last `Bearer ` up to a comma, so `sanctum::php_bearer_token` reimplements it.
+- `laravel::time` is jiff 1.x: `Timestamp::to_zoned_datetime(tz)`, `in_tz(name)`, `ZonedDateTime::datetime()`/`timestamp()`/`strftime()`. Timestamp columns without a zone decode as UTC; Eloquent wrote them in `app.timezone`, which the manifest now carries.
+- `routing.api(..)` prefixes its routes with `/api`.
+- `#[model]` structs derive `Serialize` but not `Deserialize`, so they can't go through `PhpCache::get`/`remember`.
 - laravel-rust 0.1.4 (what `laravel new --rust` resolves on 2026-12-02) has no tag in laravel/rust-framework; `scripts/framework-docs.sh` falls back to the default branch's docs.
 - laravel-rust 0.1.5 (2026-12-03, tag `v0.1.5`) ships `docs/` in the crate again, so the app skill's `docs-path.sh` works; `scripts/framework-docs.sh` still works too. Its new app template chains the fallback: `route.fallback(async || laravel::abort(404)).without_middleware::<PreventRequestForgery>();` across three lines. `oxidize:install` matches the whole statement up to its semicolon and drops the then-unused import (`php/tests/InstallFallbackTest.php` covers both templates). Missing it left the app's fallback in place, which hid the front door: GATE 3 failed on "login through the front door".
 - `Request::method()` is public from 0.1.5. The front door still reads it from `into_http()` so the crate keeps working with 0.1.4.
