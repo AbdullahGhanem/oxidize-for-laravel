@@ -262,3 +262,11 @@ The Compose demo uses MySQL. For native development, shop-rust can use `examples
   - A patch release: no API changes, so the doctor's minor-version check still accepts a 0.2.0 crate with the 0.2.1 package.
   - Published 2026-12-03: tag `v0.2.1`, GitHub release, `oxidize-laravel` 0.2.1 on crates.io and v0.2.1 on Packagist, after CI passed (26/26 jobs). The website shows v0.2.1, the skills in the features, and a Coding assistants docs page.
   - Also adapted to laravel-rust 0.1.5 (released the same day): the installer handles the new chained fallback, and the crate enables serde_json `float_roundtrip`. Rust 96/96 in the workspace and 66/66 without default features on 0.1.5, PHP package 62/62 with Redis, GATE 2 and 3 locally on fresh 0.1.5 apps.
+
+- 0.3.0, Laravel for Rust 0.2 and shared state (2026-12-04).
+  - Requires laravel-rust 0.2 (`migrations!` at module level in shop-rust). The crate compiled unchanged.
+  - `PhpSanctum`/`PhpAccessToken`/`PhpAbilities` for Sanctum tokens, `PhpCache` and `PhpThrottle` on the PHP `database` and `redis` stores, and shadow requests: PHP's `oxidize.shadow` middleware and `oxidize:shadow` command, Rust's `shadow` module. The doctor checks the cache store and prefix (10 areas). Eight skills.
+  - New fixtures from PHP: `fixtures/cache/{redis,database,rate-limiter}.json` and `fixtures/sanctum.json` (shop-php now has Sanctum). `oxidize:fixtures --only=cache/ --only=sanctum` writes a subset.
+  - Verified: Rust 115/115 in the workspace and 73/73 without default features, doctests, clippy with `-D warnings` on five feature sets, rustdoc; PHP package 69/69 with Redis, shop-php 3/3; `scripts/e2e.sh` for all four session drivers, both queue transports and the new cache/rate-limit/token run over database and Redis; GATE 1 (database, redis), 2, 3 and 5 on fresh Laravel 13 + Laravel for Rust 0.2.0 apps. GATE 4 needs Docker and runs in CI. Every new Rust snippet in the docs and skills compiled in shop-rust.
+  - Not done: Rust-side coverage numbers for the new modules (`cargo llvm-cov` isn't installed locally), `throttleWithRedis()`, limiter keys computed from other request data, file/memcached cache stores, and shadow copies of non-GET requests.
+

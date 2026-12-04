@@ -96,7 +96,7 @@ composer install
 composer test
 ```
 
-The workspace passed **96 Rust tests**. The PHP package passed **62 tests per combination** across PHP 8.3 and 8.4 with Laravel 11, 12, and 13. Service-backed tests cover shared sessions and both queue directions, and CI checks the generated demo models against MySQL. Five gate scripts in `scripts/gates/` test the installer, the manifest, `oxidize:dev`, the generated proxy configs and the doctor on a fresh Laravel 13 app, on Linux, macOS and Windows. Keep Redis running when running the PHP tests locally. [Wire-format coverage](https://github.com/jakub-lipinski/oxidize-for-laravel/blob/main/SECURITY.md#wire-format-test-coverage) · [CI workflow](https://github.com/jakub-lipinski/oxidize-for-laravel/actions/workflows/ci.yml)
+The workspace passed **115 Rust tests**. The PHP package passed **69 tests per combination** across PHP 8.3 and 8.4 with Laravel 11, 12, and 13. Service-backed tests cover shared sessions, both queue directions, and a cache entry, rate limit and Sanctum token shared by both apps, and CI checks the generated demo models against MySQL. Five gate scripts in `scripts/gates/` test the installer, the manifest, `oxidize:dev`, the generated proxy configs and the doctor on a fresh Laravel 13 app, on Linux, macOS and Windows. Keep Redis running when running the PHP tests locally. [Wire-format coverage](https://github.com/jakub-lipinski/oxidize-for-laravel/blob/main/SECURITY.md#wire-format-test-coverage) · [CI workflow](https://github.com/jakub-lipinski/oxidize-for-laravel/actions/workflows/ci.yml)
 
 ## Compatibility and docs
 
