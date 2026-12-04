@@ -20,6 +20,8 @@ pub mod manifest;
 pub mod php_serde;
 pub mod probe;
 pub mod queue;
+#[cfg(feature = "database")]
+pub mod sanctum;
 pub mod session;
 
 #[cfg(feature = "database")]
@@ -29,6 +31,8 @@ pub use encryption::{AppKey, Cipher, PhpEncrypter};
 pub use manifest::Manifest;
 pub use php_serde::PhpValue;
 pub use queue::{from_php, to_php};
+#[cfg(feature = "database")]
+pub use sanctum::{PhpAbilities, PhpAccessToken, PhpSanctum, PhpSanctumServiceProvider};
 pub use session::{PhpSession, PhpSessionConfig, PhpSessions};
 
 use laravel::config::{Config, Env};
@@ -90,6 +94,7 @@ impl ServiceProvider for OxidizeServiceProvider {
         #[cfg(feature = "database")]
         {
             errors.dont_report::<auth::PhpLoginRequired>();
+            errors.dont_report::<sanctum::MissingAbility>();
             errors.render(|_: &auth::PhpLoginRequired, request, _| {
                 if request.wants_json() {
                     return None;

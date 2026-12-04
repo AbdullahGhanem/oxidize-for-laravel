@@ -57,6 +57,14 @@ pub struct App {
     #[serde(default)]
     pub url: String,
     pub cipher: String,
+    /// `config('app.timezone')`, in which Eloquent stores timestamps. Manifests written before
+    /// 0.3 don't have it, and Laravel's default is `UTC`.
+    #[serde(default = "utc")]
+    pub timezone: String,
+}
+
+fn utc() -> String {
+    "UTC".to_owned()
 }
 
 /// `config('session')`, resolved.
@@ -130,6 +138,29 @@ pub struct Cache {
     pub default: Option<String>,
     #[serde(default)]
     pub prefix: String,
+    /// `config('cache.limiter')`: the store `RateLimiter` uses, when it isn't the default.
+    #[serde(default)]
+    pub limiter: Option<String>,
+    /// The `database` and `redis` stores of `config('cache.stores')`.
+    #[serde(default)]
+    pub stores: BTreeMap<String, CacheStore>,
+}
+
+/// A cache store the Rust app can read.
+#[derive(Debug, Clone, Deserialize)]
+#[non_exhaustive]
+pub struct CacheStore {
+    /// `database` or `redis`.
+    pub driver: String,
+    /// The database connection, or the Redis connection (`cache` in a new app).
+    #[serde(default)]
+    pub connection: Option<String>,
+    /// The database store's table.
+    #[serde(default)]
+    pub table: Option<String>,
+    /// The store's own prefix, which wins over `cache.prefix`.
+    #[serde(default)]
+    pub prefix: Option<String>,
 }
 
 /// The PHP app's default database connection, and the ones its sessions and queue use.
@@ -185,6 +216,10 @@ pub struct Sanctum {
     pub expiration: Option<i64>,
     #[serde(default)]
     pub token_prefix: String,
+    /// The morph class personal access tokens name in `tokenable_type`, such as
+    /// `App\Models\User`.
+    #[serde(default)]
+    pub tokenable_type: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

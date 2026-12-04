@@ -60,9 +60,52 @@ where
     type User = U;
 
     async fn user(&self, request: &Request) -> laravel::Result<Option<U>> {
+        match self.session_user(request).await? {
+            Some(user) => Ok(Some(user)),
+            None => self.guest(),
+        }
+    }
+}
+
+impl<U, P> PhpAuth<U, P>
+where
+    U: Authenticatable,
+    U::Id: DeserializeOwned,
+    P: UserProvider<User = U>,
+{
+    /// Builds the guard for a PHP guard, as [`PhpAuthServiceProvider`] registers it.
+    pub(crate) async fn build(
+        app: &laravel::container::Container,
+        guard: String,
+        login_url: Option<String>,
+    ) -> laravel::Result<Self> {
+        let config = app.config().section::<PhpSessionConfig>();
+
+        Ok(Self {
+            guard,
+            authenticate_session: config.authenticate_session,
+            hash_key: config
+                .app_key
+                .clone()
+                .unwrap_or_else(|| "base-key-for-password-hash-mac".to_owned()),
+            login_url,
+            sessions: app.resolve::<PhpSessions>().await?,
+            // How the framework itself builds a session guard's provider...
+            provider: P::__resolve(app.clone()).await?,
+            _user: PhantomData,
+        })
+    }
+
+    /// The user's provider, shared with guards built on this one.
+    pub(crate) fn provider(&self) -> &Arc<P> {
+        &self.provider
+    }
+
+    /// `SessionGuard::user()` without the guest handling: the user, or `None`.
+    pub(crate) async fn session_user(&self, request: &Request) -> laravel::Result<Option<U>> {
         let session = PhpSession::of(request).await?;
         if session.is_invalid() {
-            return self.guest();
+            return Ok(None);
         }
 
         // SessionGuard::user(): the ID in the session first...
@@ -89,23 +132,16 @@ where
         }
 
         let Some(user) = user else {
-            return self.guest();
+            return Ok(None);
         };
 
         if self.authenticate_session && !self.password_hash_matches(&session, &user) {
-            return self.guest();
+            return Ok(None);
         }
 
         Ok(Some(user))
     }
-}
 
-impl<U, P> PhpAuth<U, P>
-where
-    U: Authenticatable,
-    U::Id: DeserializeOwned,
-    P: UserProvider<User = U>,
-{
     /// `SessionGuard::userFromRecaller()` with `EloquentUserProvider::retrieveByToken()`: the
     /// user's remember token must equal the cookie's, and the cookie's password fingerprint
     /// must match the user's current password.
@@ -172,7 +208,7 @@ where
 }
 
 /// The user ID as the session stores it, in the user type's ID.
-fn id_of<U: Authenticatable>(value: &PhpValue) -> Option<U::Id>
+pub(crate) fn id_of<U: Authenticatable>(value: &PhpValue) -> Option<U::Id>
 where
     U::Id: DeserializeOwned,
 {
@@ -340,20 +376,9 @@ where
 
             async move {
                 let config = app.config().section::<PhpSessionConfig>();
+                let guard = guard.unwrap_or_else(|| config.auth_guard.clone());
 
-                Ok(PhpAuth::<U, P> {
-                    guard: guard.unwrap_or_else(|| config.auth_guard.clone()),
-                    authenticate_session: config.authenticate_session,
-                    hash_key: config
-                        .app_key
-                        .clone()
-                        .unwrap_or_else(|| "base-key-for-password-hash-mac".to_owned()),
-                    login_url: config.login_url.clone(),
-                    sessions: app.resolve::<PhpSessions>().await?,
-                    // How the framework itself builds a session guard's provider...
-                    provider: P::__resolve(app.clone()).await?,
-                    _user: PhantomData,
-                })
+                PhpAuth::<U, P>::build(&app, guard, config.login_url.clone()).await
             }
         });
     }
