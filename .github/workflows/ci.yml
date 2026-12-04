@@ -273,7 +273,8 @@ jobs:
               if: steps.plan.outputs.skip == 'false'
               run: |
                   if [ "$RUNNER_OS" = Windows ]; then
-                      powershell -ExecutionPolicy Bypass -c "irm https://laravel.com/install.ps1 | iex"
+                      # PowerShell 7: the current install.ps1 nests quotes in $(...) that Windows PowerShell 5.1 fails to parse...
+                      pwsh -ExecutionPolicy Bypass -c "irm https://laravel.com/install.ps1 | iex"
                       cygpath -w "$USERPROFILE/.laravel/bin" >> "$GITHUB_PATH"
                   else
                       curl -fsSL https://laravel.com/install.sh | sh
