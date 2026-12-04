@@ -6,6 +6,8 @@ use crate::jobs::reindex_products::ReindexProducts;
 use crate::models::User;
 use crate::routes;
 
+laravel::db::migrations!(fn migrations = "database/migrations");
+
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_providers(|providers| {
@@ -13,7 +15,7 @@ pub fn configure() -> ApplicationBuilder {
             providers.add(oxidize_laravel::PhpAuthServiceProvider::<User>::new());
             providers.add(oxidize_laravel::from_php::<ReindexProducts>("search.reindex"));
         })
-        .with_migrations(laravel::db::migrations!("database/migrations"))
+        .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
