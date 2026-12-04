@@ -110,6 +110,7 @@ services:
       REDIS_URL: redis://redis:6379
       OXIDIZE_REDIS_PREFIX: 'oxidize-demo:'
       OXIDIZE_CACHE_PREFIX: 'shop-cache:'
+      OXIDIZE_CACHE_STORE: redis
       OXIDIZE_SESSION_DRIVER: redis
       OXIDIZE_SESSION_COOKIE: oxidize_session
       OXIDIZE_SESSION_CONNECTION: default

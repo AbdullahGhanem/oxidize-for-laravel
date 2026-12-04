@@ -1,7 +1,7 @@
 use laravel::auth::Authenticate;
 use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
-use oxidize_laravel::{PhpAuth, PhpCsrf};
+use oxidize_laravel::{PhpAuth, PhpCsrf, PhpThrottle};
 
 use crate::http::handlers::{account, php_session, search, welcome};
 use crate::models::User;
@@ -13,7 +13,9 @@ pub fn routes(route: &mut Router) {
         .post("/search/{id}/quote", search::quote)
         .without_middleware::<PreventRequestForgery>()
         .middleware(PhpCsrf)
-        .middleware(Authenticate::via::<PhpAuth<User>>());
+        .middleware(Authenticate::via::<PhpAuth<User>>())
+        // The PHP route's throttle:10,1, counted in the PHP app's cache...
+        .middleware(PhpThrottle::new(10, 1));
 
     route.fallback(async || laravel::abort(404));
 }
