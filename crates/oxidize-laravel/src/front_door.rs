@@ -77,8 +77,13 @@ fn client() -> reqwest::Client {
 
     CLIENT
         .get_or_init(|| {
-            // The framework builds rustls without a default provider and installs ring itself...
-            let _ = rustls::crypto::ring::default_provider().install_default();
+            // The framework builds rustls without a default provider and installs ring itself
+            // (laravel-rust-core's tls.rs). Only one provider can be the default, so this matches
+            // it; rustls 0.23.48 deprecated ring's for lacking post-quantum key exchange...
+            if rustls::crypto::CryptoProvider::get_default().is_none() {
+                #[allow(deprecated)]
+                let _ = rustls::crypto::ring::default_provider().install_default();
+            }
 
             reqwest::Client::builder()
                 // Redirects go back to the browser untouched...
