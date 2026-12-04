@@ -94,7 +94,70 @@ route
 
 ## Sanctum
 
-Sanctum's SPA authentication uses the PHP session, so `PhpAuth` sees users who logged in through it. Its stateful domains and guard are in the manifest. Oxidize doesn't check Sanctum API tokens (`personal_access_tokens`): keep token-authenticated endpoints in PHP, or verify the token table yourself in Rust.
+Sanctum's SPA authentication uses the PHP session, so `PhpAuth` already sees users who logged in through it. For API tokens, register `PhpSanctumServiceProvider` and protect routes with `PhpSanctum`. Tokens your PHP app issued with `createToken()` then work on Rust routes:
+
+```rust
+// src/app.rs
+providers.add(oxidize_laravel::PhpSanctumServiceProvider::<User>::new());
+
+// src/routes/api.rs
+use oxidize_laravel::{PhpAbilities, PhpAccessToken, PhpSanctum};
+
+route.middleware(Authenticate::via::<PhpSanctum<User>>()).group(|route| {
+    route.get("/orders", orders::index).middleware(PhpAbilities::all(["orders:read"]));
+    route.post("/orders", orders::store);
+});
+
+pub async fn store(Authenticated(user): Authenticated<User>, token: PhpAccessToken) -> laravel::Result<Json<Value>> {
+    laravel::abort_unless(token.can("orders:create"), 403)?;
+    // ...
+}
+```
+
+`PhpSanctum` works like Sanctum's guard: a user logged in to the PHP session through `sanctum.guard` comes first and may do everything, then the `Authorization: Bearer` token is looked up in `personal_access_tokens`. A token must belong to your user model, be inside `sanctum.expiration` and before its own `expires_at`. `PhpAbilities::all` and `PhpAbilities::any` are Sanctum's `abilities` and `ability` middleware, with the same 403.
+
+Sanctum updates `last_used_at` on every request. Rust leaves the table alone unless you set `OXIDIZE_SANCTUM_LAST_USED=true`. Callbacks set with `Sanctum::authenticateAccessTokensUsing()` and a custom token model don't apply to Rust routes.
+
+## Cache
+
+Take `Inject<PhpCache>` to read and write the PHP app's cache with the keys PHP uses:
+
+```rust
+use oxidize_laravel::PhpCache;
+
+pub async fn index(cache: Inject<PhpCache>) -> laravel::Result<Json<Vec<String>>> {
+    // The entry PHP reads with Cache::get('category-names')...
+    let names: Vec<String> = cache
+        .remember("category-names", Duration::from_secs(3600), async || {
+            Ok(Category::query().get().await?.into_iter().map(|category| category.name).collect())
+        })
+        .await?;
+
+    Ok(Json(names))
+}
+```
+
+`get`, `put`, `add`, `increment`, `forget`, `has` and `remember` behave like PHP's `Cache` facade on your default store, and `cache.store("redis")` picks another one. Oxidize supports the `database` and `redis` stores, with PHP's prefixes and `serialize()` format, so `Cache::get('categories')` in PHP reads what Rust wrote. Values go through JSON on the Rust side, into any type with `Serialize` and `Deserialize`. Laravel for Rust models don't derive `Deserialize`, so cache plain values or your own structs. An entry that holds a PHP object, such as an Eloquent model or a collection, can't become a Rust type either. Cache arrays (`->toArray()`) for entries both apps share, or read the raw value with `get_value`.
+
+Nothing writes to the PHP cache unless your code calls a method that writes.
+
+## Rate limits
+
+`PhpThrottle` is PHP's `throttle` middleware on the PHP cache. It uses the same keys, counters and headers, so a client that sends 40 requests to PHP and 20 to Rust has used 60 of a shared limit:
+
+```rust
+use oxidize_laravel::{PhpLimit, PhpThrottle};
+
+// Route::middleware('throttle:60,1')
+route.get("/search", search::index).middleware(PhpThrottle::new(60, 1));
+
+// RateLimiter::for('api', fn ($request) => Limit::perMinute(60)->by($request->user()?->id ?: $request->ip()));
+route
+    .get("/products", products::index)
+    .middleware(PhpThrottle::named("api", PhpLimit::per_minute(60).by_user_or_ip()));
+```
+
+For a named limiter, repeat the limits your PHP `RateLimiter::for()` returns. The counters live in `cache.limiter`, or the default store, which must be `database` or `redis`. Both apps must agree on the client's IP address, so trust the same proxies in both. Laravel for Rust's own `Throttle` counts differently and can't share a limit with PHP, and neither can PHP's `throttleWithRedis()`.
 
 ## Models
 

@@ -2,6 +2,27 @@
 
 In production you still run two applications: your PHP app (PHP-FPM, FrankenPHP or Octane) and the Laravel for Rust binary, each with its own queue worker, behind one reverse proxy. Oxidize generates the proxy rules and checks that the pieces agree, but it doesn't merge the two runtimes into one process.
 
+## Compare a route before you switch
+
+Before the proxy sends a route to Rust, let PHP keep answering it and copy its traffic to Rust. Add the `oxidize.shadow` middleware to the PHP route:
+
+```php
+Route::get('/products/{product}', [ProductController::class, 'show'])
+    ->middleware('oxidize.shadow');      // or oxidize.shadow:10 to copy 10% of requests
+```
+
+After PHP sends its response, the middleware sends the same `GET` request to the Rust app with the client's cookies and `Authorization` header, and compares the answers: the status, a redirect's target, JSON value by value, or else the whole body. The client only ever sees PHP's response. Check the results:
+
+```sh
+php artisan oxidize:shadow
+```
+
+It lists each route with how many requests were compared, how many matched and differed, how many copies Rust didn't answer, the average time PHP took and the average round trip to Rust, and the paths that differed last. The command exits with 1 while any route has differences or errors, and `--reset` starts over. Set the Rust URL with `OXIDIZE_SHADOW_URL` (default `http://127.0.0.1:8000`). Fields that legitimately differ, such as timestamps, go in `oxidize.shadow.ignore` as dot paths with `*` for any segment, for example `data.*.updated_at`. Mismatches are logged with the paths that differ; set `OXIDIZE_SHADOW_LOG_VALUES=true` to log the values too. Listen for `Oxidize\Events\ShadowCompared` to send results to your metrics.
+
+Copies carry a signed `X-Oxidize-Shadow` header. Rust doesn't count them against `PhpThrottle` limits, doesn't save PHP session changes and doesn't touch a token's `last_used_at`. Handlers with other side effects, such as dispatching a job, can check `oxidize_laravel::shadow::is_shadow(&request)`. Only `GET` and `HEAD` requests are copied. With PHP-FPM or FrankenPHP the copy happens after the client got its response; `php artisan serve` waits for it.
+
+When a route has matched for long enough, generate the proxy rules and remove the middleware.
+
 ## Generate the proxy rules
 
 The Rust app's routes decide what goes to Rust. Oxidize reads them with `laravel route:list --json` and writes the matching rules:
@@ -100,7 +121,7 @@ It reports each area with a fix for every failure:
    ERROR  8/9 passed.
 ```
 
-The areas are the PHP app, the Rust toolchain and provider, manifest freshness, the shared database, a real session round trip (PHP writes a session, Rust reads it back), the auth bridge, the queue bridge, the proxy (a request to `/_oxidize/probe` through the public URL must reach Rust), and the PHP and Rust versions. `--fix` applies only local fixes: it regenerates the manifest, registers a missing provider in `rust/src/app.rs`, and writes proxy configs to `rust/proxy/`. It lists what it changed and never touches a server.
+The areas are the PHP app, the Rust toolchain and provider, manifest freshness, the shared database, a real session round trip (PHP writes a session, Rust reads it back), the auth bridge, the cache store and prefix, the queue bridge, the proxy (a request to `/_oxidize/probe` through the public URL must reach Rust), and the PHP and Rust versions. `--fix` applies only local fixes: it regenerates the manifest, registers a missing provider in `rust/src/app.rs`, and writes proxy configs to `rust/proxy/`. It lists what it changed and never touches a server.
 
 The Rust app has a doctor too, `laravel oxidize:doctor`, which compares its configuration with the PHP app's through a signed local handshake. See the [routing guide](routing.md) for the demo shop's proxy setup.
 
@@ -113,6 +134,8 @@ The Rust app has a doctor too, `laravel oxidize:doctor`, which compares its conf
 ## Security
 
 - `/_oxidize/probe` returns session details only for requests signed with the PHP `APP_KEY`, valid for 60 seconds, and only about the caller's own session. A wrong signature gets a 403.
+- Shadow requests are signed like the probe, with the path and query in the signature. A wrong or older signature makes a copy an ordinary request.
+- Sanctum tokens are compared like PHP does: the stored SHA-256 with `hash_equals` semantics, in constant time. Tokens are never logged.
 - The handshake behind `laravel oxidize:doctor` answers only loopback requests in the `local` and `testing` environments, signed with `OXIDIZE_HANDSHAKE_SECRET`.
 - Session reads are read-only by default, MACs are compared in constant time, and neither secrets nor session payloads are logged. A tampered cookie is a guest. A session store outage is a guest too, or a 503 with `OXIDIZE_SESSION_FAIL_CLOSED=true`.
 

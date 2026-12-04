@@ -49,7 +49,7 @@ Open the URL `oxidize:dev` prints. `/oxidize/health` answers from Rust, and afte
 The docs come in three levels:
 
 - [Level 1: Your first Rust endpoint](docs/level-1-first-endpoint.md): install, run, and add a route.
-- [Level 2: Integration](docs/level-2-integration.md): the manifest, sessions, authentication, CSRF, Sanctum, models and queues.
+- [Level 2: Integration](docs/level-2-integration.md): the manifest, sessions, authentication, CSRF, Sanctum tokens, the cache, rate limits, models and queues.
 - [Level 3: Production](docs/level-3-production.md): proxy generation, front-door trade-offs, processes, deploys, monitoring and security. Production still runs two processes, PHP and the Rust binary, behind one proxy.
 
 For coding assistants, see [Coding assistants](docs/coding-assistants.md).
@@ -58,7 +58,7 @@ The crate is [`oxidize-laravel`](https://crates.io/crates/oxidize-laravel) on cr
 
 ## Use Oxidize with your coding assistant
 
-Oxidize ships a guideline and seven skills for Claude Code, Codex, Cursor and other coding assistants. They cover moving a route to Rust, PHP sessions and logins, the queue bridge, the shared database, running and deploying both apps, and troubleshooting. With [Laravel Boost](https://laravel.com/docs/boost), select Oxidize when the installer asks about third-party packages:
+Oxidize ships a guideline and eight skills for Claude Code, Codex, Cursor and other coding assistants. They cover moving a route to Rust, PHP sessions, logins and Sanctum tokens, the PHP cache and rate limits, the queue bridge, the shared database, running and deploying both apps, and troubleshooting. With [Laravel Boost](https://laravel.com/docs/boost), select Oxidize when the installer asks about third-party packages:
 
 ```sh
 php artisan boost:install
