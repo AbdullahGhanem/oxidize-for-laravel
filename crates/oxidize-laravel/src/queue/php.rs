@@ -161,7 +161,7 @@ fn payload_value(
 }
 
 /// `str_replace(',', '.', microtime(true))`: the float as PHP prints it with `precision = 14`.
-/// ponytail: right for Unix times in seconds; values below 1 or above 1e14 need PHP's %G rules.
+/// Right for Unix times in seconds; values below 1 or above 1e14 need PHP's %G rules.
 pub fn php_microtime(seconds: f64) -> String {
     let digits = seconds.abs().log10().floor() as i32 + 1;
     let text = format!("{seconds:.*}", (14 - digits).max(0) as usize);
