@@ -57,6 +57,21 @@ class ManifestTest extends TestCase
         }
     }
 
+    public function test_it_lists_where_each_cache_store_keeps_its_locks(): void
+    {
+        config()->set('cache.stores.redis', ['driver' => 'redis', 'connection' => 'cache', 'lock_connection' => 'locks']);
+        config()->set('cache.stores.database', ['driver' => 'database', 'table' => 'cache']);
+        config()->set('database.redis.locks', ['host' => '127.0.0.1', 'port' => 6379, 'database' => 4]);
+
+        $manifest = app(Manifest::class)->build();
+
+        $this->assertSame('locks', $manifest['cache']['stores']['redis']['lock_connection']);
+        $this->assertNull($manifest['cache']['stores']['redis']['lock_table']);
+        $this->assertSame(4, $manifest['redis']['connections']['locks']['database']);
+        $this->assertSame('cache_locks', $manifest['cache']['stores']['database']['lock_table']);
+        $this->assertSame(86400, $manifest['cache']['stores']['database']['lock_timeout']);
+    }
+
     public function test_the_hash_changes_with_the_config_and_check_reports_it(): void
     {
         $this->artisan('oxidize:manifest')->assertSuccessful();

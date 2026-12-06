@@ -9,9 +9,10 @@
 //!   session for the script to read back from PHP.
 //! - `signed-out`: the user logged out, or their password changed. The protected route turns
 //!   them away.
-//! - `shared-state`: PHP cached a value, counted one hit against a rate limit and issued a
-//!   Sanctum token. Rust reads the value and caches one for PHP, counts two hits against the
-//!   same limit, and authenticates with the token.
+//! - `shared-state`: PHP cached a value, counted one hit against a rate limit, issued a
+//!   Sanctum token and took a cache lock. Rust reads the value and caches one for PHP, counts
+//!   two hits against the same limit, authenticates with the token, can't take or release PHP's
+//!   lock without its owner, and takes a lock for PHP to find held.
 //!
 //! Run it through the script, not on its own.
 
@@ -220,6 +221,61 @@ async fn shared_state(app: &Application) {
         .header("accept", "application/json")
         .await
         .assert_status(401);
+
+    shared_locks(store).await;
+}
+
+/// PHP holds `e2e:lock-php`. Rust can't take it or release it without PHP's owner, and takes
+/// `e2e:lock-rust` for the script to check from PHP.
+async fn shared_locks(store: &oxidize_laravel::cache::PhpCacheStore) {
+    let ten = std::time::Duration::from_secs(10);
+    let php_lock = store.lock("e2e:lock-php", ten);
+
+    assert!(
+        !php_lock.acquire().await.unwrap(),
+        "Rust took the lock PHP holds"
+    );
+    assert!(
+        !store
+            .restore_lock("e2e:lock-php", "not-the-owner")
+            .release()
+            .await
+            .unwrap(),
+        "Rust released PHP's lock without its owner"
+    );
+    assert!(
+        !php_lock.acquire().await.unwrap(),
+        "PHP's lock is still held"
+    );
+
+    let php_owner = required("E2E_PHP_LOCK_OWNER");
+    assert!(
+        store
+            .restore_lock("e2e:lock-php", &php_owner)
+            .release()
+            .await
+            .unwrap(),
+        "Rust released PHP's lock with its owner"
+    );
+    assert!(php_lock.acquire().await.unwrap());
+    assert!(php_lock.release().await.unwrap());
+
+    // A lock without a duration holds until it is released, and force_release frees it for
+    // anyone...
+    let forever = store.lock("e2e:lock-forever", std::time::Duration::ZERO);
+    assert!(forever.acquire().await.unwrap());
+    assert!(!store.lock("e2e:lock-forever", ten).acquire().await.unwrap());
+    store
+        .restore_lock("e2e:lock-forever", "anyone")
+        .force_release()
+        .await
+        .unwrap();
+    assert!(forever.acquire().await.unwrap());
+    assert!(forever.release().await.unwrap());
+
+    let rust_lock = store.lock("e2e:lock-rust", std::time::Duration::from_secs(60));
+    assert!(rust_lock.acquire().await.unwrap());
+    std::fs::write(required("E2E_RUST_LOCK_OWNER_FILE"), rust_lock.owner()).unwrap();
 }
 
 /// Queues messages for the PHP app's worker: one that succeeds, one that succeeds on its second

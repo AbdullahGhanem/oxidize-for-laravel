@@ -34,6 +34,23 @@ pub async fn index(cache: Inject<PhpCache>) -> laravel::Result<Json<Value>> {
 - Values pass through JSON into any `Serialize + Deserialize` type. Laravel for Rust models don't derive `Deserialize`: cache plain values or your own structs. An entry holding a PHP object (an Eloquent model, a collection, a Carbon date) has no Rust type: change the PHP side to cache `->toArray()` or plain values, or read the raw `PhpValue` with `get_value`.
 - Rust writes only when your code calls a writing method. Pick TTLs as PHP does for the same key.
 
+## Locks shared with PHP
+
+`cache.lock(name, duration)?` is PHP's `Cache::lock()`: a lock one app holds blocks the other.
+
+```rust
+let lock = cache.lock("wallet:42", Duration::from_secs(10))?;
+if lock.acquire().await? {
+    // PHP's Cache::lock('wallet:42')->get() returns false meanwhile...
+    lock.release().await?;
+}
+```
+
+- `release` frees the lock only for its owner and says whether it did. `force_release` frees it for anyone.
+- Hand `lock.owner()` to the other app and release it there with `cache.restore_lock(name, owner)?` or PHP's `Cache::restoreLock($name, $owner)`.
+- Dropping a lock doesn't release it. Pick a duration longer than the work, as in PHP.
+- Locks use the store's `lock_connection` and `lock_table` from the manifest. A new app's redis store keeps its locks on the `default` connection, not on `cache`.
+
 ## Shared rate limits
 
 Replace a PHP `throttle` middleware with `PhpThrottle` on the Rust route, with the same numbers:
@@ -60,3 +77,4 @@ route.get("/products", products::index)
 - `php artisan oxidize:doctor` passes its Cache check (same store and prefix in both apps).
 - Hit the Rust route a few times, then check in PHP: `php artisan tinker --execute 'echo app(Illuminate\Cache\RateLimiter::class)->attempts(sha1("|127.0.0.1"));'` for a guest on `throttle:x,y`.
 - After a Rust `put`, `php artisan tinker --execute 'dump(cache("key"));'` shows the value.
+- While Rust holds a lock, `php artisan tinker --execute 'var_dump(Cache::lock("name", 10)->get());'` prints `bool(false)`.

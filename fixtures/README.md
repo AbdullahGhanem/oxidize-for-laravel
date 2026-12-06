@@ -148,6 +148,12 @@ Sources: `Illuminate/Queue/Queue.php` (`createPayload`, `createObjectPayload`, `
 - Redis payloads add `id` (32 random alphanumeric characters) and `attempts` before `delay`. Without a delay the job is pushed with `LuaScripts::push()` (the list and a `1` on `:notify`); with a delay it goes into the `:delayed` sorted set scored by its due time.
 - Database rows have `attempts` 0, `reserved_at` null, and `available_at` = `created_at` + delay.
 
+### cache/locks.json
+
+What `Cache::lock()` writes on the redis and database stores, and what `get()`, `restoreLock()->release()` and a lock without a duration return. On Redis the key is `{connection_prefix}{cache_prefix}{name}` on the store's `lock_connection` (`default` in a new app, while values live on `cache`), and the value is the owner as it is, with a TTL of the lock's seconds, or none without a duration. In the database it's a `cache_locks` row with the prefixed key, the owner and `expiration` = now + seconds, or + the store's `lock_timeout` (86400) without a duration. `crates/oxidize-laravel/tests/cache.rs` reads it.
+
+Sources: `Illuminate/Cache/Lock.php`, `RedisLock.php`, `PhpRedisLock.php`, `LuaScripts.php` (`releaseLock`), `DatabaseLock.php`, `CacheManager.php` (`createRedisDriver`, `createDatabaseDriver`).
+
 ### manifest/database.json and manifest/redis.json
 
 `php artisan oxidize:manifest --path=...` in `examples/shop-php`, with its default database sessions, and with `SESSION_DRIVER=redis`, `REDIS_URL='tls://user:s3cret@redis.example:6380/2'` and `REDIS_PREFIX=shop-`. The checkout path was replaced with `/srv/shop`, so their `hash` no longer matches. `oxidize:fixtures` doesn't write them. `crates/oxidize-laravel/tests/manifest.rs` reads them, and checks that the Redis password stayed out.

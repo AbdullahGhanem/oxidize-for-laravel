@@ -1,0 +1,63 @@
+{
+    "meta": {
+        "generator": "php artisan oxidize:fixtures (jakub-lipinski/oxidize-for-laravel)",
+        "laravel_version": "13.45.0",
+        "php_version": "8.4.25",
+        "generated_at": "2026-12-06T11:37:32+00:00",
+        "generated_at_unix": 1796557052,
+        "app_name": "Laravel",
+        "keys": {
+            "app_key": "base64:7xnv+qtYMN9HBaGiNNQN/UjBwlytt0INouezsv606LU=",
+            "app_previous_keys": [
+                "base64:GJ2ItykqNqIXOE3RDUGjg3Wb5qs2gBn7Ilh8oaNCuHE="
+            ],
+            "ciphers": [
+                "AES-256-CBC",
+                "AES-256-GCM"
+            ],
+            "note": "Test-only keys, published on purpose. Sessions, auth and queue fixtures use AES-256-CBC."
+        }
+    },
+    "sources": [
+        "Illuminate/Cache/Lock.php (__construct, get, owner)",
+        "Illuminate/Cache/RedisLock.php, PhpRedisLock.php (acquire, release, forceRelease)",
+        "Illuminate/Cache/LuaScripts.php (releaseLock)",
+        "Illuminate/Cache/DatabaseLock.php (acquire, release, expiresAt)",
+        "Illuminate/Cache/CacheManager.php (createRedisDriver, createDatabaseDriver: lock_connection, lock_table, lock_timeout)",
+        "config/cache.php (stores.redis.lock_connection, stores.database.lock_connection, lock_table)"
+    ],
+    "redis": {
+        "lock_connection": "default",
+        "lock_database": 0,
+        "values_connection": "cache",
+        "connection_prefix": "laravel-database-",
+        "cache_prefix": "laravel-cache-",
+        "key_format": "{connection_prefix}{cache_prefix}{name}",
+        "name": "oxidize-fixture:lock",
+        "stored_key": "laravel-database-laravel-cache-oxidize-fixture:lock",
+        "owner": "fUg9kwQN6w0Hc1EN",
+        "raw": "fUg9kwQN6w0Hc1EN",
+        "ttl": 10,
+        "acquired": true,
+        "acquired_again": false,
+        "released_by_other_owner": false,
+        "released_by_owner": true,
+        "without_duration_ttl": -1
+    },
+    "database": {
+        "database_driver": "sqlite",
+        "lock_table": "cache_locks",
+        "cache_prefix": "laravel-cache-",
+        "key_format": "{cache_prefix}{name}",
+        "name": "oxidize-fixture:lock",
+        "stored_key": "laravel-cache-oxidize-fixture:lock",
+        "owner": "tDMAx7WjseEV1bAc",
+        "row_owner": "tDMAx7WjseEV1bAc",
+        "expiration_minus_now": 10,
+        "acquired": true,
+        "acquired_again": false,
+        "released_by_other_owner": false,
+        "released_by_owner": true,
+        "without_duration_expiration_minus_now": 86400
+    }
+}

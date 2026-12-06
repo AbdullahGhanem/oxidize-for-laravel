@@ -104,6 +104,7 @@ class FixturesCommand extends Command
             $this->rustMessageFixtures();
             $this->redisKeyFixtures();
             $this->cacheFixtures();
+            $this->lockFixtures();
             $this->rateLimiterFixtures($user);
             $this->sanctumFixtures($user);
         } finally {
@@ -906,6 +907,99 @@ class FixturesCommand extends Command
      * The keys and values ThrottleRequests writes through RateLimiter, for a guest, a user, a
      * key prefix and a named limiter, on the redis and database stores.
      */
+    /** What Cache::lock() writes on the redis and database stores. */
+    private function lockFixtures(): void
+    {
+        $redis = Cache::store('redis');
+        $client = $redis->getStore()->lockConnection()->client();
+        $connectionPrefix = (string) $client->getOption(\Redis::OPT_PREFIX);
+        $prefix = $redis->getStore()->getPrefix();
+        $lockConnection = config('cache.stores.redis.lock_connection') ?? config('cache.stores.redis.connection');
+        $raw = fn (string $name) => $this->withoutRedisPrefix($client, fn () => [
+            'value' => $client->get($connectionPrefix.$prefix.$name),
+            'ttl' => $client->ttl($connectionPrefix.$prefix.$name),
+        ]);
+
+        $lock = $redis->lock('oxidize-fixture:lock', 10);
+        $acquired = $lock->get();
+        $this->redisKeys[] = [$client, $connectionPrefix.$prefix.'oxidize-fixture:lock'];
+        $held = $raw('oxidize-fixture:lock');
+        $acquiredAgain = $redis->lock('oxidize-fixture:lock', 10)->get();
+        $releasedByOther = $redis->restoreLock('oxidize-fixture:lock', 'not-the-owner')->release();
+        $releasedByOwner = $redis->restoreLock('oxidize-fixture:lock', $lock->owner())->release();
+
+        $forever = $redis->lock('oxidize-fixture:forever');
+        $forever->get();
+        $this->redisKeys[] = [$client, $connectionPrefix.$prefix.'oxidize-fixture:forever'];
+        $foreverRaw = $raw('oxidize-fixture:forever');
+        $forever->release();
+
+        $redisFixture = [
+            'lock_connection' => $lockConnection,
+            'lock_database' => (int) config("database.redis.$lockConnection.database"),
+            'values_connection' => config('cache.stores.redis.connection'),
+            'connection_prefix' => $connectionPrefix,
+            'cache_prefix' => $prefix,
+            'key_format' => '{connection_prefix}{cache_prefix}{name}',
+            'name' => 'oxidize-fixture:lock',
+            'stored_key' => $connectionPrefix.$prefix.'oxidize-fixture:lock',
+            'owner' => $lock->owner(),
+            'raw' => $held['value'],
+            'ttl' => $held['ttl'],
+            'acquired' => $acquired,
+            'acquired_again' => $acquiredAgain,
+            'released_by_other_owner' => $releasedByOther,
+            'released_by_owner' => $releasedByOwner,
+            'without_duration_ttl' => $foreverRaw['ttl'],
+        ];
+
+        $database = Cache::store('database');
+        $table = config('cache.stores.database.lock_table') ?? 'cache_locks';
+        $prefix = $database->getStore()->getPrefix();
+        $row = fn (string $name) => (array) DB::table($table)->where('key', $prefix.$name)->first();
+
+        $before = time();
+        $lock = $database->lock('oxidize-fixture:lock', 10);
+        $acquired = $lock->get();
+        $held = $row('oxidize-fixture:lock');
+        $acquiredAgain = $database->lock('oxidize-fixture:lock', 10)->get();
+        $releasedByOther = $database->restoreLock('oxidize-fixture:lock', 'not-the-owner')->release();
+        $releasedByOwner = $database->restoreLock('oxidize-fixture:lock', $lock->owner())->release();
+
+        $forever = $database->lock('oxidize-fixture:forever');
+        $forever->get();
+        $foreverRow = $row('oxidize-fixture:forever');
+        $forever->release();
+
+        $this->fixtures['cache/locks.json'] = [
+            'sources' => [
+                'Illuminate/Cache/Lock.php (__construct, get, owner)',
+                'Illuminate/Cache/RedisLock.php, PhpRedisLock.php (acquire, release, forceRelease)',
+                'Illuminate/Cache/LuaScripts.php (releaseLock)',
+                'Illuminate/Cache/DatabaseLock.php (acquire, release, expiresAt)',
+                'Illuminate/Cache/CacheManager.php (createRedisDriver, createDatabaseDriver: lock_connection, lock_table, lock_timeout)',
+                'config/cache.php (stores.redis.lock_connection, stores.database.lock_connection, lock_table)',
+            ],
+            'redis' => $redisFixture,
+            'database' => [
+                'database_driver' => DB::connection()->getDriverName(),
+                'lock_table' => $table,
+                'cache_prefix' => $prefix,
+                'key_format' => '{cache_prefix}{name}',
+                'name' => 'oxidize-fixture:lock',
+                'stored_key' => $held['key'],
+                'owner' => $lock->owner(),
+                'row_owner' => $held['owner'],
+                'expiration_minus_now' => $held['expiration'] - $before,
+                'acquired' => $acquired,
+                'acquired_again' => $acquiredAgain,
+                'released_by_other_owner' => $releasedByOther,
+                'released_by_owner' => $releasedByOwner,
+                'without_duration_expiration_minus_now' => $foreverRow['expiration'] - $before,
+            ],
+        ];
+    }
+
     private function rateLimiterFixtures(Model $user): void
     {
         $stores = [];

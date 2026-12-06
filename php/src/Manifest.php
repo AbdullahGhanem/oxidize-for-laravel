@@ -177,13 +177,20 @@ class Manifest
             ];
         };
 
+        // default and cache, plus the redis cache stores' value and lock connections, so Rust can
+        // reach every connection a store or its locks use.
+        $names = ['default', 'cache'];
+        foreach ($this->cacheStores() as $store) {
+            if ($store['driver'] === 'redis') {
+                array_push($names, $store['connection'], $store['lock_connection']);
+            }
+        }
+        $names = array_values(array_unique(array_filter($names)));
+
         return [
             'client' => (string) config('database.redis.client', 'phpredis'),
             'prefix' => (string) config('database.redis.options.prefix', ''),
-            'connections' => array_filter([
-                'default' => $connection('default'),
-                'cache' => $connection('cache'),
-            ]),
+            'connections' => array_filter(array_map($connection, array_combine($names, $names))),
         ];
     }
 
@@ -196,6 +203,7 @@ class Manifest
             config('session.connection'),
             config('queue.connections.database.connection'),
             ...array_map(fn ($store) => $store['driver'] === 'database' ? $store['connection'] : null, $this->cacheStores()),
+            ...array_map(fn ($store) => $store['driver'] === 'database' ? $store['lock_connection'] : null, $this->cacheStores()),
         ]));
 
         $connections = [];
@@ -247,11 +255,18 @@ class Manifest
                 continue;
             }
 
+            $connection = $config['connection'] ?? ($driver === 'redis' ? 'default' : null);
+
             $stores[$name] = [
                 'driver' => $driver,
-                'connection' => $config['connection'] ?? ($driver === 'redis' ? 'default' : null),
+                'connection' => $connection,
                 'table' => $driver === 'database' ? (string) ($config['table'] ?? 'cache') : null,
                 'prefix' => isset($config['prefix']) ? (string) $config['prefix'] : null,
+                // CacheManager::createRedisDriver and createDatabaseDriver: locks use lock_connection,
+                // else the store's connection, and the database store's lock_table and lock_timeout.
+                'lock_connection' => $config['lock_connection'] ?? $connection,
+                'lock_table' => $driver === 'database' ? (string) ($config['lock_table'] ?? 'cache_locks') : null,
+                'lock_timeout' => $driver === 'database' ? (int) ($config['lock_timeout'] ?? 86400) : null,
             ];
         }
 
