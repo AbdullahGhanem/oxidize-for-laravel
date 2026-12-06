@@ -490,7 +490,6 @@ pub(crate) fn uuid_v4() -> String {
 }
 
 /// A random alphanumeric string, as `Str::random()` makes.
-#[cfg(feature = "redis")]
 pub(crate) fn random_string(length: usize) -> String {
     const ALPHABET: &[u8] = b"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 

@@ -74,6 +74,87 @@ fn writes_and_reads_database_values_like_php() {
     assert!(encode_database(&binary, false).starts_with("s:6:\""));
 }
 
+#[test]
+fn php_locks_store_the_owner_as_is() {
+    let locks = fixture("cache/locks.json");
+    let redis = &locks["redis"];
+
+    // RedisLock: SET name owner EX seconds NX, on the lock connection, which in a new app is not
+    // the connection the cache values live on...
+    assert_eq!(str(redis, "/lock_connection"), "default");
+    assert_eq!(str(redis, "/values_connection"), "cache");
+    assert_eq!(
+        str(redis, "/stored_key"),
+        format!(
+            "{}{}{}",
+            str(redis, "/connection_prefix"),
+            str(redis, "/cache_prefix"),
+            str(redis, "/name")
+        )
+    );
+    assert_eq!(str(redis, "/raw"), str(redis, "/owner"));
+    assert_eq!(str(redis, "/owner").len(), 16);
+    assert!((1..=10).contains(&redis["ttl"].as_i64().unwrap()));
+    assert_eq!(redis["without_duration_ttl"], -1);
+
+    let database = &locks["database"];
+    assert_eq!(str(database, "/lock_table"), "cache_locks");
+    assert_eq!(
+        str(database, "/stored_key"),
+        format!(
+            "{}{}",
+            str(database, "/cache_prefix"),
+            str(database, "/name")
+        )
+    );
+    assert_eq!(str(database, "/row_owner"), str(database, "/owner"));
+    assert!((10..=11).contains(&database["expiration_minus_now"].as_i64().unwrap()));
+    assert!(
+        (86_400..=86_401).contains(
+            &database["without_duration_expiration_minus_now"]
+                .as_i64()
+                .unwrap()
+        )
+    );
+
+    // Only the owner releases, on both stores...
+    for store in [redis, database] {
+        assert_eq!(store["acquired"], true);
+        assert_eq!(store["acquired_again"], false);
+        assert_eq!(store["released_by_other_owner"], false);
+        assert_eq!(store["released_by_owner"], true);
+    }
+}
+
+/// A manifest from before locks names no lock connection. Locking then fails with what to do,
+/// instead of guessing a connection PHP may not lock on.
+#[cfg(feature = "redis")]
+#[tokio::test]
+async fn locking_needs_a_manifest_that_names_the_lock_connection() {
+    use oxidize_laravel::{PhpCache, PhpCacheConfig};
+    use std::collections::BTreeMap;
+
+    let config = PhpCacheConfig {
+        default: "redis".to_owned(),
+        limiter: None,
+        prefix: Some("laravel-cache-".to_owned()),
+        stores: BTreeMap::from([(
+            "redis".to_owned(),
+            serde_json::from_value(serde_json::json!({ "driver": "redis", "connection": "cache" }))
+                .unwrap(),
+        )]),
+        database_drivers: BTreeMap::new(),
+        database_default: "sqlite".to_owned(),
+    };
+    let cache = PhpCache::new(&config, "", "laravel-cache-");
+    let lock = cache
+        .lock("wallet:42", std::time::Duration::from_secs(10))
+        .unwrap();
+
+    let error = lock.acquire().await.unwrap_err().to_string();
+    assert!(error.contains("php artisan oxidize:manifest"), "{error}");
+}
+
 #[cfg(feature = "database-sqlite")]
 mod database {
     use std::time::Duration;
@@ -167,6 +248,116 @@ mod database {
             .first()
             .await
             .unwrap()
+    }
+
+    /// Laravel's `cache_locks` table (`0001_01_01_000001_create_cache_table.php`).
+    async fn lock_table() {
+        db::query!("CREATE TABLE cache_locks (key varchar not null primary key, owner varchar not null, expiration integer not null)")
+            .statement()
+            .await
+            .unwrap();
+    }
+
+    async fn lock_row(name: &str) -> Option<(String, i64)> {
+        db::table("cache_locks")
+            .select(["owner", "expiration"])
+            .filter(col("key").eq(format!("laravel-cache-{name}")))
+            .first()
+            .await
+            .unwrap()
+    }
+
+    fn now() -> i64 {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs() as i64
+    }
+
+    #[laravel::test(app = cache_app)]
+    async fn locks_the_php_database_store_like_database_lock(app: Application) {
+        let _ = app;
+        lock_table().await;
+        let cache = laravel::resolve::<PhpCache>().await.unwrap();
+        let ten = Duration::from_secs(10);
+
+        // The row DatabaseLock::acquire() inserts: prefixed key, owner, now plus the seconds...
+        let lock = cache.lock("wallet:42", ten).unwrap();
+        assert_eq!(lock.owner().len(), 16);
+        assert!(lock.acquire().await.unwrap());
+        let (owner, expiration) = lock_row("wallet:42").await.unwrap();
+        assert_eq!(owner, lock.owner());
+        assert!((expiration - now() - 10).abs() <= 1);
+
+        // Another owner can't take it or release it; the owner taking it again refreshes it...
+        assert!(
+            !cache
+                .lock("wallet:42", ten)
+                .unwrap()
+                .acquire()
+                .await
+                .unwrap()
+        );
+        let other = cache.restore_lock("wallet:42", "not-the-owner").unwrap();
+        assert!(!other.release().await.unwrap());
+        assert!(lock.acquire().await.unwrap());
+
+        // ...and the owner, restored elsewhere, releases it...
+        let restored = cache.restore_lock("wallet:42", lock.owner()).unwrap();
+        assert!(restored.release().await.unwrap());
+        assert_eq!(lock_row("wallet:42").await, None);
+        assert!(!restored.release().await.unwrap());
+
+        // An expired row, as PHP left it, is taken over...
+        db::table("cache_locks")
+            .insert(
+                values! { key: "laravel-cache-game:7", owner: "php-owner", expiration: now() - 1 },
+            )
+            .await
+            .unwrap();
+        let lock = cache.lock("game:7", ten).unwrap();
+        assert!(lock.acquire().await.unwrap());
+        assert_eq!(lock_row("game:7").await.unwrap().0, lock.owner());
+
+        // ...force_release() deletes whoever holds it, and no duration means lock_timeout...
+        cache
+            .restore_lock("game:7", "anyone")
+            .unwrap()
+            .force_release()
+            .await
+            .unwrap();
+        assert_eq!(lock_row("game:7").await, None);
+        assert!(
+            cache
+                .lock("game:7", Duration::ZERO)
+                .unwrap()
+                .acquire()
+                .await
+                .unwrap()
+        );
+        assert!((lock_row("game:7").await.unwrap().1 - now() - 86_400).abs() <= 1);
+
+        // A part of a second is rounded up, not taken for "no duration"...
+        let short = cache.lock("short", Duration::from_millis(500)).unwrap();
+        assert!(short.acquire().await.unwrap());
+        assert!((lock_row("short").await.unwrap().1 - now() - 1).abs() <= 1);
+
+        // A lock PHP holds, as fixtures/cache/locks.json recorded it, blocks Rust until its owner
+        // releases it...
+        let php = fixture("cache/locks.json")["database"].clone();
+        db::table("cache_locks")
+            .insert(values! {
+                key: str(&php, "/stored_key").to_owned(),
+                owner: str(&php, "/row_owner").to_owned(),
+                expiration: now() + 10,
+            })
+            .await
+            .unwrap();
+        let name = str(&php, "/name");
+        assert!(!cache.lock(name, ten).unwrap().acquire().await.unwrap());
+        let restored = cache.restore_lock(name, str(&php, "/owner")).unwrap();
+        assert!(restored.release().await.unwrap());
+        assert!(cache.lock(name, ten).unwrap().acquire().await.unwrap());
     }
 
     #[laravel::test(app = cache_app)]

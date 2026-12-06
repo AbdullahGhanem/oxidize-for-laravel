@@ -29,7 +29,7 @@ pub mod throttle;
 
 #[cfg(feature = "database")]
 pub use auth::{PhpAuth, PhpAuthServiceProvider};
-pub use cache::{PhpCache, PhpCacheConfig};
+pub use cache::{PhpCache, PhpCacheConfig, PhpLock};
 pub use csrf::PhpCsrf;
 pub use encryption::{AppKey, Cipher, PhpEncrypter};
 pub use manifest::Manifest;
@@ -151,13 +151,23 @@ impl ServiceProvider for OxidizeServiceProvider {
                     .iter()
                     .filter(|(_, store)| store.driver == "redis")
                 {
-                    let connection = store.connection.as_deref().unwrap_or("default");
-                    match session.redis.connection(connection) {
-                        Ok((url, database)) => manager.add_connection(
-                            cache::redis_connection_name(connection),
-                            laravel::config::redis::ConnectionConfig::new(url).database(database),
-                        ),
-                        Err(error) => unavailable.push((name.clone(), error.to_string())),
+                    // The values' connection and the locks' connection, often `cache` and `default`...
+                    let values = store.connection.as_deref().unwrap_or("default");
+                    for connection in [Some(values), store.redis_lock_connection()]
+                        .into_iter()
+                        .flatten()
+                    {
+                        match session.redis.connection(connection) {
+                            Ok((url, database)) => manager.add_connection(
+                                cache::redis_connection_name(connection),
+                                laravel::config::redis::ConnectionConfig::new(url)
+                                    .database(database),
+                            ),
+                            Err(error) => {
+                                unavailable.push((name.clone(), error.to_string()));
+                                break;
+                            }
+                        }
                     }
                 }
             }

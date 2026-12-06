@@ -46,6 +46,9 @@ use crate::env::Vars;
 use crate::manifest::{CacheStore, Manifest};
 use crate::php_serde::{self, PhpValue};
 
+mod lock;
+pub use lock::PhpLock;
+
 /// The Redis connection Oxidize registers for a PHP Redis connection the cache uses.
 pub(crate) fn redis_connection_name(php_connection: &str) -> String {
     format!("oxidize.php-cache.{php_connection}")
@@ -116,8 +119,9 @@ impl PhpCacheConfig {
     /// `config/cache.php` and `config/database.php` of a new Laravel 13 app, through `OXIDIZE_*`
     /// variables only: `CACHE_STORE` and `DB_CACHE_TABLE` in the Rust app's environment describe
     /// its own cache. `OXIDIZE_CACHE_STORE` (default `database`), `OXIDIZE_CACHE_LIMITER`,
-    /// `OXIDIZE_DB_CACHE_CONNECTION`, `OXIDIZE_DB_CACHE_TABLE`, `OXIDIZE_REDIS_CACHE_CONNECTION`
-    /// and `OXIDIZE_DB_CONNECTION` (default `sqlite`). The prefix is the session's
+    /// `OXIDIZE_DB_CACHE_CONNECTION`, `OXIDIZE_DB_CACHE_TABLE`, `OXIDIZE_DB_CACHE_LOCK_CONNECTION`,
+    /// `OXIDIZE_DB_CACHE_LOCK_TABLE`, `OXIDIZE_REDIS_CACHE_CONNECTION`,
+    /// `OXIDIZE_REDIS_CACHE_LOCK_CONNECTION` (default `default`) and `OXIDIZE_DB_CONNECTION` (default `sqlite`). The prefix is the session's
     /// `CACHE_PREFIX`.
     pub fn from_environment(lookup: impl Fn(&str) -> Option<String>) -> Self {
         let vars = Vars(&lookup);
@@ -134,6 +138,8 @@ impl PhpCacheConfig {
                 "database",
                 optional("DB_CACHE_CONNECTION"),
                 Some(optional("DB_CACHE_TABLE").unwrap_or_else(|| "cache".to_owned())),
+                optional("DB_CACHE_LOCK_CONNECTION"),
+                optional("DB_CACHE_LOCK_TABLE"),
             ),
         );
         stores.insert(
@@ -141,6 +147,10 @@ impl PhpCacheConfig {
             store(
                 "redis",
                 Some(optional("REDIS_CACHE_CONNECTION").unwrap_or_else(|| "cache".to_owned())),
+                None,
+                Some(
+                    optional("REDIS_CACHE_LOCK_CONNECTION").unwrap_or_else(|| "default".to_owned()),
+                ),
                 None,
             ),
         );
@@ -164,11 +174,19 @@ impl PhpCacheConfig {
     }
 }
 
-fn store(driver: &str, connection: Option<String>, table: Option<String>) -> CacheStore {
+fn store(
+    driver: &str,
+    connection: Option<String>,
+    table: Option<String>,
+    lock_connection: Option<String>,
+    lock_table: Option<String>,
+) -> CacheStore {
     serde_json::from_value(serde_json::json!({
         "driver": driver,
         "connection": connection,
         "table": table,
+        "lock_connection": lock_connection,
+        "lock_table": lock_table,
     }))
     .expect("a cache store from known fields")
 }
@@ -203,9 +221,15 @@ pub struct PhpCacheStore {
 
 #[derive(Debug, Clone)]
 enum Backend {
-    /// `RedisStore`: the key is the phpredis prefix, the cache prefix and the key.
+    /// `RedisStore`: the key is the phpredis prefix, the cache prefix and the key. Locks use the
+    /// same key on `lock_connection`.
     #[cfg_attr(not(feature = "redis"), allow(dead_code))]
-    Redis { connection: String, prefix: String },
+    Redis {
+        connection: String,
+        /// `None` when the manifest predates locks: locking then fails instead of guessing.
+        lock_connection: Option<String>,
+        prefix: String,
+    },
     /// `DatabaseStore`: the `key` column holds the cache prefix and the key.
     #[cfg_attr(not(feature = "database"), allow(dead_code))]
     Database {
@@ -214,6 +238,10 @@ enum Backend {
         prefix: String,
         /// SQLite and PostgreSQL: base64 for serialized values with a NUL byte.
         base64: bool,
+        lock_connection: Option<String>,
+        lock_table: String,
+        /// Seconds a lock taken without a duration lasts.
+        lock_timeout: u64,
     },
 }
 
@@ -244,6 +272,7 @@ impl PhpCache {
                     connection: redis_connection_name(
                         store.connection.as_deref().unwrap_or("default"),
                     ),
+                    lock_connection: store.redis_lock_connection().map(redis_connection_name),
                     prefix: format!("{redis_prefix}{prefix}"),
                 },
                 "database" if cfg!(feature = "database") => {
@@ -255,10 +284,16 @@ impl PhpCache {
                         .unwrap_or_default();
 
                     Backend::Database {
+                        lock_connection: store.lock_connection.clone().or(connection.clone()),
                         connection,
                         table: store.table.clone().unwrap_or_else(|| "cache".to_owned()),
                         prefix,
                         base64: matches!(driver, "sqlite" | "pgsql"),
+                        lock_table: store
+                            .lock_table
+                            .clone()
+                            .unwrap_or_else(|| "cache_locks".to_owned()),
+                        lock_timeout: store.lock_timeout.unwrap_or(86_400),
                     }
                 }
                 driver => {
@@ -372,6 +407,16 @@ impl PhpCache {
     {
         self.default_store()?.remember(key, ttl, value).await
     }
+
+    /// `Cache::lock($name, $seconds)` on the default store.
+    pub fn lock(&self, name: &str, duration: Duration) -> laravel::Result<PhpLock> {
+        Ok(self.default_store()?.lock(name, duration))
+    }
+
+    /// `Cache::restoreLock($name, $owner)` on the default store.
+    pub fn restore_lock(&self, name: &str, owner: &str) -> laravel::Result<PhpLock> {
+        Ok(self.default_store()?.restore_lock(name, owner))
+    }
 }
 
 impl PhpCacheStore {
@@ -428,7 +473,9 @@ impl PhpCacheStore {
 
         match &self.backend {
             #[cfg(feature = "redis")]
-            Backend::Redis { connection, prefix } => {
+            Backend::Redis {
+                connection, prefix, ..
+            } => {
                 laravel::redis::connection(connection)?
                     .command("SETEX")
                     .arg(format!("{prefix}{key}"))
@@ -480,7 +527,9 @@ impl PhpCacheStore {
 
         match &self.backend {
             #[cfg(feature = "redis")]
-            Backend::Redis { connection, prefix } => {
+            Backend::Redis {
+                connection, prefix, ..
+            } => {
                 // LuaScripts::add()...
                 let added: Option<String> = laravel::redis::connection(connection)?
                     .command("SET")
@@ -527,7 +576,9 @@ impl PhpCacheStore {
     pub async fn increment(&self, key: &str, by: i64) -> laravel::Result<Option<i64>> {
         match &self.backend {
             #[cfg(feature = "redis")]
-            Backend::Redis { connection, prefix } => Ok(Some(
+            Backend::Redis {
+                connection, prefix, ..
+            } => Ok(Some(
                 laravel::redis::connection(connection)?
                     .command("INCRBY")
                     .arg(format!("{prefix}{key}"))
@@ -581,7 +632,9 @@ impl PhpCacheStore {
     pub async fn forget(&self, key: &str) -> laravel::Result<bool> {
         match &self.backend {
             #[cfg(feature = "redis")]
-            Backend::Redis { connection, prefix } => {
+            Backend::Redis {
+                connection, prefix, ..
+            } => {
                 let deleted: i64 = laravel::redis::connection(connection)?
                     .command("DEL")
                     .arg(format!("{prefix}{key}"))
@@ -632,7 +685,9 @@ impl PhpCacheStore {
     async fn read(&self, key: &str) -> laravel::Result<Option<Raw>> {
         match &self.backend {
             #[cfg(feature = "redis")]
-            Backend::Redis { connection, prefix } => {
+            Backend::Redis {
+                connection, prefix, ..
+            } => {
                 use laravel::redis::client::AsyncCommands;
 
                 let mut connection = laravel::redis::connection(connection)?;

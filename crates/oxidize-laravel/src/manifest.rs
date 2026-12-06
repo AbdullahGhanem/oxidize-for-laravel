@@ -161,6 +161,26 @@ pub struct CacheStore {
     /// The store's own prefix, which wins over `cache.prefix`.
     #[serde(default)]
     pub prefix: Option<String>,
+    /// The connection `Cache::lock()` uses: `lock_connection`, or else the store's connection
+    /// (`CacheManager::createRedisDriver`, `createDatabaseDriver`). A new app's redis store
+    /// locks on `default` while its values live on `cache`.
+    #[serde(default)]
+    pub lock_connection: Option<String>,
+    /// The database store's lock table (`cache_locks` in a new app).
+    #[serde(default)]
+    pub lock_table: Option<String>,
+    /// The database store's `lock_timeout`: how long a lock taken without a duration lasts.
+    #[serde(default)]
+    pub lock_timeout: Option<u64>,
+}
+
+impl CacheStore {
+    /// The Redis connection the store's locks use, or `None` in a manifest written before
+    /// Oxidize knew about locks. Guessing would be wrong for a new app, whose redis store locks on
+    /// `default` while its values live on `cache`.
+    pub fn redis_lock_connection(&self) -> Option<&str> {
+        self.lock_connection.as_deref()
+    }
 }
 
 /// The PHP app's default database connection, and the ones its sessions and queue use.

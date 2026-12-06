@@ -2,6 +2,14 @@
 
 The Composer package `jakub-lipinski/oxidize-for-laravel` and the crate `oxidize-laravel` are released together with the same version number.
 
+## Unreleased
+
+### Added
+
+- Cache locks shared with PHP. `PhpCache::lock(name, duration)` and `restore_lock(name, owner)`, on any store, return a `PhpLock` with `acquire`, `release` (only for its owner) and `force_release`, the same locks PHP's `Cache::lock()` and `restoreLock()` take: a lock one app holds blocks the other. On Redis they use the store's `lock_connection` (`default` in a new app, not `cache`), on the database its `lock_table` and `lock_timeout`.
+- The manifest lists each cache store's `lock_connection`, `lock_table` and `lock_timeout`, and every Redis connection a cache store or its locks use.
+- A fixture of what `Cache::lock()` writes on both stores, and the end-to-end run checks both ways that a lock held by one app can't be taken or released by the other without its owner.
+
 ## 0.3.0 (2026-12-04)
 
 Oxidize now works with Laravel for Rust 0.2, shares more of the PHP app's state with Rust, and lets you check a route on real traffic before you move it.

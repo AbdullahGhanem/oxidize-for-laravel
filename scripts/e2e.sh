@@ -276,8 +276,8 @@ for transport in "${transports[@]}"; do
     php_assert "$state" '$json["messages_left"] === 0' "no messages left behind"
 done
 
-# The PHP cache, a shared rate limit and a Sanctum token, over each cache store: PHP writes, Rust
-# reads and writes, PHP reads back.
+# The PHP cache, a shared rate limit, a Sanctum token and cache locks, over each cache store: PHP
+# writes, Rust reads and writes, PHP reads back.
 for store in "${transports[@]}"; do
     log "cache, rate limit and token over $store"
     token=$(cd "$shop" && env "${php_env[@]}" php artisan tinker --execute '
@@ -288,11 +288,23 @@ for store in "${transports[@]}"; do
         $limiter->hit(sha1("|203.0.113.7"), 60);
         $user = App\Models\User::forceCreate(["name" => "Token", "email" => "token-'"$store"'-".Illuminate\Support\Str::random(6)."@example.com", "password" => bcrypt("password")]);
         echo $user->createToken("e2e", ["orders:read"])->plainTextToken;')
+    # PHP holds a lock for Rust to find taken. The store's default lock connection is used on
+    # purpose: for redis that is `default`, not the `cache` connection the values live on.
+    php_lock_owner=$(cd "$shop" && env "${php_env[@]}" php artisan tinker --execute '
+        $cache = Illuminate\Support\Facades\Cache::store("'"$store"'");
+        $cache->lock("e2e:lock-rust")->forceRelease();
+        $lock = $cache->lock("e2e:lock-php", 60);
+        $lock->forceRelease();
+        if (! $lock->get()) { fwrite(STDERR, "PHP could not take its lock\n"); exit(1); }
+        echo $lock->owner();')
+    rust_lock_owner_file="$work/rust-lock-$store"
 
     (cd "$root" && env \
         E2E_MODE=shared-state \
         E2E_CACHE_STORE="$store" \
         E2E_TOKEN="$token" \
+        E2E_PHP_LOCK_OWNER="$php_lock_owner" \
+        E2E_RUST_LOCK_OWNER_FILE="$rust_lock_owner_file" \
         OXIDIZE_CACHE_STORE="$store" \
         OXIDIZE_DB_CONNECTION="${database_env[0]#DB_CONNECTION=}" \
         OXIDIZE_SESSION_DRIVER=cookie \
@@ -314,7 +326,21 @@ for store in "${transports[@]}"; do
             fwrite(STDERR, "PHP counted ".$limiter->attempts(sha1("|203.0.113.7"))." hits\n");
             exit(1);
         }
-        echo "PHP read Rust'"'"'s value and counted its hits\n";')
+        $lock = $cache->lock("e2e:lock-rust", 10);
+        if ($lock->get()) {
+            fwrite(STDERR, "PHP took the lock Rust holds\n");
+            exit(1);
+        }
+        if ($cache->restoreLock("e2e:lock-rust", "not-the-owner")->release() || $lock->get()) {
+            fwrite(STDERR, "PHP released the lock Rust holds without its owner\n");
+            exit(1);
+        }
+        if (! $cache->restoreLock("e2e:lock-rust", "'"$(cat "$rust_lock_owner_file")"'")->release() || ! $lock->get()) {
+            fwrite(STDERR, "PHP could not release Rust'"'"'s lock with its owner\n");
+            exit(1);
+        }
+        $lock->release();
+        echo "PHP read Rust'"'"'s value, counted its hits and respected its lock\n";')
 done
 
 log "All drivers passed: ${drivers[*]}"
